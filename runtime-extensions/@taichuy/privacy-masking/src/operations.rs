@@ -1,9 +1,9 @@
 //! Managed service operation handlers for `@taichuy/privacy-masking`.
 use crate::{fail_status, store, PrivacyHost, Result};
 use runtime_extension_sdk::{
-    PrivacyMaskingLogsQuery, PrivacyMaskingRuleDto, PrivacyMaskingRuleKind,
-    PrivacyMaskingRuleMode, PrivacyMaskingSubjectBindingDto, PrivacyMaskingSubjectKind,
-    PrivacyMaskingSyncReceipt, PrivacyMaskingWorkspacePolicyDto,
+    PrivacyMaskingLogsQuery, PrivacyMaskingRuleDto, PrivacyMaskingRuleKind, PrivacyMaskingRuleMode,
+    PrivacyMaskingSubjectBindingDto, PrivacyMaskingSubjectKind, PrivacyMaskingSyncReceipt,
+    PrivacyMaskingWorkspacePolicyDto,
 };
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -110,24 +110,11 @@ fn sync_json(receipt: &PrivacyMaskingSyncReceipt) -> Value {
     })
 }
 
-async fn sync_and_persist(
+pub(crate) async fn execute(
     host: &dyn PrivacyHost,
-    workspace_id: &str,
-    exists_in_store: bool,
-    policy: &mut PrivacyMaskingWorkspacePolicyDto,
-) -> Result<PrivacyMaskingSyncReceipt> {
-    policy.rules.sort_by(|a, b| {
-        a.priority
-            .cmp(&b.priority)
-            .then_with(|| a.rule_id.cmp(&b.rule_id))
-    });
-    // Sync to Host FIRST so regex validation/compilation fails closed before mutating owned_collections.
-    let receipt = host.sync_policy(policy.clone()).await?;
-    store::save_workspace_policy(host, workspace_id, exists_in_store, policy).await?;
-    Ok(receipt)
-}
-
-pub(crate) async fn execute(host: &dyn PrivacyHost, handler: &str, payload: Value) -> Result<Value> {
+    handler: &str,
+    payload: Value,
+) -> Result<Value> {
     match handler {
         "state_get" => state_get(host).await,
         "settings_update" => settings_update(host, parse_body(&payload)?).await,
@@ -183,19 +170,17 @@ async fn settings_update(host: &dyn PrivacyHost, body: UpdateSettingsBody) -> Re
         let mut cleaned = Vec::new();
         for entry in allowlist {
             let trimmed = entry.trim();
-            if !trimmed.is_empty() && !cleaned.iter().any(|existing: &String| existing.eq_ignore_ascii_case(trimmed)) {
+            if !trimmed.is_empty()
+                && !cleaned
+                    .iter()
+                    .any(|existing: &String| existing.eq_ignore_ascii_case(trimmed))
+            {
                 cleaned.push(trimmed.to_string());
             }
         }
         loaded.policy.allowlist = cleaned;
     }
-    let receipt = sync_and_persist(
-        host,
-        &loaded.workspace_id,
-        loaded.exists_in_store,
-        &mut loaded.policy,
-    )
-    .await?;
+    let receipt = loaded.persist_and_sync(host).await?;
     Ok(json!({
         "success": true,
         "enabled": loaded.policy.enabled,
@@ -225,13 +210,7 @@ async fn rules_create(host: &dyn PrivacyHost, body: CreateRuleBody) -> Result<Va
     };
     loaded.policy.rules.push(rule.clone());
 
-    let receipt = sync_and_persist(
-        host,
-        &loaded.workspace_id,
-        loaded.exists_in_store,
-        &mut loaded.policy,
-    )
-    .await?;
+    let receipt = loaded.persist_and_sync(host).await?;
 
     Ok(json!({
         "success": true,
@@ -288,13 +267,7 @@ async fn rules_update(
     }
     let updated_rule = loaded.policy.rules[idx].clone();
 
-    let receipt = sync_and_persist(
-        host,
-        &loaded.workspace_id,
-        loaded.exists_in_store,
-        &mut loaded.policy,
-    )
-    .await?;
+    let receipt = loaded.persist_and_sync(host).await?;
 
     Ok(json!({
         "success": true,
@@ -322,13 +295,7 @@ async fn rules_delete(host: &dyn PrivacyHost, rule_id: &str) -> Result<Value> {
         binding.rule_ids.retain(|id| id != rule_id);
     }
 
-    let receipt = sync_and_persist(
-        host,
-        &loaded.workspace_id,
-        loaded.exists_in_store,
-        &mut loaded.policy,
-    )
-    .await?;
+    let receipt = loaded.persist_and_sync(host).await?;
 
     Ok(json!({
         "success": true,
@@ -388,8 +355,10 @@ async fn subjects_list(host: &dyn PrivacyHost) -> Result<Value> {
     let loaded = store::load_workspace_policy(host).await?;
     let subjects = host.list_subjects().await?;
 
-    let mut binding_map: HashMap<(PrivacyMaskingSubjectKind, String), &PrivacyMaskingSubjectBindingDto> =
-        HashMap::new();
+    let mut binding_map: HashMap<
+        (PrivacyMaskingSubjectKind, String),
+        &PrivacyMaskingSubjectBindingDto,
+    > = HashMap::new();
     for binding in &loaded.policy.subject_bindings {
         binding_map.insert((binding.subject_kind, binding.subject_id.clone()), binding);
     }
@@ -399,7 +368,10 @@ async fn subjects_list(host: &dyn PrivacyHost) -> Result<Value> {
         .into_iter()
         .map(|inst| {
             let binding = binding_map
-                .get(&(PrivacyMaskingSubjectKind::ModelProviderInstance, inst.instance_id.clone()))
+                .get(&(
+                    PrivacyMaskingSubjectKind::ModelProviderInstance,
+                    inst.instance_id.clone(),
+                ))
                 .copied();
             json!({
                 "instance_id": inst.instance_id,
@@ -418,7 +390,10 @@ async fn subjects_list(host: &dyn PrivacyHost) -> Result<Value> {
         .into_iter()
         .map(|flow| {
             let binding = binding_map
-                .get(&(PrivacyMaskingSubjectKind::AgentFlow, flow.application_id.clone()))
+                .get(&(
+                    PrivacyMaskingSubjectKind::AgentFlow,
+                    flow.application_id.clone(),
+                ))
                 .copied();
             json!({
                 "application_id": flow.application_id,
@@ -482,13 +457,7 @@ async fn subject_binding_upsert(
         created
     };
 
-    let receipt = sync_and_persist(
-        host,
-        &loaded.workspace_id,
-        loaded.exists_in_store,
-        &mut loaded.policy,
-    )
-    .await?;
+    let receipt = loaded.persist_and_sync(host).await?;
 
     Ok(json!({
         "success": true,
@@ -508,13 +477,7 @@ async fn subject_binding_delete(
         .subject_bindings
         .retain(|b| !(b.subject_kind == subject_kind && b.subject_id == subject_id));
 
-    let receipt = sync_and_persist(
-        host,
-        &loaded.workspace_id,
-        loaded.exists_in_store,
-        &mut loaded.policy,
-    )
-    .await?;
+    let receipt = loaded.persist_and_sync(host).await?;
 
     Ok(json!({
         "success": true,

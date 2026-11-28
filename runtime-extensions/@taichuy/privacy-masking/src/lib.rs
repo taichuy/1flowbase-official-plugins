@@ -2,6 +2,7 @@
 //! Trusted workspace identity, regex compilation, hot-path masking, and audit logs live in the Host.
 mod operations;
 mod store;
+mod workspace_lock;
 
 use runtime_extension_sdk::{
     MultiplexEmitter, MultiplexHostService, PrivacyMaskingBuiltinRuleDescriptorDto,
@@ -95,7 +96,12 @@ impl PrivacyHost for MultiplexHost {
     }
 
     fn list_builtin_rules(&self) -> BoxFuture<'_, Vec<PrivacyMaskingBuiltinRuleDescriptorDto>> {
-        Box::pin(async move { self.privacy().list_builtin_rules().await.map_err(Into::into) })
+        Box::pin(async move {
+            self.privacy()
+                .list_builtin_rules()
+                .await
+                .map_err(Into::into)
+        })
     }
 
     fn list_subjects(&self) -> BoxFuture<'_, PrivacyMaskingSubjectsPage> {
@@ -172,7 +178,12 @@ pub async fn dispatch(request: Value, emitter: MultiplexEmitter) -> Value {
         let invocation: Invocation =
             serde_json::from_value(request).map_err(|_| fail("invalid_invocation"))?;
         let host = MultiplexHost { emitter };
-        operations::execute(&host, &invocation.input.handler, invocation.input.input_payload).await
+        operations::execute(
+            &host,
+            &invocation.input.handler,
+            invocation.input.input_payload,
+        )
+        .await
     }
     .await;
     let output = match result {

@@ -1,327 +1,188 @@
+mod fake_host;
+mod persistence;
+
+use self::fake_host::FakeHost;
 use super::*;
-use runtime_extension_sdk::{
-    PrivacyMaskingAgentFlowSubjectDto, PrivacyMaskingBuiltinRuleDescriptorDto,
-    PrivacyMaskingCallerDto, PrivacyMaskingLogEntryDto, PrivacyMaskingModelInstanceSubjectDto,
-    PrivacyMaskingPreviewResult, PrivacyMaskingRuleKind, PrivacyMaskingRuleMode,
-    PrivacyMaskingSubjectKind, PrivacyMaskingSubjectsPage, PrivacyMaskingSyncReceipt,
-    PrivacyMaskingWorkspacePolicyDto,
-};
-use std::collections::HashMap;
-use std::sync::Mutex;
+use runtime_extension_sdk::PrivacyMaskingSubjectKind;
 
-struct FakeHost {
-    caller_workspace: Mutex<String>,
-    rows: Mutex<HashMap<String, Value>>,
-    synced_policies: Mutex<Vec<PrivacyMaskingWorkspacePolicyDto>>,
-    reject_next_sync: Mutex<Option<String>>,
+async fn invoke(host: &FakeHost, handler: &str, payload: Value) -> Value {
+    operations::execute(host, handler, payload).await.unwrap()
 }
 
-impl FakeHost {
-    fn new(workspace_id: &str) -> Self {
-        Self {
-            caller_workspace: Mutex::new(workspace_id.to_string()),
-            rows: Mutex::new(HashMap::new()),
-            synced_policies: Mutex::new(Vec::new()),
-            reject_next_sync: Mutex::new(None),
-        }
-    }
-
-    fn set_workspace(&self, ws: &str) {
-        *self.caller_workspace.lock().unwrap() = ws.to_string();
-    }
-}
-
-impl PrivacyHost for FakeHost {
-    fn inspect_caller(&self) -> BoxFuture<'_, Option<PrivacyMaskingCallerDto>> {
-        let ws = self.caller_workspace.lock().unwrap().clone();
-        Box::pin(async move {
-            Ok(Some(PrivacyMaskingCallerDto {
-                user_id: "user-1".into(),
-                tenant_id: "tenant-1".into(),
-                current_workspace_id: ws,
-                is_root: true,
-                effective_display_role: "root".into(),
-            }))
-        })
-    }
-
-    fn list_builtin_rules(&self) -> BoxFuture<'_, Vec<PrivacyMaskingBuiltinRuleDescriptorDto>> {
-        Box::pin(async move {
-            Ok(vec![
-                PrivacyMaskingBuiltinRuleDescriptorDto {
-                    builtin_code: "builtin.email".into(),
-                    category: "personal".into(),
-                    placeholder_kind: "EMAIL".into(),
-                    default_enabled: true,
-                    display_name_zh: "电子邮箱地址".into(),
-                    display_name_en: "Email Addresses".into(),
-                    description_zh: "邮箱".into(),
-                    description_en: "Email".into(),
-                },
-                PrivacyMaskingBuiltinRuleDescriptorDto {
-                    builtin_code: "builtin.ipv4_public".into(),
-                    category: "network".into(),
-                    placeholder_kind: "IP".into(),
-                    default_enabled: false,
-                    display_name_zh: "公网 IPv4 地址".into(),
-                    display_name_en: "Public IPv4".into(),
-                    description_zh: "IP".into(),
-                    description_en: "IP".into(),
-                },
-            ])
-        })
-    }
-
-    fn list_subjects(&self) -> BoxFuture<'_, PrivacyMaskingSubjectsPage> {
-        Box::pin(async move {
-            Ok(PrivacyMaskingSubjectsPage {
-                model_provider_instances: vec![PrivacyMaskingModelInstanceSubjectDto {
-                    instance_id: "inst-1".into(),
-                    display_name: "OpenAI Prod".into(),
-                    provider_code: "openai".into(),
-                    protocol: "openai_responses".into(),
-                    status: "ready".into(),
-                    enabled_model_ids: vec!["gpt-4o".into()],
-                }],
-                agent_flows: vec![PrivacyMaskingAgentFlowSubjectDto {
-                    application_id: "app-1".into(),
-                    name: "Customer Support Flow".into(),
-                    status: "published".into(),
-                }],
-            })
-        })
-    }
-
-    fn sync_policy(
-        &self,
-        policy: PrivacyMaskingWorkspacePolicyDto,
-    ) -> BoxFuture<'_, PrivacyMaskingSyncReceipt> {
-        let reject = self.reject_next_sync.lock().unwrap().take();
-        Box::pin(async move {
-            if let Some(code) = reject {
-                return Err(fail_status(&code, 400));
-            }
-            let enabled_rule_count = policy.rules.iter().filter(|r| r.enabled).count() as u32;
-            let active_subject_count =
-                policy.subject_bindings.iter().filter(|b| b.enabled).count() as u32;
-            let mut synced = self.synced_policies.lock().unwrap();
-            synced.push(policy);
-            Ok(PrivacyMaskingSyncReceipt {
-                policy_version: synced.len() as i64,
-                enabled_rule_count,
-                active_subject_count,
-            })
-        })
-    }
-
-    fn preview_masking(
-        &self,
-        text: String,
-        _policy: Option<PrivacyMaskingWorkspacePolicyDto>,
-        restore_output: bool,
-    ) -> BoxFuture<'_, PrivacyMaskingPreviewResult> {
-        Box::pin(async move {
-            Ok(PrivacyMaskingPreviewResult {
-                masked_text: text.replace("secret", "{{CUSTOM_abcd2345}}"),
-                restored_text: restore_output.then_some(text),
-                hits: vec![],
-                total_hits: 1,
-            })
-        })
-    }
-
-    fn list_logs(&self, _query: PrivacyMaskingLogsQuery) -> BoxFuture<'_, PrivacyMaskingLogsPage> {
-        let ws = self.caller_workspace.lock().unwrap().clone();
-        Box::pin(async move {
-            Ok(PrivacyMaskingLogsPage {
-                items: vec![PrivacyMaskingLogEntryDto {
-                    log_id: "log-1".into(),
-                    workspace_id: ws,
-                    flow_run_id: None,
-                    application_id: None,
-                    provider_instance_id: Some("inst-1".into()),
-                    subject_kind: PrivacyMaskingSubjectKind::ModelProviderInstance,
-                    subject_id: "inst-1".into(),
-                    subject_name: "OpenAI Prod".into(),
-                    model_id: "gpt-4o".into(),
-                    protocol: "openai_responses".into(),
-                    restore_enabled: true,
-                    hit_count: 1,
-                    restored_count: 1,
-                    matched_rules: vec![],
-                    created_at: "2026-11-28T00:00:00Z".into(),
-                }],
-                next_cursor: None,
-            })
-        })
-    }
-
-    fn plugin_data(&self, operation: Value) -> BoxFuture<'_, Value> {
-        Box::pin(async move {
-            let mut rows = self.rows.lock().unwrap();
-            match operation["operation"].as_str().unwrap_or("") {
-                "find_one" => {
-                    let ws = operation["filters"][0]["value"]["value"]
-                        .as_str()
-                        .unwrap()
-                        .to_string();
-                    match rows.get(&ws) {
-                        Some(values) => Ok(json!({ "row": { "values": values } })),
-                        None => Ok(json!({ "row": null })),
-                    }
-                }
-                "insert" => {
-                    let ws = operation["values"]["workspace_id"]["value"]
-                        .as_str()
-                        .unwrap()
-                        .to_string();
-                    rows.insert(ws, operation["values"].clone());
-                    Ok(json!({ "affected": 1 }))
-                }
-                "update" => {
-                    let ws = operation["filters"][0]["value"]["value"]
-                        .as_str()
-                        .unwrap()
-                        .to_string();
-                    if rows.contains_key(&ws) {
-                        rows.insert(ws, operation["values"].clone());
-                        Ok(json!({ "affected": 1 }))
-                    } else {
-                        Ok(json!({ "affected": 0 }))
-                    }
-                }
-                _ => Err(fail("unsupported_op")),
-            }
-        })
-    }
+fn custom_rule(pattern: &str) -> Value {
+    json!({ "body": {
+        "name": "Employee ID", "placeholder_kind": "emp_id", "pattern": pattern, "priority": 5
+    } })
 }
 
 #[tokio::test]
-async fn seeds_builtins_enforces_workspace_isolation_and_syncs_custom_rules() {
-    let host = FakeHost::new("ws-alpha");
-
-    // 1. First read seeds built-ins from host catalog
-    let state = operations::execute(&host, "state_get", json!({}))
-        .await
-        .expect("state_get");
-    assert_eq!(state["workspace_id"], "ws-alpha");
-    assert_eq!(state["rules"].as_array().unwrap().len(), 2);
-
-    // 2. Host validation rejection must NOT corrupt plugin owned_collections
-    *host.reject_next_sync.lock().unwrap() = Some("privacy_custom_regex_matches_empty".into());
-    let err = operations::execute(
-        &host,
-        "rules_create",
-        json!({
-            "body": {
-                "name": "Bad Empty",
-                "placeholder_kind": "BAD",
-                "pattern": "a*"
-            }
-        }),
-    )
-    .await
-    .unwrap_err();
-    assert_eq!(err.code, "privacy_custom_regex_matches_empty");
+async fn initializes_builtins_and_loads_idempotently_with_workspace_isolation() {
+    let host = FakeHost::new("ws-builtin");
+    let first = invoke(&host, "state_get", json!({})).await;
+    assert_eq!(first["workspace_id"], "ws-builtin");
+    assert_eq!(first["rules"][0]["rule_id"], "builtin.email");
+    assert_eq!(first["rules"][0]["enabled"], true);
+    assert_eq!(first["rules"][1]["rule_id"], "builtin.ipv4_public");
+    assert_eq!(first["rules"][1]["enabled"], false);
+    assert_eq!(invoke(&host, "state_get", json!({})).await, first);
     assert!(host.rows.lock().unwrap().is_empty());
 
-    // 3. Valid custom regex creates rule and syncs to host
-    let created = operations::execute(
+    invoke(
         &host,
-        "rules_create",
-        json!({
-            "body": {
-                "name": "Employee ID",
-                "placeholder_kind": "emp_id",
-                "pattern": "EMP-\\d{6}",
-                "enabled": true,
-                "priority": 50
-            }
-        }),
+        "rules_update",
+        json!({ "path": { "rule_id": "builtin.email" }, "body": { "enabled": false } }),
     )
-    .await
-    .expect("create custom rule");
-    let custom_id = created["rule"]["rule_id"].as_str().unwrap().to_string();
-    assert_eq!(created["rule"]["placeholder_kind"], "EMP_ID");
-    assert_eq!(created["sync"]["policy_version"], 1);
+    .await;
+    let persisted = invoke(&host, "state_get", json!({})).await;
+    assert_eq!(persisted["rules"].as_array().unwrap().len(), 2);
+    assert_eq!(persisted["rules"][0]["enabled"], false);
+    assert_eq!(invoke(&host, "state_get", json!({})).await, persisted);
+    host.set_workspace("ws-builtin-other");
+    assert_eq!(
+        invoke(&host, "state_get", json!({})).await["rules"],
+        first["rules"]
+    );
+}
 
-    // 4. Built-in rule cannot be deleted
-    let del_builtin = operations::execute(
+#[tokio::test]
+async fn custom_regex_crud_and_allowlist_are_synced() {
+    let host = FakeHost::new("ws-crud");
+    let created = invoke(&host, "rules_create", custom_rule(r"EMP-\d{6}")).await;
+    let rule_id = &created["rule"]["rule_id"];
+    assert_eq!(created["rule"]["placeholder_kind"], "EMP_ID");
+    let updated = invoke(&host, "rules_update", json!({ "path": { "rule_id": rule_id }, "body": { "pattern": "EMP-[0-9]+", "priority": 30 } })).await;
+    assert_eq!(updated["rule"]["pattern"], "EMP-[0-9]+");
+    let state = invoke(&host, "state_get", json!({})).await;
+    assert_eq!(state["rules"][2], updated["rule"]);
+
+    let settings = invoke(&host, "settings_update", json!({ "body": { "allowlist": [" Example@test.local ", "EXAMPLE@test.local", "  ", "other"] } })).await;
+    assert_eq!(
+        settings["allowlist"],
+        json!(["Example@test.local", "other"])
+    );
+    assert_eq!(
+        json!(
+            host.synced_policies
+                .lock()
+                .unwrap()
+                .last()
+                .unwrap()
+                .allowlist
+        ),
+        settings["allowlist"]
+    );
+
+    invoke(&host, "subject_binding_upsert", json!({ "path": { "subject_kind": "model_provider_instance", "subject_id": "inst-1" }, "body": { "rule_mode": "selected_rules", "rule_ids": [rule_id, "builtin.email"] } })).await;
+    invoke(
+        &host,
+        "rules_delete",
+        json!({ "path": { "rule_id": rule_id } }),
+    )
+    .await;
+    let after_delete = invoke(&host, "state_get", json!({})).await;
+    assert_eq!(after_delete["rules"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        after_delete["subject_bindings"][0]["rule_ids"],
+        json!(["builtin.email"])
+    );
+    assert_eq!(
+        host.synced_policies
+            .lock()
+            .unwrap()
+            .last()
+            .unwrap()
+            .subject_bindings[0]
+            .rule_ids,
+        ["builtin.email"]
+    );
+    let err = operations::execute(
         &host,
         "rules_delete",
         json!({ "path": { "rule_id": "builtin.email" } }),
     )
     .await
     .unwrap_err();
-    assert_eq!(del_builtin.code, "builtin_rule_cannot_delete");
+    assert_eq!(err.code, "builtin_rule_cannot_delete");
+}
 
-    // 5. Upsert subject binding defaults restore_output to true and supports selected_rules
-    let bound = operations::execute(
+#[tokio::test]
+async fn preview_forwards_unsaved_regex_text_and_restore_choice_without_writing() {
+    let host = FakeHost::new("ws-preview");
+    let result = invoke(&host, "preview", json!({ "body": { "text": "a secret", "restore_output": false, "draft_rule": { "name": "Preview", "placeholder_kind": "custom", "pattern": "secret" } } })).await;
+    assert_eq!(result["masked_text"], "a {{CUSTOM_abcd2345}}");
+    assert!(result["restored_text"].is_null());
+    let (text, policy, restore_output) = host.preview_call.lock().unwrap().take().unwrap();
+    let policy = policy.unwrap();
+    assert_eq!(text, "a secret");
+    assert!(!restore_output);
+    assert_eq!(policy.rules.len(), 1);
+    assert_eq!(policy.rules[0].pattern.as_deref(), Some("secret"));
+    assert_eq!(policy.rules[0].placeholder_kind, "CUSTOM");
+    assert_eq!(host.events(), ["find_one"]);
+}
+
+#[tokio::test]
+async fn model_instance_and_agent_flow_bindings_default_to_restoring_and_sync() {
+    let host = FakeHost::new("ws-subjects");
+    for (kind, id, name) in [
+        ("model_provider_instance", "inst-1", "OpenAI Prod"),
+        ("agent_flow", "app-1", "Customer Support Flow"),
+    ] {
+        let result = invoke(&host, "subject_binding_upsert", json!({ "path": { "subject_kind": kind, "subject_id": id }, "body": { "subject_name": name } })).await;
+        assert_eq!(result["binding"]["restore_output"], true);
+        assert_eq!(result["binding"]["rule_mode"], "all_enabled");
+    }
+    let catalog = invoke(&host, "subjects_list", json!({})).await;
+    assert_eq!(
+        catalog["model_provider_instances"][0]["binding"]["subject_id"],
+        "inst-1"
+    );
+    assert_eq!(catalog["agent_flows"][0]["binding"]["subject_id"], "app-1");
+    {
+        let synced = host.synced_policies.lock().unwrap();
+        assert_eq!(synced[1].subject_bindings.len(), 2);
+        assert!(synced[1]
+            .subject_bindings
+            .iter()
+            .all(|binding| binding.restore_output));
+    }
+    let deleted = invoke(
         &host,
-        "subject_binding_upsert",
-        json!({
-            "path": { "subject_kind": "model_provider_instance", "subject_id": "inst-1" },
-            "body": {
-                "subject_name": "OpenAI Prod",
-                "enabled": true,
-                "rule_mode": "selected_rules",
-                "rule_ids": [custom_id.clone(), "builtin.email"]
-            }
-        }),
+        "subject_binding_delete",
+        json!({ "path": { "subject_kind": "agent_flow", "subject_id": "app-1" } }),
     )
-    .await
-    .expect("bind subject");
-    assert_eq!(bound["binding"]["restore_output"], true);
-    assert_eq!(bound["binding"]["rule_mode"], "selected_rules");
-
-    // 6. Deleting custom rule removes it from selected_rules bindings and re-syncs
-    operations::execute(
-        &host,
-        "rules_delete",
-        json!({ "path": { "rule_id": custom_id } }),
-    )
-    .await
-    .expect("delete custom rule");
-    let after_delete = operations::execute(&host, "state_get", json!({}))
-        .await
-        .unwrap();
-    let rule_ids = after_delete["subject_bindings"][0]["rule_ids"]
-        .as_array()
-        .unwrap();
-    assert_eq!(rule_ids, &vec![json!("builtin.email")]);
-
-    // 7. Switching workspace sees clean isolated state (no ws-alpha bindings!)
-    host.set_workspace("ws-beta");
-    let beta_state = operations::execute(&host, "state_get", json!({}))
-        .await
-        .unwrap();
-    assert_eq!(beta_state["workspace_id"], "ws-beta");
-    assert!(beta_state["subject_bindings"].as_array().unwrap().is_empty());
-    assert_eq!(beta_state["rules"].as_array().unwrap().len(), 2);
-
-    // 8. Subjects list & logs query work cleanly
-    let subjects = operations::execute(&host, "subjects_list", json!({}))
-        .await
-        .unwrap();
+    .await;
+    assert_eq!(deleted["sync"]["active_subject_count"], 1);
     assert_eq!(
-        subjects["model_provider_instances"].as_array().unwrap().len(),
-        1
+        host.synced_policies
+            .lock()
+            .unwrap()
+            .last()
+            .unwrap()
+            .subject_bindings[0]
+            .subject_id,
+        "inst-1"
     );
-    assert_eq!(subjects["agent_flows"].as_array().unwrap().len(), 1);
+}
 
-    let logs = operations::execute(&host, "logs_query", json!({ "body": { "limit": 20 } }))
-        .await
-        .unwrap();
-    assert_eq!(logs["items"].as_array().unwrap().len(), 1);
-    assert_eq!(logs["items"][0]["workspace_id"], "ws-beta");
-
-    // Verify RuleKind / RuleMode enum sanity
+#[tokio::test]
+async fn log_query_forwards_filters_limit_and_cursor_and_returns_next_cursor() {
+    let host = FakeHost::new("ws-logs");
+    let page = invoke(&host, "logs_query", json!({ "body": {
+        "subject_kind": "model_provider_instance", "subject_id": "inst-1", "placeholder_kind": "EMAIL",
+        "rule_id": "builtin.email", "flow_run_id": "run-1", "limit": 20, "cursor": "cursor-first"
+    } })).await;
+    assert_eq!(page["items"][0]["workspace_id"], "ws-logs");
+    assert_eq!(page["next_cursor"], "cursor-next");
+    let query = host.logs_query.lock().unwrap().take().unwrap();
     assert_eq!(
-        PrivacyMaskingRuleKind::Builtin,
-        PrivacyMaskingRuleKind::Builtin
+        query.subject_kind,
+        Some(PrivacyMaskingSubjectKind::ModelProviderInstance)
     );
-    assert_eq!(
-        PrivacyMaskingRuleMode::AllEnabled,
-        PrivacyMaskingRuleMode::AllEnabled
-    );
+    assert_eq!(query.subject_id.as_deref(), Some("inst-1"));
+    assert_eq!(query.placeholder_kind.as_deref(), Some("EMAIL"));
+    assert_eq!(query.rule_id.as_deref(), Some("builtin.email"));
+    assert_eq!(query.flow_run_id.as_deref(), Some("run-1"));
+    assert_eq!(query.limit, Some(20));
+    assert_eq!(query.cursor.as_deref(), Some("cursor-first"));
 }

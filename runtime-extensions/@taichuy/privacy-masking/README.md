@@ -7,3 +7,32 @@
 - **脱敏规则**：内置 12 类常见规则（PEM 私钥、主流云/AI API Key、JWT 令牌、连接串密码、配置密钥赋值、中文对话密码/密钥、电子邮箱、中国大陆手机号防订单号误杀、中国大陆 18 位身份证 GB 11643 校验、银行卡 Luhn 校验、加密钱包私钥、公网 IPv4），支持线性时间自定义正则表达式、白名单豁免及在线试一试预览。
 - **脱敏主体**：支持为工作区内的 **模型实例（`model_provider_instance`）** 与 **`agent-flow`（`agent_flow`）** 独立启停脱敏、选择「全部已启用规则 / 指定规则」以及控制「双向还原」开关（默认开启）。多重命中按 `agent_flow -> model_provider_instance` 路由链顺序执行，双向还原按后进先出（LIFO）逆序还原。
 - **脱敏日志**：记录结构化脱敏元数据与脱敏后上下文摘要，**绝不落盘任何原始敏感明文**，支持按主体类型、占位符类型与 Flow Run ID 筛选及游标分页。
+
+## 打包与安装（Linux x86-64）
+
+将插件仓库与匹配版本的宿主仓库相邻检出。宿主目录须命名为 `privacy-masking-host`，以便 Cargo 解析相对路径。准备 Rust（含 `x86_64-unknown-linux-gnu` target）、Node.js 和 `tar`。在本插件目录 `runtime-extensions/@taichuy/privacy-masking` 执行：
+
+```bash
+host="$(cd ../../../../privacy-masking-host && pwd)"
+out="$PWD/target/pkg-out"
+cargo test --locked --all-targets
+cargo build --locked --release --target x86_64-unknown-linux-gnu
+node "$host/scripts/node/plugin/cli.js" package . \
+  --runtime-binary "$PWD/target/x86_64-unknown-linux-gnu/release/privacy-masking" \
+  --target x86_64-unknown-linux-gnu --out "$out"
+sha256sum "$out/1flowbase@privacy-masking@0.1.0@linux-amd64.1flowbasepkg"
+```
+
+1. 使用有安装权限的账户进入 **设置 → 扩展中心**，上传 `.1flowbasepkg`。上述命令产出未签名的开发包；仅在隔离验证环境按宿主给出的风险提示确认，正式部署应使用可信签名包。**上传成功不等于启用，也不会自动授权。**
+2. 由 **Root** 在扩展中心对该安装版本显式启用，并审核和授权相应托管贡献：`privacy.subjects.read`（读取主体、内置规则和调用上下文）、`privacy.policy.sync`（同步策略及预览）、`privacy.logs.read`（读取审计日志）。同时按清单授权该贡献的基础权限：`service.execute` 和 `plugin_data.owned.write`。启用后进入 **设置 → 隐私脱敏**，确认当前工作区正确。
+
+## 双主体验证
+
+1. 使用测试工作区、测试模型实例和回显型测试供应商。开启脱敏，启用邮箱内置规则；先用规则页的 **在线试一试** 检查测试值 `privacy-check@example.test` 会被换成占位符，不需要使用真实密钥。
+2. 在 **脱敏主体 → 模型实例** 为该实例开启脱敏，确认 **双向还原** 默认开启。直接调用该实例，确认外部请求只携带占位符，回显的占位符在用户侧还原为测试值。
+3. 在 **脱敏主体 → Agent-Flow** 为使用该实例的已发布流程开启脱敏，再确认默认开启双向还原。通过该流程发送同一测试值，核对外部请求与用户响应，并在 **脱敏日志** 分别按主体类型和 Flow Run ID 查询。日志只能包含脱敏上下文与命中元数据，不能包含原始测试值。为隔离两条验证路径，可先为流程配置与模型实例不同的指定规则，再分别命中两组规则；同一值不会因为已由上一层脱敏而再命中一次。
+
+## 停用、撤权与回滚
+
+- Root 停用安装或撤销 `privacy.policy.sync` 后，宿主清除该安装发布的运行策略；新调用应立即停止应用该策略，无需重启或等待缓存过期。撤销 `privacy.subjects.read` 或 `privacy.logs.read` 会立即拒绝受该权限保护的操作，不等同于清除已发布策略。重新启用时重新核对授权，在目标工作区显式保存配置以发布新的策略，再重复双主体验证。
+- 保存配置时先写插件集合，再同步到宿主。宿主返回同步错误时，插件删除本次首次插入的行，或恢复原样的 `policy_json` 与 `config_updated_at`。若补偿也失败，插件返回 `privacy_policy_rollback_failed`，而不会报告保存成功；请停用或撤销同步权限，排查存储后核对插件配置与宿主运行策略再恢复服务。此机制不是跨存储事务，不能保证进程被强制终止或同步结果丢失时的自动恢复；工作区锁覆盖同一 Linux 网络命名空间内的插件进程，不跨宿主节点。

@@ -1,8 +1,8 @@
 //! Workspace-scoped persistence in `owned_collections/workspace_config` plus built-in catalog merge.
-use crate::{fail, fail_status, PrivacyHost, Result};
+use crate::{fail, fail_status, workspace_lock::WorkspaceLock, Failure, PrivacyHost, Result};
 use runtime_extension_sdk::{
     PrivacyMaskingBuiltinRuleDescriptorDto, PrivacyMaskingRuleDto, PrivacyMaskingRuleKind,
-    PrivacyMaskingWorkspacePolicyDto,
+    PrivacyMaskingSyncReceipt, PrivacyMaskingWorkspacePolicyDto,
 };
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -42,7 +42,8 @@ pub(crate) async fn require_workspace_id(host: &dyn PrivacyHost) -> Result<Strin
 
 pub(crate) struct LoadedWorkspacePolicy {
     pub workspace_id: String,
-    pub exists_in_store: bool,
+    previous: Option<StoredPolicy>,
+    _lock: WorkspaceLock,
     pub policy: PrivacyMaskingWorkspacePolicyDto,
     pub builtin_catalog: Vec<PrivacyMaskingBuiltinRuleDescriptorDto>,
 }
@@ -51,42 +52,45 @@ pub(crate) struct LoadedWorkspacePolicy {
 /// so newly installed workspaces or host upgrades automatically surface all built-in rules.
 pub(crate) async fn load_workspace_policy(host: &dyn PrivacyHost) -> Result<LoadedWorkspacePolicy> {
     let workspace_id = require_workspace_id(host).await?;
+    // Cover the read/modify/write, Host sync and compensation with the same guard.
+    // Reads of config also wait rather than exposing the provisional write.
+    let lock = WorkspaceLock::acquire(&workspace_id).await?;
     let builtin_catalog = host.list_builtin_rules().await?;
 
-    let mut op = json!({
-        "operation": "find_one",
-        "fields": ["workspace_id", "policy_json", "updated_at"],
-        "filters": workspace_filter(&workspace_id)
-    });
-    op["target"] = target();
-    let result = host.plugin_data(op).await?;
+    let result = host
+        .plugin_data(json!({
+            "target": target(),
+            "operation": "find_one",
+            "fields": ["policy_json", "config_updated_at"],
+            "filters": workspace_filter(&workspace_id)
+        }))
+        .await?;
 
-    let (exists_in_store, mut policy) = match result.get("row") {
-        Some(Value::Null) | None => (
-            false,
-            PrivacyMaskingWorkspacePolicyDto {
-                enabled: true,
-                allowlist: Vec::new(),
-                rules: Vec::new(),
-                subject_bindings: Vec::new(),
-            },
-        ),
-        Some(row) => {
-            let raw = row
-                .pointer("/values/policy_json/value")
-                .and_then(Value::as_str)
-                .ok_or_else(|| fail("plugin_data_policy_corrupt"))?;
-            let parsed: PrivacyMaskingWorkspacePolicyDto =
-                serde_json::from_str(raw).map_err(|_| fail("plugin_data_policy_corrupt"))?;
-            (true, parsed)
-        }
+    let previous = match result.get("row") {
+        Some(Value::Null) => None,
+        Some(row) => Some(StoredPolicy {
+            policy_json: stored_string(row, "/values/policy_json/value")?,
+            config_updated_at: stored_string(row, "/values/config_updated_at/value")?,
+        }),
+        None => return Err(fail("plugin_data_response")),
+    };
+    let mut policy = match &previous {
+        Some(stored) => serde_json::from_str(&stored.policy_json)
+            .map_err(|_| fail("plugin_data_policy_corrupt"))?,
+        None => PrivacyMaskingWorkspacePolicyDto {
+            enabled: true,
+            allowlist: Vec::new(),
+            rules: Vec::new(),
+            subject_bindings: Vec::new(),
+        },
     };
 
     merge_builtin_rules(&mut policy, &builtin_catalog);
 
     Ok(LoadedWorkspacePolicy {
         workspace_id,
-        exists_in_store,
+        previous,
+        _lock: lock,
         policy,
         builtin_catalog,
     })
@@ -119,6 +123,10 @@ pub(crate) fn merge_builtin_rules(
         }
     }
 
+    sort_rules(policy);
+}
+
+fn sort_rules(policy: &mut PrivacyMaskingWorkspacePolicyDto) {
     policy.rules.sort_by(|a, b| {
         a.priority
             .cmp(&b.priority)
@@ -126,59 +134,83 @@ pub(crate) fn merge_builtin_rules(
     });
 }
 
-/// Persists `policy` into `owned_collections` for `workspace_id` after host `sync_policy` succeeded.
-pub(crate) async fn save_workspace_policy(
-    host: &dyn PrivacyHost,
-    workspace_id: &str,
-    exists_in_store: bool,
-    policy: &PrivacyMaskingWorkspacePolicyDto,
-) -> Result<()> {
-    let serialized =
-        serde_json::to_string(policy).map_err(|_| fail("privacy_policy_serialize_failed"))?;
-    let now = OffsetDateTime::now_utc()
-        .format(&Rfc3339)
-        .unwrap_or_else(|_| "1970-01-01T00:00:00Z".to_string());
+// Keep the original owned values, not the parsed and catalog-merged policy.
+struct StoredPolicy {
+    policy_json: String,
+    config_updated_at: String,
+}
 
-    let values = json!({
-        "workspace_id": str_val(workspace_id),
-        "policy_json": str_val(&serialized),
-        "updated_at": str_val(&now)
-    });
+fn stored_string(row: &Value, path: &str) -> Result<String> {
+    row.pointer(path)
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .ok_or_else(|| fail("plugin_data_policy_corrupt"))
+}
 
-    let mut op = if exists_in_store {
+impl StoredPolicy {
+    fn values(&self) -> Value {
         json!({
-            "operation": "update",
-            "filters": workspace_filter(workspace_id),
-            "values": values
+            "policy_json": str_val(&self.policy_json),
+            "config_updated_at": str_val(&self.config_updated_at)
         })
-    } else {
-        json!({
-            "operation": "insert",
-            "values": values
-        })
-    };
-    op["target"] = target();
+    }
+}
 
-    let result = host.plugin_data(op).await?;
-    let affected = result.get("affected").and_then(Value::as_u64).unwrap_or(0);
-    if affected != 1 {
-        // Fallback insert if concurrent record didn't exist yet on update
-        if exists_in_store && affected == 0 {
-            let mut insert_op = json!({
-                "operation": "insert",
-                "values": {
-                    "workspace_id": str_val(workspace_id),
-                    "policy_json": str_val(&serialized),
-                    "updated_at": str_val(&now)
-                }
-            });
-            insert_op["target"] = target();
-            let inserted = host.plugin_data(insert_op).await?;
-            if inserted.get("affected").and_then(Value::as_u64).unwrap_or(0) == 1 {
-                return Ok(());
-            }
-        }
+async fn mutate_one(host: &dyn PrivacyHost, mut operation: Value) -> Result<()> {
+    operation["target"] = target();
+    let result = host.plugin_data(operation).await?;
+    if result.get("affected").and_then(Value::as_u64) != Some(1) {
         return Err(fail("privacy_policy_store_conflict"));
     }
     Ok(())
+}
+
+impl LoadedWorkspacePolicy {
+    pub(crate) async fn persist_and_sync(
+        &mut self,
+        host: &dyn PrivacyHost,
+    ) -> Result<PrivacyMaskingSyncReceipt> {
+        sort_rules(&mut self.policy);
+        let next = StoredPolicy {
+            policy_json: serde_json::to_string(&self.policy)
+                .map_err(|_| fail("privacy_policy_serialize_failed"))?,
+            config_updated_at: OffsetDateTime::now_utc()
+                .format(&Rfc3339)
+                .map_err(|_| fail("privacy_policy_timestamp_failed"))?,
+        };
+        let filters = workspace_filter(&self.workspace_id);
+        let mut values = next.values();
+        let write = if self.previous.is_some() {
+            json!({"operation": "update", "filters": filters, "values": values})
+        } else {
+            values["workspace_id"] = str_val(&self.workspace_id);
+            json!({"operation": "insert", "values": values})
+        };
+        mutate_one(host, write).await?;
+
+        match host.sync_policy(self.policy.clone()).await {
+            Ok(receipt) => {
+                self.previous = Some(next);
+                Ok(receipt)
+            }
+            Err(sync_error) => {
+                let rollback = match &self.previous {
+                    Some(previous) => {
+                        json!({"operation": "update", "filters": filters, "values": previous.values()})
+                    }
+                    None => json!({"operation": "delete", "filters": filters}),
+                };
+                match mutate_one(host, rollback).await {
+                    Ok(()) => Err(sync_error),
+                    Err(rollback_error) => Err(Failure {
+                        code: "privacy_policy_rollback_failed".into(),
+                        status: Some(500),
+                        details: Some(
+                            json!({ "sync_error": sync_error, "rollback_error": rollback_error }),
+                        ),
+                    }),
+                }
+            }
+        }
+    }
 }

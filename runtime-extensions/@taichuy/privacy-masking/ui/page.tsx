@@ -214,6 +214,16 @@ function formatTimestamp(raw: string): string {
   return Number.isNaN(date.getTime()) ? raw : date.toLocaleString();
 }
 
+// Keep the label and badge in one measured, non-wrapping tab label for the native ink bar.
+function tabLabel(text: string, count?: number, color?: string) {
+  return (
+    <Flex component="span" align="center" gap={6} style={{ display: 'inline-flex', whiteSpace: 'nowrap' }}>
+      <span>{text}</span>
+      {count === undefined ? null : <Badge count={count} color={color} showZero />}
+    </Flex>
+  );
+}
+
 export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPageContext }) {
   const isEnglish = String(ctx?.ui?.locale ?? 'zh_Hans').toLowerCase().startsWith('en');
   const t = isEnglish ? COPY.en : COPY.zh;
@@ -582,10 +592,10 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
       </Flex>
 
       {errorMessage ? (
-        <Alert type="error" showIcon closable onClose={() => setErrorMessage(null)} message={errorMessage} style={{ marginBottom: 12 }} />
+        <Alert type="error" showIcon closable onClose={() => setErrorMessage(null)} title={errorMessage} style={{ marginBottom: 12 }} />
       ) : null}
       {syncNotice ? (
-        <Alert type="success" showIcon closable onClose={() => setSyncNotice(null)} message={syncNotice} style={{ marginBottom: 12 }} />
+        <Alert type="success" showIcon closable onClose={() => setSyncNotice(null)} title={syncNotice} style={{ marginBottom: 12 }} />
       ) : null}
 
       <Tabs
@@ -594,7 +604,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
         items={[
           {
             key: 'rules',
-            label: <Space size={6}><span>{t.tabRules}</span><Badge count={rules.filter((r) => r.enabled).length} showZero color="#1677ff" /></Space>,
+            label: tabLabel(t.tabRules, rules.filter((r) => r.enabled).length, "#1677ff"),
             children: (
               <div data-testid="privacy-tab-rules">
                 <Flex justify="space-between" align={screens.md ? 'center' : 'stretch'} vertical={!screens.md} gap={12} style={{ marginBottom: 16 }}>
@@ -694,10 +704,10 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
           },
           {
             key: 'subjects',
-            label: <Space size={6}><span>{t.tabSubjects}</span><Badge count={activeModelCount + activeFlowCount} showZero color="#52c41a" /></Space>,
+            label: tabLabel(t.tabSubjects, activeModelCount + activeFlowCount, "#52c41a"),
             children: (
               <div data-testid="privacy-tab-subjects">
-                <Alert type="info" showIcon message={t.subjectsChainNote} style={{ marginBottom: 16 }} />
+                <Alert type="info" showIcon title={t.subjectsChainNote} style={{ marginBottom: 16 }} />
                 <Flex justify="space-between" align="center" wrap="wrap" gap={12} style={{ marginBottom: 16 }}>
                   <Segmented
                     value={subjectSegment}
@@ -790,7 +800,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
           },
           {
             key: 'logs',
-            label: t.tabLogs,
+            label: tabLabel(t.tabLogs),
             children: (
               <div data-testid="privacy-tab-logs">
                 <Space wrap style={{ marginBottom: 16 }}>
@@ -845,9 +855,9 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
                     {
                       title: t.colMatchedSummary,
                       key: 'matched_rules',
-                      render: (_, rec) => (
+                      render: (_, rec) => rec.matched_rules.length === 0 ? '-' : (
                         <Space size={4} wrap>
-                          {rec.matched_rules.slice(0, 4).map((m) => <Tag key={m.placeholder}>{m.placeholder_kind}</Tag>)}
+                          {rec.matched_rules.slice(0, 4).map((m) => <Tag key={`${m.rule_id}:${m.placeholder}`}>{m.placeholder_kind}</Tag>)}
                           {rec.matched_rules.length > 4 ? <Tag>+{rec.matched_rules.length - 4}</Tag> : null}
                         </Space>
                       ),
@@ -876,8 +886,8 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
         title={editingRule ? t.drawerEditRule : t.drawerCreateRule}
         open={ruleDrawerOpen}
         onClose={() => setRuleDrawerOpen(false)}
-        width={drawerWidth}
-        destroyOnClose
+        size={drawerWidth}
+        destroyOnHidden
         extra={
           <Space>
             <Button onClick={() => setRuleDrawerOpen(false)}>{t.cancel}</Button>
@@ -894,11 +904,11 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
             <Form.Item name="enabled" label={t.fieldEnableNow} valuePropName="checked"><Switch /></Form.Item>
           </Flex>
         </Form>
-        <Divider orientation="left">{t.inlineTestTitle}</Divider>
-        <Space direction="vertical" style={{ width: '100%' }} size={10}>
+        <Divider titlePlacement="start">{t.inlineTestTitle}</Divider>
+        <Space orientation="vertical" style={{ width: '100%' }} size={10}>
           <Input.TextArea rows={3} value={draftTestText} onChange={(e) => setDraftTestText(e.target.value)} placeholder={t.inlineTestPlaceholder} />
           <Button loading={busyKey === 'draft-test'} onClick={() => void handleRunDraftRegexTest()}>{t.runDraftTest}</Button>
-          {draftTestError ? <Alert type="error" showIcon message={draftTestError} /> : null}
+          {draftTestError ? <Alert type="error" showIcon title={draftTestError} /> : null}
           {draftTestResult ? (
             <div>
               <Typography.Text type="secondary">{t.previewMaskedLabel}</Typography.Text>
@@ -912,7 +922,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
         title={t.allowlistTitle}
         open={allowlistDrawerOpen}
         onClose={() => setAllowlistDrawerOpen(false)}
-        width={drawerWidth}
+        size={drawerWidth}
         extra={
           <Space>
             <Button onClick={() => setAllowlistDrawerOpen(false)}>{t.cancel}</Button>
@@ -924,9 +934,9 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
         <Input.TextArea rows={10} value={allowlistDraft} onChange={(e) => setAllowlistDraft(e.target.value)} placeholder={t.allowlistPlaceholder} style={{ fontFamily: 'monospace' }} />
       </Drawer>
 
-      <Drawer title={t.liveTestTitle} open={previewDrawerOpen} onClose={() => setPreviewDrawerOpen(false)} width={screens.md ? 640 : '100%'}>
+      <Drawer title={t.liveTestTitle} open={previewDrawerOpen} onClose={() => setPreviewDrawerOpen(false)} size={screens.md ? 640 : '100%'}>
         <Typography.Paragraph type="secondary">{t.liveTestDesc}</Typography.Paragraph>
-        <Space direction="vertical" style={{ width: '100%' }} size={12}>
+        <Space orientation="vertical" style={{ width: '100%' }} size={12}>
           <Flex justify="space-between" align="center" wrap="wrap" gap={8}>
             <Typography.Text strong>{t.liveTestInput}</Typography.Text>
             <Button size="small" onClick={() => setPreviewText(SAMPLE_PREVIEW_TEXT)}>{t.fillSample}</Button>
@@ -938,15 +948,15 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
           </Flex>
           {previewResult ? (
             <div data-testid="privacy-preview-output">
-              <Divider orientation="left">{t.previewMaskedLabel}</Divider>
+              <Divider titlePlacement="start">{t.previewMaskedLabel}</Divider>
               <Typography.Paragraph code style={{ whiteSpace: 'pre-wrap', display: 'block', padding: 10 }}>{previewResult.masked_text}</Typography.Paragraph>
               {previewResult.restored_text != null ? (
                 <>
-                  <Divider orientation="left">{t.previewRestoredLabel}</Divider>
+                  <Divider titlePlacement="start">{t.previewRestoredLabel}</Divider>
                   <Typography.Paragraph style={{ whiteSpace: 'pre-wrap', padding: 10, border: '1px solid #d9d9d9', borderRadius: 6 }}>{previewResult.restored_text}</Typography.Paragraph>
                 </>
               ) : null}
-              <Divider orientation="left">{t.previewHitsTitle} ({previewResult.total_hits})</Divider>
+              <Divider titlePlacement="start">{t.previewHitsTitle} ({previewResult.total_hits})</Divider>
               {previewResult.hits.length === 0 ? (
                 <Typography.Text type="secondary">{t.previewNoHits}</Typography.Text>
               ) : (
@@ -972,8 +982,8 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
         title={subjectDrawer ? `${t.subjectDrawerTitle}: ${subjectDrawer.name}` : t.subjectDrawerTitle}
         open={Boolean(subjectDrawer)}
         onClose={() => setSubjectDrawer(null)}
-        width={drawerWidth}
-        destroyOnClose
+        size={drawerWidth}
+        destroyOnHidden
         extra={
           <Space>
             {subjectDrawer?.binding ? (
@@ -990,7 +1000,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
           <Form.Item name="restore_output" label={t.colRestoreSwitch} extra={t.restoreOnTip} valuePropName="checked"><Switch /></Form.Item>
           <Form.Item name="rule_mode" label={t.fieldRuleMode}>
             <Radio.Group>
-              <Space direction="vertical">
+              <Space orientation="vertical">
                 <Radio value="all_enabled">{t.fieldRuleModeAll}</Radio>
                 <Radio value="selected_rules">{t.fieldRuleModeSelected}</Radio>
               </Space>
@@ -999,7 +1009,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
           {watchRuleMode === 'selected_rules' ? (
             <Form.Item name="rule_ids" label={t.fieldSelectRules}>
               <Checkbox.Group style={{ width: '100%' }}>
-                <Space direction="vertical" style={{ width: '100%' }}>
+                <Space orientation="vertical" style={{ width: '100%' }}>
                   {rules.filter((r) => r.enabled).map((r) => (
                     <Checkbox key={r.rule_id} value={r.rule_id}>
                       <Space size={6}><span>{ruleDisplayTitle(r)}</span><Typography.Text code>{r.placeholder_kind}</Typography.Text></Space>
@@ -1012,10 +1022,10 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
         </Form>
       </Drawer>
 
-      <Drawer title={t.logDetailTitle} open={Boolean(detailLog)} onClose={() => setDetailLog(null)} width={screens.md ? 680 : '100%'}>
+      <Drawer title={t.logDetailTitle} open={Boolean(detailLog)} onClose={() => setDetailLog(null)} size={screens.md ? 680 : '100%'}>
         {detailLog ? (
-          <Space direction="vertical" style={{ width: '100%' }} size={16}>
-            <Alert type="info" showIcon message={t.logZeroPlaintextNote} />
+          <Space orientation="vertical" style={{ width: '100%' }} size={16}>
+            <Alert type="info" showIcon title={t.logZeroPlaintextNote} />
             <Descriptions bordered size="small" column={1}>
               <Descriptions.Item label={t.logFieldId}>{detailLog.log_id}</Descriptions.Item>
               <Descriptions.Item label={t.logFieldTime}>{formatTimestamp(detailLog.created_at)}</Descriptions.Item>
