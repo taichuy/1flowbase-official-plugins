@@ -1,12 +1,550 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-11-28.1",
+  "catalog_version": "2026-11-28.2",
   "currency_code": "USD",
   "page": 130,
-  "cursor": "YWZ0ZXI6MDk5NWI5Y2UtN2JiNi00NWQ5LTk5NWUtOTcxMThlMDg2ODc0",
-  "next_cursor": "YWZ0ZXI6MzdiZGZiYTMtZmU0YS00MjJiLTkwMWMtMzQ0MDllMmY0ZmZm",
+  "cursor": "YWZ0ZXI6MWY3NTU0ZDgtMjJlZS00NTM1LWFjNzAtMTczY2RlYmQwNGUy",
+  "next_cursor": "YWZ0ZXI6N2NlZTkzMzItMGJjYS00MmFjLTlmMGUtOTgxYWZjNjA4ZWZj",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/131.json",
   "rules": [
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "claude-sonnet-4-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "15",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.75",
+      "id": "9285ae77-915b-4b8f-95a7-41240896660b",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "6",
+            "output_token_unit_price": "22.5",
+            "cache_hit_token_unit_price": "0.6",
+            "cache_write_token_unit_price": "7.5"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "6",
+                "output_token_unit_price": "22.5",
+                "cache_hit_token_unit_price": "0.6",
+                "cache_write_token_unit_price": "7.5"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "9285ae77-915b-4b8f-95a7-41240896660b",
+      "source_checksum": "sha256:06053557cb6519342c0fd6072b84753ac22bba80027b4c1a799d5123fe5e7e4b",
+      "source_version": "2026-11-28.2"
+    },
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "claude-sonnet-4-5@eu",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3.3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "16.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "4.125",
+      "id": "25f4c78d-1c9f-430f-b68b-56fbeba89080",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "6.6",
+            "output_token_unit_price": "24.75",
+            "cache_hit_token_unit_price": "0.6",
+            "cache_write_token_unit_price": "8.25"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5@eu",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5@eu",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5@eu",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5@eu",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "6.6",
+                "output_token_unit_price": "24.75",
+                "cache_hit_token_unit_price": "0.6",
+                "cache_write_token_unit_price": "8.25"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "25f4c78d-1c9f-430f-b68b-56fbeba89080",
+      "source_checksum": "sha256:476ccea0846739a46537ca002bc60f9ccaf0ead18c81352b01658f740719fb10",
+      "source_version": "2026-11-28.2"
+    },
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "claude-sonnet-4-5@us",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3.3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "16.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "4.125",
+      "id": "88caeb2a-af2f-48cd-8951-25aaffdc10c7",
+      "effective_from": "2026-11-28T16:57:34.317Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "6.6",
+            "output_token_unit_price": "24.75",
+            "cache_hit_token_unit_price": "0.6",
+            "cache_write_token_unit_price": "8.25"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-28T16:57:34.317Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5@us",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5@us",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5@us",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-5@us",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "6.6",
+                "output_token_unit_price": "24.75",
+                "cache_hit_token_unit_price": "0.6",
+                "cache_write_token_unit_price": "8.25"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "88caeb2a-af2f-48cd-8951-25aaffdc10c7",
+      "source_checksum": "sha256:0e828254054f2210c4fddfb2e581cdb585a7437c918765e73fe196147b8a7ec1",
+      "source_version": "2026-11-28.2"
+    },
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "claude-sonnet-4-6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "15",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.75",
+      "id": "ed45f831-cf6c-47f3-aebb-8f8962cca117",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "ed45f831-cf6c-47f3-aebb-8f8962cca117",
+      "source_checksum": "sha256:6acb365fb9f0ba9e3388bc5cf7c4da79f60b681f6568d3b7643fa562481def81",
+      "source_version": "2026-11-28.2"
+    },
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "claude-sonnet-4-6@eu",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3.3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "16.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "4.125",
+      "id": "110901e7-21c2-4a00-9e2a-17feb44e1eb7",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6@eu",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6@eu",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6@eu",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6@eu",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "110901e7-21c2-4a00-9e2a-17feb44e1eb7",
+      "source_checksum": "sha256:b5b3d79ea3dd58255c310360bf0be4002ae6913e0b3bd4256e1337822d202483",
+      "source_version": "2026-11-28.2"
+    },
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "claude-sonnet-4-6@us",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3.3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "16.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "4.125",
+      "id": "88d61266-d7b0-4e9c-9144-17a0f25268c4",
+      "effective_from": "2026-11-28T16:57:34.317Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-28T16:57:34.317Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6@us",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6@us",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6@us",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-4-6@us",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "88d61266-d7b0-4e9c-9144-17a0f25268c4",
+      "source_checksum": "sha256:893941bceeda5465fa3832500a7e39cc030596c6497bb58537002e6b54251a72",
+      "source_version": "2026-11-28.2"
+    },
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "claude-sonnet-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "id": "0995b9ce-7bb6-45d9-995e-97118e086874",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "0995b9ce-7bb6-45d9-995e-97118e086874",
+      "source_checksum": "sha256:97ccd0a64fa0dc9e14384f3ff7bc2b7745d8378960fa6bcc9051f70174ce732f",
+      "source_version": "2026-11-28.2"
+    },
     {
       "provider_code": "requesty",
       "upstream_model_id": "claude-sonnet-5-5",
@@ -69,7 +607,7 @@
       "source_kind": "official",
       "source_catalog_id": "623cae82-7afb-40a5-b522-30f2278dd233",
       "source_checksum": "sha256:a9bb277f4cd6e1d435343b85c5c03556ab3fb64a19b1880352678b781f992863",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
     },
     {
       "provider_code": "requesty",
@@ -133,7 +671,71 @@
       "source_kind": "official",
       "source_catalog_id": "724d745c-ec52-4cae-ba9e-b03fe3844d75",
       "source_checksum": "sha256:bb693ae47a30120931b6a9078a704d3391806aa6afad8d53ba078b3d30ecbda6",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
+    },
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "claude-sonnet-5-5@us",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2.2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "11",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.11",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.75",
+      "id": "b8afd3eb-b843-4664-b10c-700e51695975",
+      "effective_from": "2026-11-28T16:57:34.317Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-28T16:57:34.317Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5-5@us",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5-5@us",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5-5@us",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5-5@us",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "b8afd3eb-b843-4664-b10c-700e51695975",
+      "source_checksum": "sha256:6425fb76ceab8cc9287982c5cbf2374731101915675a5e754d6644d9b07f02c2",
+      "source_version": "2026-11-28.2"
     },
     {
       "provider_code": "requesty",
@@ -197,7 +799,71 @@
       "source_kind": "official",
       "source_catalog_id": "7bfb3cde-0a94-4da9-b9da-030c5ed70b0c",
       "source_checksum": "sha256:e7ffcce4b9d133ee093bad83a44ad4489095822922dfad6202b379ac3dc18f6d",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
+    },
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "claude-sonnet-5@us",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2.2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "11",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.22",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.75",
+      "id": "6ccb8dd0-07e8-4194-bb95-9a54b397811e",
+      "effective_from": "2026-11-28T16:57:34.317Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-28T16:57:34.317Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5@us",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5@us",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5@us",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "claude-sonnet-5@us",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "6ccb8dd0-07e8-4194-bb95-9a54b397811e",
+      "source_checksum": "sha256:f01d4218a6ecb66b3a38db66e87c6d84807aeef4d91cb71c534f484b92330c35",
+      "source_version": "2026-11-28.2"
     },
     {
       "provider_code": "requesty",
@@ -261,7 +927,7 @@
       "source_kind": "official",
       "source_catalog_id": "9d2f0c04-4dee-4de7-b08e-52da4d7a0505",
       "source_checksum": "sha256:de3b684a662a97b8a5058647cd77e71389257ad40834135ff7b2b0194167d048",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
     },
     {
       "provider_code": "requesty",
@@ -325,7 +991,7 @@
       "source_kind": "official",
       "source_catalog_id": "d0c76f11-e277-4963-a966-b01ac395cba2",
       "source_checksum": "sha256:8c2e5b443e6bbeeb14ab4c84b23f7309a91b3d92a5c2417f56625f31a4f0b94d",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
     },
     {
       "provider_code": "requesty",
@@ -389,7 +1055,7 @@
       "source_kind": "official",
       "source_catalog_id": "4d73e6ef-078f-4cf3-9695-a832a7cae0c9",
       "source_checksum": "sha256:0846f9185f335bbcdf2ffe4b276bade999cc9dfa5a79bd464ee7eb0ecc54f15c",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
     },
     {
       "provider_code": "requesty",
@@ -483,7 +1149,7 @@
       "source_kind": "official",
       "source_catalog_id": "3888ec33-b5f8-4a63-a39d-1aceada9020b",
       "source_checksum": "sha256:b348741f78e29a2756a38ca3ce15254923a2a51bf98b073dbcdf53e9b36738e4",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
     },
     {
       "provider_code": "requesty",
@@ -547,7 +1213,7 @@
       "source_kind": "official",
       "source_catalog_id": "d1e03d68-14cf-4948-ae9a-dd86832ec0f8",
       "source_checksum": "sha256:d65cb21db9def4124f6a565d56f4503d06b929b63d580042247251a1a44f878a",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
     },
     {
       "provider_code": "requesty",
@@ -611,7 +1277,7 @@
       "source_kind": "official",
       "source_catalog_id": "504ce2b9-fe87-4e43-8c51-d170c3bb267d",
       "source_checksum": "sha256:13111af107312d3c14af0cbd92a4331034b4d66a2284fc9897c5806b6afcbfca",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
     },
     {
       "provider_code": "requesty",
@@ -705,7 +1371,7 @@
       "source_kind": "official",
       "source_catalog_id": "7495ba05-56d0-4e64-ad9a-a7acb69fe64f",
       "source_checksum": "sha256:d823da1465e538988946861c705d85a00e8405d67e759df1deb740698335819d",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
     },
     {
       "provider_code": "requesty",
@@ -769,583 +1435,7 @@
       "source_kind": "official",
       "source_catalog_id": "7cee9332-0bca-42ac-9f0e-981afc608efc",
       "source_checksum": "sha256:6215619456260f469466ab865d5c9579290b18ac6935f6c638534d35d5156bee",
-      "source_version": "2026-11-28.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "gemini-3.5-flash@eu",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.65",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "9.9",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.165",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.7413",
-      "id": "472647c6-8e13-4142-83e8-626fcac0f9d3",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-3.5-flash@eu",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-3.5-flash@eu",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-3.5-flash@eu",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-3.5-flash@eu",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "472647c6-8e13-4142-83e8-626fcac0f9d3",
-      "source_checksum": "sha256:5d2d69b3e615233ae369001f8a546299241e99e4abdd20fff0a5a1c69f02f0b6",
-      "source_version": "2026-11-28.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "gemini-4-carbon",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "10",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.1",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2",
-      "id": "2e0c0e72-a3a2-4ab3-9fb6-c9fd1f8b3403",
-      "effective_from": "2026-11-16T22:16:55.203Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-16T22:16:55.203Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-carbon",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-carbon",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-carbon",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-carbon",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "2e0c0e72-a3a2-4ab3-9fb6-c9fd1f8b3403",
-      "source_checksum": "sha256:9f8a8237b45b3a8ca7ced69d1808f8048ce9e42ef5e380e78858164972ba3d84",
-      "source_version": "2026-11-28.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "gemini-4-carbon@eu",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "11",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.11",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.2",
-      "id": "3c733177-7134-4d02-9861-1e05af6a5b2b",
-      "effective_from": "2026-11-16T22:16:55.203Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-16T22:16:55.203Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-carbon@eu",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-carbon@eu",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-carbon@eu",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-carbon@eu",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "3c733177-7134-4d02-9861-1e05af6a5b2b",
-      "source_checksum": "sha256:8793f7872fdcdc483958749ba12af6088e998b8834314d535d63e5f632419cc9",
-      "source_version": "2026-11-28.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "gemini-4-hydrogen",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "7.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.5",
-      "id": "2b364bb0-5211-4a76-bcbf-46fd1093945f",
-      "effective_from": "2026-11-16T22:16:55.203Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-16T22:16:55.203Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "2b364bb0-5211-4a76-bcbf-46fd1093945f",
-      "source_checksum": "sha256:b04a746946bd54db1c74d1bb32a67f3bf76ff7bb637560b13d99103d45ac74b2",
-      "source_version": "2026-11-28.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "gemini-4-hydrogen@eu",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.65",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "8.25",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0825",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.65",
-      "id": "bb3aceb4-1ff8-4e5c-9667-f7c32cd1070a",
-      "effective_from": "2026-11-16T22:16:55.203Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-16T22:16:55.203Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen@eu",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen@eu",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen@eu",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen@eu",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "bb3aceb4-1ff8-4e5c-9667-f7c32cd1070a",
-      "source_checksum": "sha256:7e426c4bf23a4e7eedb2828bd59b884d5873608568d2d5f57d35639ea0fe89b2",
-      "source_version": "2026-11-28.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "gemini-4-hydrogen@us",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.65",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "8.25",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0825",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.65",
-      "id": "02f98c49-fafa-4035-8cd4-ab10af1153a2",
-      "effective_from": "2026-11-16T22:16:55.203Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-16T22:16:55.203Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen@us",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen@us",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen@us",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-hydrogen@us",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "02f98c49-fafa-4035-8cd4-ab10af1153a2",
-      "source_checksum": "sha256:d15fffebd179dc7632c093029f34c70b04f1f32f550943f6455dc01a724a3787",
-      "source_version": "2026-11-28.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "gemini-4-neon",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "3",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "15",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.15",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3",
-      "id": "8082437a-1d31-4b27-90be-f8b064085999",
-      "effective_from": "2026-11-19T22:15:07.572Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-19T22:15:07.572Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "8082437a-1d31-4b27-90be-f8b064085999",
-      "source_checksum": "sha256:c54fb678916327682b7969bb2fbc8e7907b64c4541262aa37c7d9e6a5ce627a2",
-      "source_version": "2026-11-28.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "gemini-4-neon@eu",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "3.3",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "16.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.165",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3.3",
-      "id": "b8041767-20ba-43fb-b758-d39422b1bc25",
-      "effective_from": "2026-11-19T22:15:07.572Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-19T22:15:07.572Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon@eu",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon@eu",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon@eu",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon@eu",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "b8041767-20ba-43fb-b758-d39422b1bc25",
-      "source_checksum": "sha256:52a28f8d40637727a3b07375df875d5ca40d0fc9cfdd05de87b21b96100d9893",
-      "source_version": "2026-11-28.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "gemini-4-neon@us",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "3.3",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "16.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.165",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3.3",
-      "id": "37bdfba3-fe4a-422b-901c-34409e2f4fff",
-      "effective_from": "2026-11-19T22:15:07.572Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-19T22:15:07.572Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon@us",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon@us",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon@us",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "gemini-4-neon@us",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "37bdfba3-fe4a-422b-901c-34409e2f4fff",
-      "source_checksum": "sha256:bcd6e80e3b0e7674318c8a9f14f695e12b66693f09090bd70176ea2855af6a8c",
-      "source_version": "2026-11-28.1"
+      "source_version": "2026-11-28.2"
     }
   ]
 }
