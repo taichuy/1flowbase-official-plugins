@@ -31,7 +31,7 @@ interface AgentFlowSubject {
 }
 interface UnifiedSubjectRow {
   subject_kind: SubjectKind; subject_id: string; name: string;
-  badges: Array<{ label: string; color?: string }>; binding: SubjectBinding | null;
+  badges: Array<{ kind: 'provider' | 'protocol' | 'status'; label: string; color?: string }>; binding: SubjectBinding | null;
 }
 interface PreviewHit {
   rule_id: string; rule_name: string; placeholder_kind: string; placeholder: string;
@@ -540,19 +540,25 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
 
   const subjectRows = useMemo<UnifiedSubjectRow[]>(() => {
     if (subjectSegment === 'model_provider_instance') {
-      return modelInstances.map((m) => ({
-        subject_kind: 'model_provider_instance',
-        subject_id: m.instance_id,
-        name: m.display_name,
-        badges: [{ label: m.provider_code }, { label: m.protocol, color: 'default' }],
-        binding: m.binding,
-      }));
+      return modelInstances.map((m) => {
+        const badges: UnifiedSubjectRow['badges'] = [{ kind: 'provider', label: m.provider_code }];
+        if (m.protocol.toLowerCase() !== m.provider_code.toLowerCase()) {
+          badges.push({ kind: 'protocol', label: m.protocol, color: 'default' });
+        }
+        return {
+          subject_kind: 'model_provider_instance',
+          subject_id: m.instance_id,
+          name: m.display_name,
+          badges,
+          binding: m.binding,
+        };
+      });
     }
     return agentFlows.map((f) => ({
       subject_kind: 'agent_flow',
       subject_id: f.application_id,
       name: f.name,
-      badges: [{ label: f.status, color: f.status === 'published' ? 'green' : 'default' }],
+      badges: [{ kind: 'status', label: f.status, color: f.status === 'published' ? 'green' : 'default' }],
       binding: f.binding,
     }));
   }, [agentFlows, modelInstances, subjectSegment]);
@@ -720,7 +726,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
                 </Flex>
 
                 <Table<UnifiedSubjectRow>
-                  rowKey="subject_id"
+                  rowKey={(rec) => `${rec.subject_kind}:${rec.subject_id}`}
                   size="middle"
                   loading={loading}
                   dataSource={subjectRows}
@@ -735,7 +741,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
                         <div>
                           <Space size={6} wrap>
                             <Typography.Text strong>{rec.name}</Typography.Text>
-                            {rec.badges.map((b) => <Tag key={b.label} color={b.color}>{b.label}</Tag>)}
+                            {rec.badges.map((b) => <Tag key={b.kind} color={b.color}>{b.label}</Tag>)}
                           </Space>
                           <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{rec.subject_id}</Typography.Text></div>
                         </div>
