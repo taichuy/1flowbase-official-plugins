@@ -68,7 +68,6 @@ export async function assertActiveTabIndicator(page) {
   const deadline = Date.now() + 5000;
   while (Date.now() < deadline) {
     const [tab, line] = await Promise.all([active.boundingBox(), indicator.boundingBox()]);
-    // Wait through native Tabs animation and allow subpixel rounding; locator pierces host Shadow DOM.
     if (tab && line && line.width > 0 && Math.abs(line.x - tab.x) <= 1 && Math.abs((line.x + line.width) - (tab.x + tab.width)) <= 1) {
       return;
     }
@@ -83,14 +82,16 @@ async function closeDrawer(page) {
 }
 
 async function exerciseSettingsTabs(page, withFixture) {
-  await page.getByTestId('privacy-masking-settings').waitFor({ timeout: 15000 });
+  const panel = page.getByTestId('privacy-masking-settings');
+  await panel.waitFor({ timeout: 15000 });
   await page.getByTestId('privacy-tab-rules').waitFor();
+  assert.equal(await panel.locator('[role="tab"] .ant-badge').count(), 0, 'tabs must not render count badges');
   await assertActiveTabIndicator(page);
 
   await page.getByTestId('privacy-add-rule-btn').click();
   await page.getByRole('dialog').waitFor();
   await closeDrawer(page);
-  await page.getByRole('button', { name: /^(白名单设置|Allowlist)\s*\(/ }).click();
+  await page.getByRole('button', { name: /^(白名单|Allowlist)(\s*\(\d+\))?$/ }).click();
   await page.getByRole('dialog').waitFor();
   await closeDrawer(page);
 
@@ -108,15 +109,13 @@ async function exerciseSettingsTabs(page, withFixture) {
   await subjects.waitFor();
   await assertActiveTabIndicator(page);
   if (withFixture) {
-    for (const [name, expected] of [
-      ['Same-label model', ['openai_compatible']],
-      ['Case-variant model', ['openai_compatible']],
-      ['Distinct-label model', ['openai', 'openai_chat_completions']],
+    for (const [name, expectedMeta] of [
+      ['Same-label model', 'openai_compatible'],
+      ['Case-variant model', 'openai_compatible'],
+      ['Distinct-label model', 'openai · openai_chat_completions'],
     ]) {
-      const row = subjects.getByRole('row').filter({ hasText: name });
-      await row.waitFor();
-      const badges = row.getByRole('cell').filter({ hasText: name }).locator('.ant-tag');
-      assert.deepEqual(await badges.allTextContents(), expected, name);
+      await subjects.getByText(name, { exact: true }).waitFor();
+      await subjects.getByText(expectedMeta, { exact: true }).first().waitFor();
     }
   }
 
@@ -125,10 +124,9 @@ async function exerciseSettingsTabs(page, withFixture) {
   await logs.waitFor();
   await assertActiveTabIndicator(page);
   if (withFixture) {
-    const row = logs.getByRole('row').filter({ hasText: fixtureModels[0].display_name });
-    await row.waitFor();
-    assert.equal(await row.getByText('API_KEY', { exact: true }).count(), 2);
-    await row.getByRole('button', { name: /^(详情|Details)$/ }).click();
+    await logs.getByText(fixtureModels[0].display_name, { exact: true }).waitFor();
+    assert.equal(await logs.getByText('API_KEY', { exact: true }).count(), 2);
+    await logs.getByRole('button', { name: /^(详情|Details)$/ }).first().click();
     await page.getByRole('dialog').getByText('{{API_KEY_abcdef12}}', { exact: true }).waitFor();
     await closeDrawer(page);
   }
