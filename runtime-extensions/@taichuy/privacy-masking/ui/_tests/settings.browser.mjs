@@ -19,7 +19,7 @@ async function installSettingsFixture(page) {
   const rule = { rule_id: 'builtin.api_key_prefixed', name: 'API key', kind: 'builtin', placeholder_kind: 'API_KEY', enabled: true, priority: 1 };
   const matches = ['{{API_KEY_12345678}}', '{{API_KEY_abcdef12}}'].map((placeholder) => ({
     rule_id: rule.rule_id, rule_name: rule.name, placeholder_kind: rule.placeholder_kind,
-    placeholder, original_len: 40, prefix_hint: 'sk-proj', hit_count: 1, restored_count: 1,
+    placeholder, original_len: 40, prefix_hint: '', hit_count: 1, restored_count: 1,
     masked_snippet: `Masked: ${placeholder}`,
   }));
   const apiRoot = '/api/console/managed-services/privacy-masking/';
@@ -53,24 +53,28 @@ async function installSettingsFixture(page) {
         }], next_cursor: null };
         break;
       default:
-        await route.fulfill({ status: 404, json: { success: false, error: { code: 'unexpected_fixture_request' } } });
+        await route.fulfill({ status: 404, json: { data: { success: false, error: { code: 'unexpected_fixture_request' } }, meta: {} } });
         return;
     }
-    await route.fulfill({ json: { success: true, ...data } });
+    await route.fulfill({ json: { data: { success: true, ...data }, meta: {} } });
   });
 }
 
 export async function assertActiveTabIndicator(page) {
-  await page.waitForFunction(() => {
-    const panel = document.querySelector('[data-testid="privacy-masking-settings"]');
-    const active = panel?.querySelector('[role="tab"][aria-selected="true"]');
-    const indicator = panel?.querySelector('.ant-tabs-ink-bar');
-    if (!active || !indicator) return false;
-    const tab = active.getBoundingClientRect();
-    const line = indicator.getBoundingClientRect();
-    // Wait through native Tabs animation and allow subpixel rounding.
-    return line.width > 0 && Math.abs(line.left - tab.left) <= 1 && Math.abs(line.right - tab.right) <= 1;
-  }, null, { timeout: 5000 });
+  const panel = page.getByTestId('privacy-masking-settings');
+  const active = panel.locator('[role="tab"][aria-selected="true"]');
+  const indicator = panel.locator('.ant-tabs-ink-bar');
+  await active.waitFor({ state: 'visible', timeout: 5000 });
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline) {
+    const [tab, line] = await Promise.all([active.boundingBox(), indicator.boundingBox()]);
+    // Wait through native Tabs animation and allow subpixel rounding; locator pierces host Shadow DOM.
+    if (tab && line && line.width > 0 && Math.abs(line.x - tab.x) <= 1 && Math.abs((line.x + line.width) - (tab.x + tab.width)) <= 1) {
+      return;
+    }
+    await page.waitForTimeout(50);
+  }
+  throw new Error('Active tab indicator did not align with selected tab within 5000ms');
 }
 
 async function closeDrawer(page) {
