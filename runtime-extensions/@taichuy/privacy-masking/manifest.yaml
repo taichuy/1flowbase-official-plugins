@@ -1,7 +1,7 @@
 manifest_version: 2
 schema_version: 1flowbase.plugin.manifest/v2
 plugin_id: privacy-masking
-version: 0.1.1
+version: 0.1.4
 publisher_namespace: 1flowbase
 vendor: 1flowbase
 display_name: Privacy Masking
@@ -13,7 +13,7 @@ execution_mode: process_per_call
 slot_codes: []
 binding_targets: [system]
 selection_mode: assignment_then_select
-minimum_host_version: 0.6.7
+minimum_host_version: 0.6.8
 contract_version: 1flowbase.extension-bus/v1
 permissions:
   network: none
@@ -36,72 +36,137 @@ data_models:
             field_type: string
           - field_code: config_updated_at
             field_type: string
+      # The retained legacy fields are NOT NULL in earlier installs. Keep them out of normal writes.
+      - collection_code: workspace_settings
+        fields:
+          - field_code: workspace_id
+            field_type: string
+          - field_code: enabled
+            field_type: boolean
+          - field_code: allowlist
+            field_type: json
+          - field_code: migration_version
+            field_type: number
+          - field_code: revision
+            field_type: number
+          - field_code: published_revision
+            field_type: number
+      - collection_code: rules
+        fields:
+          - field_code: workspace_id
+            field_type: string
+          - field_code: rule_id
+            field_type: string
+          - field_code: definition
+            field_type: json
+      - collection_code: subject_bindings
+        fields:
+          - field_code: workspace_id
+            field_type: string
+          - field_code: subject_kind
+            field_type: string
+          - field_code: subject_id
+            field_type: string
+          - field_code: selection_revision
+            field_type: string
+          - field_code: definition
+            field_type: json
+      - collection_code: subject_rule_associations
+        fields:
+          - field_code: workspace_id
+            field_type: string
+          - field_code: subject_kind
+            field_type: string
+          - field_code: subject_id
+            field_type: string
+          - field_code: selection_revision
+            field_type: string
+          - field_code: rule_id
+            field_type: string
 managed:
   module:
     bus_version: v1
     module_id: privacy-masking
-    module_version: 0.1.1
+    module_version: 0.1.4
     module_kind: runtime
     contributions:
       - contribution_id: privacy-masking.state_get
         contributor_module_id: privacy-masking
         point_id: 1flowbase.managed-service.operation
         contract_version: '1'
-        required_permissions: ["service.execute", "plugin_data.owned.write", "privacy.subjects.read"]
+        required_permissions: ["service.execute", "privacy.subjects.read", "plugin_data.owned.read"]
         mode: append
       - contribution_id: privacy-masking.settings_update
         contributor_module_id: privacy-masking
         point_id: 1flowbase.managed-service.operation
         contract_version: '1'
-        required_permissions: ["service.execute", "plugin_data.owned.write", "privacy.subjects.read", "privacy.policy.sync"]
+        required_permissions: ["service.execute", "privacy.subjects.read", "privacy.policy.sync", "plugin_data.owned.write"]
         mode: append
       - contribution_id: privacy-masking.rules_create
         contributor_module_id: privacy-masking
         point_id: 1flowbase.managed-service.operation
         contract_version: '1'
-        required_permissions: ["service.execute", "plugin_data.owned.write", "privacy.subjects.read", "privacy.policy.sync"]
+        required_permissions: ["service.execute", "privacy.subjects.read", "privacy.policy.sync", "plugin_data.owned.write"]
         mode: append
       - contribution_id: privacy-masking.rules_update
         contributor_module_id: privacy-masking
         point_id: 1flowbase.managed-service.operation
         contract_version: '1'
-        required_permissions: ["service.execute", "plugin_data.owned.write", "privacy.subjects.read", "privacy.policy.sync"]
+        required_permissions: ["service.execute", "privacy.subjects.read", "privacy.policy.sync", "plugin_data.owned.write"]
         mode: append
       - contribution_id: privacy-masking.rules_delete
         contributor_module_id: privacy-masking
         point_id: 1flowbase.managed-service.operation
         contract_version: '1'
-        required_permissions: ["service.execute", "plugin_data.owned.write", "privacy.subjects.read", "privacy.policy.sync"]
+        required_permissions: ["service.execute", "privacy.subjects.read", "privacy.policy.sync", "plugin_data.owned.write"]
         mode: append
       - contribution_id: privacy-masking.preview
         contributor_module_id: privacy-masking
         point_id: 1flowbase.managed-service.operation
         contract_version: '1'
-        required_permissions: ["service.execute", "plugin_data.owned.write", "privacy.subjects.read", "privacy.policy.sync"]
+        required_permissions: ["service.execute", "privacy.subjects.read", "privacy.policy.sync", "plugin_data.owned.read"]
         mode: append
       - contribution_id: privacy-masking.subjects_list
         contributor_module_id: privacy-masking
         point_id: 1flowbase.managed-service.operation
         contract_version: '1'
-        required_permissions: ["service.execute", "plugin_data.owned.write", "privacy.subjects.read"]
+        required_permissions: ["service.execute", "privacy.subjects.read", "plugin_data.owned.read"]
         mode: append
       - contribution_id: privacy-masking.subject_binding_upsert
         contributor_module_id: privacy-masking
         point_id: 1flowbase.managed-service.operation
         contract_version: '1'
-        required_permissions: ["service.execute", "plugin_data.owned.write", "privacy.subjects.read", "privacy.policy.sync"]
+        required_permissions: ["service.execute", "privacy.subjects.read", "privacy.policy.sync", "plugin_data.owned.write"]
         mode: append
       - contribution_id: privacy-masking.subject_binding_delete
         contributor_module_id: privacy-masking
         point_id: 1flowbase.managed-service.operation
         contract_version: '1'
-        required_permissions: ["service.execute", "plugin_data.owned.write", "privacy.subjects.read", "privacy.policy.sync"]
+        required_permissions: ["service.execute", "privacy.subjects.read", "privacy.policy.sync", "plugin_data.owned.write"]
         mode: append
       - contribution_id: privacy-masking.logs_query
         contributor_module_id: privacy-masking
         point_id: 1flowbase.managed-service.operation
         contract_version: '1'
         required_permissions: ["service.execute", "privacy.subjects.read", "privacy.logs.read"]
+        mode: append
+      - contribution_id: privacy-masking.publish_retry
+        contributor_module_id: privacy-masking
+        point_id: 1flowbase.managed-service.operation
+        contract_version: '1'
+        required_permissions: ["service.execute", "privacy.subjects.read", "privacy.policy.sync", "plugin_data.owned.write"]
+        mode: append
+      - contribution_id: privacy-masking.import_policy
+        contributor_module_id: privacy-masking
+        point_id: 1flowbase.managed-service.operation
+        contract_version: '1'
+        required_permissions: ["service.execute", "privacy.subjects.read", "privacy.policy.sync", "plugin_data.owned.write"]
+        mode: append
+      - contribution_id: privacy-masking.rollback_export
+        contributor_module_id: privacy-masking
+        point_id: 1flowbase.managed-service.operation
+        contract_version: '1'
+        required_permissions: ["service.execute", "privacy.subjects.read", "plugin_data.owned.write"]
         mode: append
       - contribution_id: privacy-masking.data
         contributor_module_id: privacy-masking
@@ -170,6 +235,24 @@ managed:
         protocol: stdio_json_multiplex_v1
         entry: bin/privacy-masking
       handler: logs_query
+    - contribution_id: privacy-masking.publish_retry
+      execution_mode: process_per_call
+      runtime:
+        protocol: stdio_json_multiplex_v1
+        entry: bin/privacy-masking
+      handler: publish_retry
+    - contribution_id: privacy-masking.import_policy
+      execution_mode: process_per_call
+      runtime:
+        protocol: stdio_json_multiplex_v1
+        entry: bin/privacy-masking
+      handler: import_policy
+    - contribution_id: privacy-masking.rollback_export
+      execution_mode: process_per_call
+      runtime:
+        protocol: stdio_json_multiplex_v1
+        entry: bin/privacy-masking
+      handler: rollback_export
     - contribution_id: privacy-masking.data
       execution_mode: declarative_only
       runtime:
@@ -194,7 +277,7 @@ managed_service:
       summary: Get privacy masking workspace state
       description: Read the current workspace's privacy masking toggle, allowlist, built-in and custom rules, and subject bindings.
       input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
-      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"workspace_id":{"type":"string"},"enabled":{"type":"boolean"},"allowlist":{"type":"array","items":{"type":"string"}},"rules":{"type":"array","items":{"type":"object"}},"builtin_catalog":{"type":"array","items":{"type":"object"}},"subject_bindings":{"type":"array","items":{"type":"object"}}},"required":["success"],"additionalProperties":false}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"workspace_id":{"type":"string"},"enabled":{"type":"boolean"},"allowlist":{"type":"array","items":{"type":"string"}},"rules":{"type":"array","items":{"type":"object"}},"builtin_catalog":{"type":"array","items":{"type":"object"}},"subject_bindings":{"type":"array","items":{"type":"object"}},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.settings_update
       contribution_id: privacy-masking.settings_update
       method: PUT
@@ -202,7 +285,7 @@ managed_service:
       summary: Update privacy masking workspace settings
       description: Update the workspace master switch and allowlist, then synchronize the compiled policy to the host kernel.
       input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"enabled":{"type":"boolean"},"allowlist":{"type":"array","items":{"type":"string"}}},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
-      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"enabled":{"type":"boolean"},"allowlist":{"type":"array","items":{"type":"string"}},"sync":{"type":"object"}},"required":["success"],"additionalProperties":false}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"enabled":{"type":"boolean"},"allowlist":{"type":"array","items":{"type":"string"}},"sync":{"anyOf":[{"type":"object"},{"type":"null"}]},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.rules_create
       contribution_id: privacy-masking.rules_create
       method: POST
@@ -210,7 +293,7 @@ managed_service:
       summary: Create custom regex masking rule
       description: Validate and create a custom regex redaction rule, then synchronize the workspace policy to the host kernel.
       input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"name":{"type":"string","minLength":1},"placeholder_kind":{"type":"string","minLength":1},"pattern":{"type":"string","minLength":1},"enabled":{"type":"boolean"},"priority":{"type":"integer"}},"required":["name","placeholder_kind","pattern"],"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
-      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"rule":{"type":"object"},"rules":{"type":"array","items":{"type":"object"}},"sync":{"type":"object"}},"required":["success"],"additionalProperties":false}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"rule":{"type":"object"},"rules":{"type":"array","items":{"type":"object"}},"sync":{"anyOf":[{"type":"object"},{"type":"null"}]},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.rules_update
       contribution_id: privacy-masking.rules_update
       method: PUT
@@ -218,7 +301,7 @@ managed_service:
       summary: Update masking rule
       description: Update a built-in rule's toggle/priority or a custom regex rule's fields and synchronize to the host kernel.
       input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{"rule_id":{"type":"string","minLength":1}},"required":["rule_id"],"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"name":{"type":"string"},"placeholder_kind":{"type":"string"},"pattern":{"type":"string"},"enabled":{"type":"boolean"},"priority":{"type":"integer"}},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
-      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"rule":{"type":"object"},"rules":{"type":"array","items":{"type":"object"}},"sync":{"type":"object"}},"required":["success"],"additionalProperties":false}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"rule":{"type":"object"},"rules":{"type":"array","items":{"type":"object"}},"sync":{"anyOf":[{"type":"object"},{"type":"null"}]},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.rules_delete
       contribution_id: privacy-masking.rules_delete
       method: DELETE
@@ -226,7 +309,7 @@ managed_service:
       summary: Delete custom regex masking rule
       description: Remove a custom regex rule from the workspace policy and synchronize to the host kernel.
       input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{"rule_id":{"type":"string","minLength":1}},"required":["rule_id"],"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
-      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"rules":{"type":"array","items":{"type":"object"}},"sync":{"type":"object"}},"required":["success"],"additionalProperties":false}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"rules":{"type":"array","items":{"type":"object"}},"sync":{"anyOf":[{"type":"object"},{"type":"null"}]},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.preview
       contribution_id: privacy-masking.preview
       method: POST
@@ -239,18 +322,18 @@ managed_service:
       contribution_id: privacy-masking.subjects_list
       method: GET
       path: /api/console/managed-services/privacy-masking/subjects
-      summary: List workspace masking subjects
-      description: List model provider instances and agent-flows in the current workspace along with their masking binding configuration.
-      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
+      summary: List masking bindings or unbound candidates
+      description: Return saved workspace masking bindings by default, including disabled bindings. Use view=candidates to return only unbound workspace objects.
+      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{"view":{"type":"string","enum":["candidates"]}},"additionalProperties":false},"body":{"type":"object","properties":{},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
       output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"model_provider_instances":{"type":"array","items":{"type":"object"}},"agent_flows":{"type":"array","items":{"type":"object"}}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.subject_binding_upsert
       contribution_id: privacy-masking.subject_binding_upsert
       method: PUT
       path: /api/console/managed-services/privacy-masking/subjects/{subject_kind}/{subject_id}
       summary: Upsert subject masking binding
-      description: Enable or configure privacy masking for a model provider instance or agent-flow and synchronize to the host kernel.
-      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{"subject_kind":{"type":"string","enum":["model_provider_instance","agent_flow"]},"subject_id":{"type":"string","minLength":1}},"required":["subject_kind","subject_id"],"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"subject_name":{"type":"string"},"enabled":{"type":"boolean"},"restore_output":{"type":"boolean"},"rule_mode":{"type":"string","enum":["all_enabled","selected_rules"]},"rule_ids":{"type":"array","items":{"type":"string"}}},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
-      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"binding":{"type":"object"},"sync":{"type":"object"}},"required":["success"],"additionalProperties":false}
+      description: Enable or configure privacy masking for a model provider instance or agent-flow and synchronize to the host kernel. Use create_only to reject overwriting an existing binding.
+      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{"subject_kind":{"type":"string","enum":["model_provider_instance","agent_flow"]},"subject_id":{"type":"string","minLength":1}},"required":["subject_kind","subject_id"],"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"create_only":{"type":"boolean"},"subject_name":{"type":"string"},"enabled":{"type":"boolean"},"restore_output":{"type":"boolean"},"rule_mode":{"type":"string","enum":["all_enabled","selected_rules"]},"rule_ids":{"type":"array","items":{"type":"string"}}},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"binding":{"type":"object"},"sync":{"anyOf":[{"type":"object"},{"type":"null"}]},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.subject_binding_delete
       contribution_id: privacy-masking.subject_binding_delete
       method: DELETE
@@ -258,7 +341,7 @@ managed_service:
       summary: Delete subject masking binding
       description: Remove a subject's privacy masking binding and synchronize to the host kernel.
       input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{"subject_kind":{"type":"string","enum":["model_provider_instance","agent_flow"]},"subject_id":{"type":"string","minLength":1}},"required":["subject_kind","subject_id"],"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
-      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"sync":{"type":"object"}},"required":["success"],"additionalProperties":false}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"sync":{"anyOf":[{"type":"object"},{"type":"null"}]},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.logs_query
       contribution_id: privacy-masking.logs_query
       method: POST
@@ -267,6 +350,30 @@ managed_service:
       description: Query structured zero-plaintext privacy masking audit logs for the current workspace with keyset pagination.
       input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"subject_kind":{"anyOf":[{"type":"string","enum":["model_provider_instance","agent_flow"]},{"type":"null"}]},"subject_id":{"anyOf":[{"type":"string"},{"type":"null"}]},"placeholder_kind":{"anyOf":[{"type":"string"},{"type":"null"}]},"rule_id":{"anyOf":[{"type":"string"},{"type":"null"}]},"flow_run_id":{"anyOf":[{"type":"string"},{"type":"null"}]},"limit":{"anyOf":[{"type":"integer","minimum":1,"maximum":200},{"type":"null"}]},"cursor":{"anyOf":[{"type":"string"},{"type":"null"}]}},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
       output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"items":{"type":"array","items":{"type":"object"}},"next_cursor":{"anyOf":[{"type":"string"},{"type":"null"}]}},"required":["success"],"additionalProperties":false}
+    - interface_id: privacy-masking.publish_retry
+      contribution_id: privacy-masking.publish_retry
+      method: POST
+      path: /api/console/managed-services/privacy-masking/publication/retry
+      summary: Retry privacy policy publication
+      description: Publish the latest saved workspace policy and confirm its publication revision.
+      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{},"additionalProperties":false}},"additionalProperties":false,"required":["path","query","body"]}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false},"sync":{"anyOf":[{"type":"object"},{"type":"null"}]}},"additionalProperties":false,"required":["success"]}
+    - interface_id: privacy-masking.import_policy
+      contribution_id: privacy-masking.import_policy
+      method: POST
+      path: /api/console/managed-services/privacy-masking/policy/import
+      summary: Import a privacy masking policy snapshot
+      description: One-time explicit import into an unconfigured workspace. Does not publish; verify state and explicitly retry publication.
+      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"workspace_id":{"type":"string"},"policy":{"type":"object"},"builtin_override_ids":{"type":"array","items":{"type":"string"}}},"additionalProperties":false,"required":["workspace_id","policy"]}},"additionalProperties":false,"required":["path","query","body"]}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"additionalProperties":false,"required":["success"]}
+    - interface_id: privacy-masking.rollback_export
+      contribution_id: privacy-masking.rollback_export
+      method: POST
+      path: /api/console/managed-services/privacy-masking/policy/rollback-export
+      summary: Export the legacy privacy policy document
+      description: Explicitly write the current saved policy to the legacy collection fields for an old plugin rollback. Does not publish.
+      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{},"additionalProperties":false}},"additionalProperties":false,"required":["path","query","body"]}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"additionalProperties":false,"required":["success"]}
 settings_pages:
   - feature_id: privacy-masking.settings
     contribution_code: page

@@ -1,22 +1,25 @@
 use crate::*;
 use runtime_extension_sdk::{
+    PluginDataFilter, PluginDataFilterOperator, PluginDataRow, PluginDataTarget, PluginDataValue,
+};
+use runtime_extension_sdk::{
     PrivacyMaskingAgentFlowSubjectDto, PrivacyMaskingBuiltinRuleDescriptorDto,
     PrivacyMaskingCallerDto, PrivacyMaskingLogEntryDto, PrivacyMaskingModelInstanceSubjectDto,
     PrivacyMaskingPreviewResult, PrivacyMaskingSubjectKind, PrivacyMaskingSubjectsPage,
     PrivacyMaskingSyncReceipt, PrivacyMaskingWorkspacePolicyDto,
 };
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
+
+type Row = BTreeMap<String, PluginDataValue>;
+type Tables = HashMap<String, Vec<Row>>;
 use std::sync::Mutex;
-use tokio::sync::oneshot;
 
 pub(super) struct FakeHost {
     caller_workspace: Mutex<String>,
-    pub(super) rows: Mutex<HashMap<String, Value>>,
+    pub(super) rows: Mutex<Tables>,
     pub(super) synced_policies: Mutex<Vec<PrivacyMaskingWorkspacePolicyDto>>,
     pub(super) reject_next_sync: Mutex<Option<Failure>>,
-    pub(super) reject_mutation: Mutex<Option<&'static str>>,
-    pub(super) pause_next_sync: Mutex<Option<oneshot::Receiver<()>>>,
-    events: Mutex<Vec<String>>,
+    pub(super) reject_write: Mutex<Option<Box<dyn FnMut(&[PluginDataOperation]) -> bool + Send>>>,
     pub(super) preview_call:
         Mutex<Option<(String, Option<PrivacyMaskingWorkspacePolicyDto>, bool)>>,
     pub(super) logs_query: Mutex<Option<PrivacyMaskingLogsQuery>>,
@@ -29,16 +32,10 @@ impl FakeHost {
             rows: Mutex::new(HashMap::new()),
             synced_policies: Mutex::new(Vec::new()),
             reject_next_sync: Mutex::new(None),
-            reject_mutation: Mutex::new(None),
-            pause_next_sync: Mutex::new(None),
-            events: Mutex::new(Vec::new()),
+            reject_write: Mutex::new(None),
             preview_call: Mutex::new(None),
             logs_query: Mutex::new(None),
         }
-    }
-
-    pub(super) fn events(&self) -> Vec<String> {
-        self.events.lock().unwrap().clone()
     }
 
     pub(super) fn set_workspace(&self, ws: &str) {
@@ -112,31 +109,165 @@ impl PrivacyHost for FakeHost {
         policy: PrivacyMaskingWorkspacePolicyDto,
     ) -> BoxFuture<'_, PrivacyMaskingSyncReceipt> {
         Box::pin(async move {
-            self.events.lock().unwrap().push("sync_policy".into());
-            let pause = self.pause_next_sync.lock().unwrap().take();
-            if let Some(pause) = pause {
-                pause.await.unwrap();
-            }
             if let Some(error) = self.reject_next_sync.lock().unwrap().take() {
                 return Err(error);
-            }
-            if policy
-                .rules
-                .iter()
-                .any(|rule| rule.pattern.as_deref() == Some("["))
-            {
-                return Err(fail_status("privacy_custom_regex_invalid", 400));
             }
             let enabled_rule_count = policy.rules.iter().filter(|r| r.enabled).count() as u32;
             let active_subject_count =
                 policy.subject_bindings.iter().filter(|b| b.enabled).count() as u32;
-            let mut synced = self.synced_policies.lock().unwrap();
-            synced.push(policy);
+            let mut snapshots = self.synced_policies.lock().unwrap();
+            snapshots.push(policy);
             Ok(PrivacyMaskingSyncReceipt {
-                policy_version: synced.len() as i64,
+                policy_version: snapshots.len() as i64,
                 enabled_rule_count,
                 active_subject_count,
             })
+        })
+    }
+
+    fn plugin_data(
+        &self,
+        operations: Vec<PluginDataOperation>,
+    ) -> BoxFuture<'_, Vec<PluginDataOperationResult>> {
+        use PluginDataOperation::*;
+        use PluginDataOperationResult::*;
+        Box::pin(async move {
+            PluginDataRequest {
+                idempotency_key: None,
+                operations: operations.clone(),
+            }
+            .validate()
+            .unwrap();
+            let mut failure = self.reject_write.lock().unwrap();
+            if failure.as_mut().is_some_and(|fail| fail(&operations)) {
+                *failure = None;
+                return Err(fail_status("test_storage_failure", 503));
+            }
+            let mut tables = self.rows.lock().unwrap();
+            let mut results = Vec::new();
+            for op in operations {
+                let (Find { ref target, .. }
+                | FindOne { ref target, .. }
+                | Upsert { ref target, .. }
+                | Delete { ref target, .. }) = op
+                else {
+                    panic!("unexpected operation: {op:?}")
+                };
+                let PluginDataTarget::OwnedCollection { collection_code } = target else {
+                    panic!("unexpected target")
+                };
+                let collection_code = collection_code.clone();
+                // System-bound owned collections share one physical table across callers.
+                let table_key = collection_code.clone();
+                let outcome = match op {
+                    Find {
+                        fields,
+                        filters,
+                        order,
+                        page,
+                        ..
+                    } => {
+                        assert!(!order.is_empty());
+                        let mut found = tables
+                            .get(&table_key)
+                            .into_iter()
+                            .flatten()
+                            .filter(|row| matches(row, &filters))
+                            .collect::<Vec<_>>();
+                        found.sort_by_cached_key(|row| {
+                            order
+                                .iter()
+                                .map(|item| match &row[&item.field] {
+                                    PluginDataValue::String(s) => s.clone(),
+                                    _ => panic!("unexpected order field"),
+                                })
+                                .collect::<Vec<_>>()
+                        });
+                        Rows {
+                            rows: found
+                                .into_iter()
+                                .skip(page.offset as usize)
+                                .take(page.limit as usize)
+                                .map(|row| project(row, &fields))
+                                .collect(),
+                        }
+                    }
+                    FindOne {
+                        fields, filters, ..
+                    } => OptionalRow {
+                        row: tables
+                            .get(&table_key)
+                            .into_iter()
+                            .flatten()
+                            .find(|row| matches(row, &filters))
+                            .map(|row| project(row, &fields)),
+                    },
+                    Upsert {
+                        identity, values, ..
+                    } => {
+                        let rows = tables.entry(table_key).or_default();
+                        if let Some(row) = rows.iter_mut().find(|row| {
+                            identity
+                                .iter()
+                                .all(|(key, value)| row.get(key) == Some(value))
+                        }) {
+                            row.extend(values);
+                        } else {
+                            let mut row = identity;
+                            row.extend(values);
+                            let required: &[&str] = match collection_code.as_str() {
+                                "workspace_settings" => &[
+                                    "workspace_id",
+                                    "enabled",
+                                    "allowlist",
+                                    "revision",
+                                    "published_revision",
+                                    "migration_version",
+                                ],
+                                "workspace_config" => {
+                                    &["workspace_id", "policy_json", "config_updated_at"]
+                                }
+                                "rules" => &["workspace_id", "rule_id", "definition"],
+                                "subject_bindings" => &[
+                                    "workspace_id",
+                                    "subject_kind",
+                                    "subject_id",
+                                    "selection_revision",
+                                    "definition",
+                                ],
+                                "subject_rule_associations" => &[
+                                    "workspace_id",
+                                    "subject_kind",
+                                    "subject_id",
+                                    "selection_revision",
+                                    "rule_id",
+                                ],
+                                _ => &[],
+                            };
+                            assert!(required.iter().all(|&key| row
+                                .get(key)
+                                .is_some_and(|value| *value != PluginDataValue::Null)));
+                            rows.push(row);
+                        }
+                        Mutation { affected: 1 }
+                    }
+                    Delete { filters, .. } => {
+                        let mut affected = 0;
+                        assert!(!filters.is_empty());
+                        if let Some(rows) = tables.get_mut(&table_key) {
+                            let count = rows.len();
+                            rows.retain(|row| !matches(row, &filters));
+                            affected = count - rows.len();
+                        }
+                        Mutation {
+                            affected: affected as u64,
+                        }
+                    }
+                    _ => unreachable!(),
+                };
+                results.push(outcome);
+            }
+            Ok(results)
         })
     }
 
@@ -147,6 +278,12 @@ impl PrivacyHost for FakeHost {
         restore_output: bool,
     ) -> BoxFuture<'_, PrivacyMaskingPreviewResult> {
         Box::pin(async move {
+            if policy
+                .as_ref()
+                .is_some_and(|p| p.rules.iter().any(|r| r.pattern.as_deref() == Some("[")))
+            {
+                return Err(fail_status("privacy_custom_regex_invalid", 400));
+            }
             *self.preview_call.lock().unwrap() = Some((text.clone(), policy, restore_output));
             Ok(PrivacyMaskingPreviewResult {
                 masked_text: text.replace("secret", "{{CUSTOM_abcd2345}}"),
@@ -183,46 +320,25 @@ impl PrivacyHost for FakeHost {
             })
         })
     }
+}
 
-    fn plugin_data(&self, operation: Value) -> BoxFuture<'_, Value> {
-        Box::pin(async move {
-            let op = operation["operation"].as_str().unwrap();
-            assert_eq!(operation["target"]["collection_code"], "workspace_config");
-            self.events.lock().unwrap().push(op.into());
-            let mut rejection = self.reject_mutation.lock().unwrap();
-            if *rejection == Some(op) {
-                rejection.take();
-                return Err(fail("plugin_data_write_failed"));
-            }
-            let mut rows = self.rows.lock().unwrap();
-            if op == "insert" {
-                let ws = operation["values"]["workspace_id"]["value"]
-                    .as_str()
-                    .unwrap();
-                assert!(!rows.contains_key(ws), "unexpected duplicate insert");
-                rows.insert(ws.into(), operation["values"].clone());
-                return Ok(json!({ "affected": 1 }));
-            }
-            let ws = operation["filters"][0]["value"]["value"].as_str().unwrap();
-            match op {
-                "find_one" => {
-                    Ok(json!({ "row": rows.get(ws).map(|values| json!({ "values": values })) }))
-                }
-                "update" => {
-                    let count = if let Some(existing) = rows.get_mut(ws) {
-                        existing
-                            .as_object_mut()
-                            .unwrap()
-                            .extend(operation["values"].as_object().unwrap().clone());
-                        1
-                    } else {
-                        0
-                    };
-                    Ok(json!({ "affected": count }))
-                }
-                "delete" => Ok(json!({ "affected": usize::from(rows.remove(ws).is_some()) })),
-                _ => panic!("unexpected operation {operation}"),
-            }
-        })
+fn matches(row: &Row, filters: &[PluginDataFilter]) -> bool {
+    filters.iter().all(|f| match f.operator {
+        PluginDataFilterOperator::Equal => row.get(&f.field) == f.value.as_ref(),
+        PluginDataFilterOperator::NotEqual => row.get(&f.field) != f.value.as_ref(),
+        _ => panic!("unexpected operator"),
+    })
+}
+fn project(row: &Row, fields: &[String]) -> PluginDataRow {
+    PluginDataRow {
+        values: fields
+            .iter()
+            .map(|field| {
+                (
+                    field.clone(),
+                    row.get(field).cloned().unwrap_or(PluginDataValue::Null),
+                )
+            })
+            .collect(),
     }
 }

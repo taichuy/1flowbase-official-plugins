@@ -1,15 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert, Button, Checkbox, Descriptions, Divider, Drawer, Flex, Form,
-  Grid, Input, InputNumber, Popconfirm, Radio, Segmented, Select, Space, Switch,
+  Grid, Input, InputNumber, Popconfirm, Radio, Select, Space, Switch,
   Table, Tabs, Tag, Tooltip, Typography,
 } from 'antd';
+import { message } from 'antd';
 import {
   DataTable, DataTableColumnSettings, DataTableLayout, usePersistedDataTableConfiguration,
 } from '@1flowbase/data-table';
 import { request } from '@1flowbase/plugin-settings';
 
 type SubjectKind = 'model_provider_instance' | 'agent_flow';
+type SubjectFilter = SubjectKind | 'all';
 type RuleKind = 'builtin' | 'custom_regex';
 type RuleMode = 'all_enabled' | 'selected_rules';
 
@@ -38,11 +40,11 @@ interface SubjectBinding {
   enabled: boolean; restore_output: boolean; rule_mode: RuleMode; rule_ids: string[];
 }
 interface ModelInstanceSubject {
-  instance_id: string; display_name: string; provider_code: string; protocol: string;
-  status: string; enabled_model_ids: string[]; binding: SubjectBinding | null;
+  instance_id: string; display_name: string; provider_code: string | null; protocol: string | null;
+  status: string | null; enabled_model_ids: string[]; binding: SubjectBinding | null;
 }
 interface AgentFlowSubject {
-  application_id: string; name: string; status: string; binding: SubjectBinding | null;
+  application_id: string; name: string; status: string | null; binding: SubjectBinding | null;
 }
 interface UnifiedSubjectRow {
   subject_kind: SubjectKind; subject_id: string; name: string;
@@ -68,8 +70,10 @@ interface LogEntry {
   hit_count: number; restored_count: number; matched_rules: LogMatch[]; created_at: string;
 }
 interface SyncReceipt { policy_version: number; enabled_rule_count: number; active_subject_count: number; }
-interface ApiEnvelope { success: boolean; error?: { code: string; status?: number; details?: { message?: string } }; sync?: SyncReceipt; }
-interface StateResponse extends ApiEnvelope {
+interface Publication { saved: boolean; pending: boolean; revision: number; published_revision: number; error_code?: string; }
+interface ApiEnvelope { success: boolean; error?: { code: string; status?: number; details?: { message?: string } }; }
+interface PublicationResponse extends ApiEnvelope { publication: Publication; sync?: SyncReceipt | null; }
+interface StateResponse extends PublicationResponse {
   workspace_id?: string; enabled?: boolean; allowlist?: string[];
   rules?: MaskingRule[]; builtin_catalog?: BuiltinDescriptor[]; subject_bindings?: SubjectBinding[];
 }
@@ -124,14 +128,14 @@ const COPY = {
     runPreview: '运行脱敏预览', previewMaskedLabel: '脱敏后文本（发往上游模型）',
     previewRestoredLabel: '双向还原结果（返回给用户）', previewHitsTitle: '命中明细',
     previewNoHits: '未命中任何已启用规则',
-    subjectsChainNote: '多主体同时命中时按 Agent-Flow → 模型实例顺序脱敏，并按逆序自动还原。',
     subjectModelInstances: '模型实例', subjectAgentFlows: 'Agent-Flow',
     colSubjectName: '主体', colMaskingSwitch: '脱敏开关', colRestoreSwitch: '双向还原', colRuleScope: '生效规则',
     restoreOnTip: '开启：输出自动还原并正常入库；关闭：保留占位符脱敏入库',
-    restoreOn: '双向还原', restoreOff: '脱敏入库', restoreDefault: '默认还原',
+    restoreOn: '双向还原', restoreOff: '脱敏入库',
     ruleScopeAll: '全部已启用规则',
-    ruleScopeSelected: (n: number) => `指定 ${n} 条规则`, ruleScopeUnbound: '未配置',
+    ruleScopeSelected: (n: number) => `指定 ${n} 条规则`,
     configure: '配置', unbind: '清除绑定', unbindConfirm: '确定清除该主体的脱敏绑定吗？',
+    addSubject: '新建主体', subjectPicker: '选择主体', noCandidates: '没有可添加的主体', noSubjectBindings: '暂无脱敏主体绑定', unavailableSubject: '原对象不可用',
     subjectDrawerTitle: '配置脱敏主体', fieldSubjectId: '主体 ID', fieldRuleMode: '规则适用范围',
     fieldRuleModeAll: '应用全部已启用规则', fieldRuleModeSelected: '仅应用指定规则',
     fieldSelectRules: '选择生效规则', filterSubjectKind: '主体类型', filterAll: '全部',
@@ -146,7 +150,8 @@ const COPY = {
     logFieldTotals: '总命中 / 总还原', colMatchRule: '命中规则', colMatchPlaceholder: '占位符',
     colMatchHint: '原值长度', colMatchCounts: '命中 / 还原', colMatchSnippet: '脱敏上下文摘要',
     noData: '暂无数据',
-    syncSuccess: (v: number, r: number, s: number) => `策略已同步至宿主（v${v}，${r} 条规则，${s} 个主体）`,
+    pendingPublication: '已保存，未生效', retryPublication: '重试发布', published: '已生效',
+    syncSuccess: (v: number, r: number, s: number) => `已生效（v${v}，${r} 条规则，${s} 个主体）`,
     errorMap: {
       privacy_custom_regex_invalid: '正则表达式语法无效或超出线性引擎复杂度限制，请检查表达式。',
       privacy_custom_regex_matches_empty: '正则表达式不能匹配空字符串，请收紧匹配条件。',
@@ -156,6 +161,8 @@ const COPY = {
       privacy_allowlist_limit_exceeded: '白名单条目超过上限（256 条）。',
       builtin_rule_cannot_delete: '内置规则不支持删除，可通过开关停用。',
       privacy_rule_fields_required: '请填写完整的规则名称、占位符类型与正则表达式。',
+      privacy_policy_revision_conflict: '配置已被其他操作更新，请刷新后重试。',
+      privacy_subject_binding_exists: '该主体已有脱敏绑定，请关闭后刷新列表。',
       privacy_masking_invalid_uuid: 'Flow Run ID 需为有效的 UUID 格式。',
       default: '操作失败，请检查配置后重试。',
     } as Record<string, string>,
@@ -196,14 +203,14 @@ const COPY = {
     runPreview: 'Run Preview', previewMaskedLabel: 'Masked Payload (Sent Upstream)',
     previewRestoredLabel: 'Restored Output (Returned to User)', previewHitsTitle: 'Matched Rules',
     previewNoHits: 'No enabled rules matched',
-    subjectsChainNote: 'When multiple subjects match, Agent-Flow runs first followed by Model Instance, unwinding in LIFO order.',
     subjectModelInstances: 'Model Instances', subjectAgentFlows: 'Agent-Flows',
     colSubjectName: 'Subject', colMaskingSwitch: 'Masking', colRestoreSwitch: 'Restore Output', colRuleScope: 'Rule Scope',
     restoreOnTip: 'ON: auto-restore streams & DB persistence; OFF: keep masked placeholders in DB',
-    restoreOn: 'Bidirectional', restoreOff: 'Masked Storage', restoreDefault: 'Default restore',
+    restoreOn: 'Bidirectional', restoreOff: 'Masked Storage',
     ruleScopeAll: 'All Enabled Rules',
-    ruleScopeSelected: (n: number) => `${n} Selected`, ruleScopeUnbound: 'Unbound',
+    ruleScopeSelected: (n: number) => `${n} Selected`,
     configure: 'Configure', unbind: 'Clear Binding', unbindConfirm: 'Remove this subject binding?',
+    addSubject: 'Add Masking Subject', subjectPicker: 'Select Subject', noCandidates: 'No subjects available to add', noSubjectBindings: 'No masking subject bindings', unavailableSubject: 'Original target unavailable',
     subjectDrawerTitle: 'Configure Masking Subject', fieldSubjectId: 'Subject ID', fieldRuleMode: 'Rule Scope',
     fieldRuleModeAll: 'Apply all enabled rules', fieldRuleModeSelected: 'Apply selected rules only',
     fieldSelectRules: 'Select Rules', filterSubjectKind: 'Subject Kind', filterAll: 'All',
@@ -218,7 +225,8 @@ const COPY = {
     logFieldTotals: 'Total Hits / Restored', colMatchRule: 'Rule', colMatchPlaceholder: 'Placeholder',
     colMatchHint: 'Original Length', colMatchCounts: 'Hits / Restored', colMatchSnippet: 'Masked Context Snippet',
     noData: 'No records',
-    syncSuccess: (v: number, r: number, s: number) => `Policy synced to host (v${v}, ${r} rules, ${s} subjects)`,
+    pendingPublication: 'Saved, not yet applied', retryPublication: 'Retry publication', published: 'Applied',
+    syncSuccess: (v: number, r: number, s: number) => `Applied (v${v}, ${r} rules, ${s} subjects)`,
     errorMap: {
       privacy_custom_regex_invalid: 'Invalid regular expression syntax or exceeds linear-time complexity limits.',
       privacy_custom_regex_matches_empty: 'Regular expression must not match empty strings.',
@@ -228,6 +236,8 @@ const COPY = {
       privacy_allowlist_limit_exceeded: 'Allowlist exceeds maximum limit (256 items).',
       builtin_rule_cannot_delete: 'Built-in rules cannot be deleted; disable the toggle instead.',
       privacy_rule_fields_required: 'Rule name, placeholder kind, and pattern are required.',
+      privacy_policy_revision_conflict: 'The configuration was updated. Refresh and try again.',
+      privacy_subject_binding_exists: 'This subject already has a masking binding. Close and refresh the list.',
       privacy_masking_invalid_uuid: 'Flow Run ID must be a valid UUID.',
       default: 'Operation failed. Please check your input and try again.',
     } as Record<string, string>,
@@ -242,6 +252,19 @@ function formatTimestamp(raw: string): string {
   return Number.isNaN(date.getTime()) ? raw : date.toLocaleString();
 }
 
+function subjectRowsFor(kind: SubjectFilter, models: ModelInstanceSubject[], flows: AgentFlowSubject[], unavailable: string): UnifiedSubjectRow[] {
+  if (kind === 'all') return [...subjectRowsFor('model_provider_instance', models, flows, unavailable), ...subjectRowsFor('agent_flow', models, flows, unavailable)];
+  return kind === 'model_provider_instance' ? models.map((m) => ({
+    subject_kind: kind, subject_id: m.instance_id, name: m.display_name, binding: m.binding,
+    metaText: !m.provider_code ? unavailable : [m.provider_code, m.protocol].filter((part, index) =>
+      part && (index === 0 || part.toLowerCase() !== m.provider_code?.toLowerCase())).join(' · '),
+  })) : flows.map((f) => ({
+    subject_kind: kind, subject_id: f.application_id, name: f.name, binding: f.binding,
+    metaText: f.status ? f.application_id : unavailable,
+    statusTag: f.status ? { label: f.status, color: f.status === 'published' ? 'green' : 'default' } : undefined,
+  }));
+}
+
 export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPageContext }) {
   const isEnglish = String(ctx?.ui?.locale ?? 'zh_Hans').toLowerCase().startsWith('en');
   const t = isEnglish ? COPY.en : COPY.zh;
@@ -253,7 +276,8 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
   const [loading, setLoading] = useState(false);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [messageApi, messageHolder] = message.useMessage();
+  const [publication, setPublication] = useState<Publication | null>(null);
 
   const [workspaceEnabled, setWorkspaceEnabled] = useState(true);
   const [allowlist, setAllowlist] = useState<string[]>([]);
@@ -279,13 +303,17 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
   const [previewRestore, setPreviewRestore] = useState(true);
   const [previewResult, setPreviewResult] = useState<PreviewResult | null>(null);
 
-  const [subjectSegment, setSubjectSegment] = useState<SubjectKind>('model_provider_instance');
+  const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('all');
   const [subjectsPage, setSubjectsPage] = useState(1);
   const [subjectsPageSize, setSubjectsPageSize] = useState(20);
   const [modelInstances, setModelInstances] = useState<ModelInstanceSubject[]>([]);
   const [agentFlows, setAgentFlows] = useState<AgentFlowSubject[]>([]);
   const [subjectsLoaded, setSubjectsLoaded] = useState(false);
   const [subjectDrawer, setSubjectDrawer] = useState<UnifiedSubjectRow | null>(null);
+  const [subjectCandidates, setSubjectCandidates] = useState<SubjectsResponse | null>(null);
+  const [addingSubject, setAddingSubject] = useState(false);
+  const [candidatesLoading, setCandidatesLoading] = useState(false);
+  const [candidatesError, setCandidatesError] = useState<string | null>(null);
   const [subjectForm] = Form.useForm();
 
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -310,9 +338,12 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
     return err instanceof Error && err.message ? err.message : t.errorMap.default;
   }, [t]);
 
-  const applySyncNotice = useCallback((sync?: SyncReceipt) => {
-    if (sync) setSyncNotice(t.syncSuccess(sync.policy_version, sync.enabled_rule_count, sync.active_subject_count));
-  }, [t]);
+  const applyPublication = useCallback((next: Publication, sync?: SyncReceipt | null) => {
+    setPublication(next);
+    if (next.saved === true && next.pending === false && next.revision === next.published_revision) {
+      void messageApi.success(sync ? t.syncSuccess(sync.policy_version, sync.enabled_rule_count, sync.active_subject_count) : t.published);
+    }
+  }, [messageApi, t]);
 
   const callApi = useCallback(async <T extends ApiEnvelope>(
     subpath: string,
@@ -332,17 +363,27 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
       setAllowlist(resp.allowlist ?? []);
       setRules(resp.rules ?? []);
       setBuiltinCatalog(resp.builtin_catalog ?? []);
+      setPublication(resp.publication);
     } catch (err) { setErrorMessage(explainError(err)); }
     finally { setLoading(false); }
   }, [callApi, explainError]);
 
-  const loadSubjects = useCallback(async () => {
+  const loadSubjects = useCallback(async (focus?: { kind: SubjectKind; id: string; pageSize: number; filter: SubjectFilter }) => {
     setLoading(true); setErrorMessage(null);
     try {
       const resp = await callApi<SubjectsResponse>('subjects', 'GET');
       setModelInstances(resp.model_provider_instances ?? []);
       setAgentFlows(resp.agent_flows ?? []);
       setSubjectsLoaded(true);
+      if (focus) {
+        const index = focus.kind === 'model_provider_instance'
+          ? resp.model_provider_instances?.findIndex((item) => item.instance_id === focus.id)
+          : resp.agent_flows?.findIndex((item) => item.application_id === focus.id);
+        if (index != null && index >= 0) {
+          const offset = focus.kind === 'agent_flow' && focus.filter === 'all' ? (resp.model_provider_instances?.length ?? 0) : 0;
+          setSubjectsPage(Math.floor((offset + index) / focus.pageSize) + 1);
+        }
+      }
     } catch (err) { setErrorMessage(explainError(err)); }
     finally { setLoading(false); }
   }, [callApi, explainError]);
@@ -375,14 +416,22 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
   }, [activeTab, loadLogs, loadSubjects, logsLoaded, subjectsLoaded]);
 
   useEffect(() => { setRulesPage(1); }, [ruleCategory, ruleSearch]);
-  useEffect(() => { setSubjectsPage(1); }, [subjectSegment]);
+
+  const handleRetryPublication = async () => {
+    setBusyKey('publish'); setErrorMessage(null);
+    try {
+      const resp = await callApi<PublicationResponse>('publication/retry', 'POST', {});
+      applyPublication(resp.publication, resp.sync);
+    } catch (err) { setErrorMessage(explainError(err)); }
+    finally { setBusyKey(null); }
+  };
 
   const handleToggleWorkspace = async (checked: boolean) => {
     setBusyKey('workspace'); setErrorMessage(null);
     try {
       const resp = await callApi<StateResponse>('settings', 'PUT', { enabled: checked });
       setWorkspaceEnabled(resp.enabled ?? checked);
-      applySyncNotice(resp.sync);
+      applyPublication(resp.publication, resp.sync);
     } catch (err) { setErrorMessage(explainError(err)); }
     finally { setBusyKey(null); }
   };
@@ -392,10 +441,10 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
     try {
       const resp = await callApi<StateResponse>(`rules/${encodeURIComponent(rule.rule_id)}`, 'PUT', { enabled: checked });
       if (resp.rules) setRules(resp.rules);
-      applySyncNotice(resp.sync);
+      applyPublication(resp.publication, resp.sync);
     } catch (err) { setErrorMessage(explainError(err)); }
     finally { setBusyKey(null); }
-  }, [applySyncNotice, callApi, explainError]);
+  }, [applyPublication, callApi, explainError]);
 
   const openRuleDrawer = useCallback((rule: MaskingRule | null) => {
     setEditingRule(rule);
@@ -432,7 +481,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
         ? await callApi<StateResponse>(`rules/${encodeURIComponent(editingRule.rule_id)}`, 'PUT', payload)
         : await callApi<StateResponse>('rules', 'POST', payload);
       if (resp.rules) setRules(resp.rules);
-      applySyncNotice(resp.sync);
+      applyPublication(resp.publication, resp.sync);
       setRuleDrawerOpen(false);
     } catch (err) { setErrorMessage(explainError(err)); }
     finally { setBusyKey(null); }
@@ -443,10 +492,10 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
     try {
       const resp = await callApi<StateResponse>(`rules/${encodeURIComponent(ruleId)}`, 'DELETE');
       if (resp.rules) setRules(resp.rules);
-      applySyncNotice(resp.sync);
+      applyPublication(resp.publication, resp.sync);
     } catch (err) { setErrorMessage(explainError(err)); }
     finally { setBusyKey(null); }
-  }, [applySyncNotice, callApi, explainError]);
+  }, [applyPublication, callApi, explainError]);
 
   const handleSaveAllowlist = async () => {
     setBusyKey('allowlist'); setErrorMessage(null);
@@ -454,7 +503,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
       const entries = allowlistDraft.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
       const resp = await callApi<StateResponse>('settings', 'PUT', { allowlist: entries });
       setAllowlist(resp.allowlist ?? entries);
-      applySyncNotice(resp.sync);
+      applyPublication(resp.publication, resp.sync);
       setAllowlistDrawerOpen(false);
     } catch (err) { setErrorMessage(explainError(err)); }
     finally { setBusyKey(null); }
@@ -471,23 +520,34 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
 
   const handleQuickSubjectUpdate = useCallback(async (
     row: UnifiedSubjectRow,
-    patch: { enabled?: boolean; restore_output?: boolean; rule_mode?: RuleMode; rule_ids?: string[] }
+    patch: { enabled?: boolean; restore_output?: boolean; rule_mode?: RuleMode; rule_ids?: string[]; create_only?: boolean },
+    focus?: { pageSize: number; filter: SubjectFilter }
   ) => {
     setBusyKey(`subj:${row.subject_kind}:${row.subject_id}`); setErrorMessage(null);
     try {
-      const resp = await callApi<ApiEnvelope>(
+      const resp = await callApi<PublicationResponse>(
         `subjects/${encodeURIComponent(row.subject_kind)}/${encodeURIComponent(row.subject_id)}`,
         'PUT',
         { subject_name: row.name, ...patch }
       );
-      applySyncNotice(resp.sync);
-      await loadSubjects();
-    } catch (err) { setErrorMessage(explainError(err)); }
+      applyPublication(resp.publication, resp.sync);
+      await loadSubjects(focus ? { kind: row.subject_kind, id: row.subject_id, ...focus } : undefined);
+      return true;
+    } catch (err) { setErrorMessage(explainError(err)); return false; }
     finally { setBusyKey(null); }
-  }, [applySyncNotice, callApi, explainError, loadSubjects]);
+  }, [applyPublication, callApi, explainError, loadSubjects]);
+
+  const openCreateSubjectDrawer = async () => {
+    setErrorMessage(null); setAddingSubject(true); setSubjectDrawer(null); setSubjectCandidates(null);
+    setCandidatesLoading(true); setCandidatesError(null);
+    subjectForm.setFieldsValue({ enabled: true, restore_output: true, rule_mode: 'all_enabled', rule_ids: [] });
+    try { setSubjectCandidates(await callApi<SubjectsResponse>('subjects?view=candidates', 'GET')); }
+    catch (err) { setCandidatesError(explainError(err)); }
+    finally { setCandidatesLoading(false); }
+  };
 
   const openSubjectDrawer = useCallback((row: UnifiedSubjectRow) => {
-    setSubjectDrawer(row);
+    setErrorMessage(null); setSubjectDrawer(row);
     subjectForm.setFieldsValue({
       enabled: row.binding?.enabled ?? true,
       restore_output: row.binding?.restore_output ?? true,
@@ -499,23 +559,28 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
   const handleSaveSubjectDrawer = async () => {
     if (!subjectDrawer) return;
     const values = await subjectForm.validateFields();
-    await handleQuickSubjectUpdate(subjectDrawer, {
+    const filter = subjectFilter === subjectDrawer.subject_kind ? subjectFilter : 'all';
+    const saved = await handleQuickSubjectUpdate(subjectDrawer, {
+      ...(addingSubject ? { create_only: true } : {}),
       enabled: values.enabled,
       restore_output: values.restore_output,
       rule_mode: values.rule_mode,
       rule_ids: values.rule_mode === 'selected_rules' ? values.rule_ids ?? [] : [],
-    });
-    setSubjectDrawer(null);
+    }, addingSubject ? { pageSize: subjectsPageSize, filter } : undefined);
+    if (saved) {
+      if (addingSubject) setSubjectFilter(filter);
+      setSubjectDrawer(null); setAddingSubject(false);
+    }
   };
 
   const handleDeleteSubjectBinding = async (row: UnifiedSubjectRow) => {
     setBusyKey(`subj-del:${row.subject_kind}:${row.subject_id}`); setErrorMessage(null);
     try {
-      const resp = await callApi<ApiEnvelope>(
+      const resp = await callApi<PublicationResponse>(
         `subjects/${encodeURIComponent(row.subject_kind)}/${encodeURIComponent(row.subject_id)}`,
         'DELETE'
       );
-      applySyncNotice(resp.sync);
+      applyPublication(resp.publication, resp.sync);
       setSubjectDrawer(null);
       await loadSubjects();
     } catch (err) { setErrorMessage(explainError(err)); }
@@ -578,37 +643,14 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
     [filteredRules]
   );
 
-  const subjectRows = useMemo<UnifiedSubjectRow[]>(() => {
-    if (subjectSegment === 'model_provider_instance') {
-      return modelInstances.map((m) => {
-        const metaParts = [m.provider_code];
-        if (m.protocol && m.protocol.toLowerCase() !== m.provider_code.toLowerCase()) {
-          metaParts.push(m.protocol);
-        }
-        return {
-          subject_kind: 'model_provider_instance',
-          subject_id: m.instance_id,
-          name: m.display_name,
-          metaText: metaParts.join(' · '),
-          binding: m.binding,
-        };
-      });
-    }
-    return agentFlows.map((f) => ({
-      subject_kind: 'agent_flow',
-      subject_id: f.application_id,
-      name: f.name,
-      metaText: f.application_id,
-      statusTag: { label: f.status, color: f.status === 'published' ? 'green' : 'default' },
-      binding: f.binding,
-    }));
-  }, [agentFlows, modelInstances, subjectSegment]);
-
-  const pagedSubjects = useMemo(() => {
-    if (isMobile) return subjectRows;
-    const start = (subjectsPage - 1) * subjectsPageSize;
-    return subjectRows.slice(start, start + subjectsPageSize);
-  }, [isMobile, subjectRows, subjectsPage, subjectsPageSize]);
+  const subjectRows = useMemo(() => subjectRowsFor(subjectFilter, modelInstances, agentFlows, t.unavailableSubject),
+    [agentFlows, modelInstances, subjectFilter, t.unavailableSubject]);
+  const candidateGroups = (['model_provider_instance', 'agent_flow'] as const).map((kind) => ({
+    label: kind === 'model_provider_instance' ? t.subjectModelInstances : t.subjectAgentFlows,
+    rows: subjectRowsFor(kind, subjectCandidates?.model_provider_instances ?? [], subjectCandidates?.agent_flows ?? [], t.unavailableSubject),
+  }));
+  const currentSubjectsPage = Math.min(subjectsPage, Math.max(1, Math.ceil(subjectRows.length / subjectsPageSize)));
+  const pagedSubjects = isMobile ? subjectRows : subjectRows.slice((currentSubjectsPage - 1) * subjectsPageSize, currentSubjectsPage * subjectsPageSize);
 
   const activeSubjectsInView = useMemo(
     () => subjectRows.filter((row) => row.binding?.enabled).length,
@@ -742,6 +784,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
                 {rec.name}
               </Typography.Text>
             </Tooltip>
+            <Tag style={{ marginInlineEnd: 0 }}>{rec.subject_kind === 'model_provider_instance' ? t.subjectModelInstances : t.subjectAgentFlows}</Tag>
             {rec.statusTag ? (
               <Tag color={rec.statusTag.color} style={{ marginInlineEnd: 0 }}>
                 {rec.statusTag.label}
@@ -771,7 +814,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
           size="small"
           checked={Boolean(rec.binding?.enabled)}
           loading={busyKey === `subj:${rec.subject_kind}:${rec.subject_id}`}
-          onChange={(checked) => void handleQuickSubjectUpdate(rec, { enabled: checked, restore_output: rec.binding?.restore_output ?? true })}
+          onChange={(checked) => void handleQuickSubjectUpdate(rec, { enabled: checked })}
         />
       ),
     },
@@ -781,7 +824,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
       width: 175,
       minWidth: 150,
       render: (_value, rec) => {
-        const restoreOn = rec.binding ? rec.binding.restore_output : true;
+        const restoreOn = Boolean(rec.binding?.restore_output);
         return (
           <Space size={8} style={{ whiteSpace: 'nowrap' }}>
             <Switch
@@ -791,15 +834,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
               loading={busyKey === `subj:${rec.subject_kind}:${rec.subject_id}`}
               onChange={(checked) => void handleQuickSubjectUpdate(rec, { restore_output: checked })}
             />
-            {rec.binding ? (
-              <Tag color={restoreOn ? 'green' : 'orange'} style={{ marginInlineEnd: 0 }}>
-                {restoreOn ? t.restoreOn : t.restoreOff}
-              </Tag>
-            ) : (
-              <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-                {t.restoreDefault}
-              </Typography.Text>
-            )}
+            <Tag color={restoreOn ? 'green' : 'orange'} style={{ marginInlineEnd: 0 }}>{restoreOn ? t.restoreOn : t.restoreOff}</Tag>
           </Space>
         );
       },
@@ -810,7 +845,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
       width: 160,
       minWidth: 130,
       render: (_value, rec) => {
-        if (!rec.binding) return <Typography.Text type="secondary">{t.ruleScopeUnbound}</Typography.Text>;
+        if (!rec.binding) return null;
         return (
           <Typography.Text style={{ fontSize: 13 }}>
             {rec.binding.rule_mode === 'selected_rules'
@@ -989,6 +1024,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
         boxSizing: 'border-box',
       }}
     >
+      {messageHolder}
       <Flex
         justify="space-between"
         align={isMobile ? 'flex-start' : 'center'}
@@ -1019,6 +1055,19 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
               unCheckedChildren={t.disabled}
             />
           </Space>
+          {publication?.pending ? (
+            <Space size={8}>
+              <Typography.Text role="status" type="secondary">{t.pendingPublication}</Typography.Text>
+              <Button
+                size="small"
+                disabled={busyKey !== null && busyKey !== 'publish'}
+                loading={busyKey === 'publish'}
+                onClick={() => void handleRetryPublication()}
+              >
+                {t.retryPublication}
+              </Button>
+            </Space>
+          ) : null}
           <Button
             loading={loading}
             onClick={() => {
@@ -1032,11 +1081,8 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
         </Space>
       </Flex>
 
-      {errorMessage ? (
+      {errorMessage && !subjectDrawer && !addingSubject ? (
         <Alert type="error" showIcon closable onClose={() => setErrorMessage(null)} title={errorMessage} style={{ marginBottom: 16 }} />
-      ) : null}
-      {syncNotice ? (
-        <Alert type="success" showIcon closable onClose={() => setSyncNotice(null)} title={syncNotice} style={{ marginBottom: 16 }} />
       ) : null}
 
       <Tabs
@@ -1140,31 +1186,15 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
             label: t.tabSubjects,
             children: (
               <div data-testid="privacy-tab-subjects">
-                <DataTableLayout
-                  filters={
-                    <Flex justify="space-between" align={isMobile ? 'flex-start' : 'center'} vertical={isMobile} gap={12} wrap="wrap">
-                      <Segmented
-                        value={subjectSegment}
-                        onChange={(val) => setSubjectSegment(val as SubjectKind)}
-                        options={[
-                          { value: 'model_provider_instance', label: t.subjectModelInstances },
-                          { value: 'agent_flow', label: t.subjectAgentFlows },
-                        ]}
-                      />
-                      <Typography.Text type="secondary" style={{ fontSize: 13, maxWidth: '65ch' }}>
-                        {t.subjectsChainNote}
-                      </Typography.Text>
-                    </Flex>
-                  }
-                >
+                <DataTableLayout>
                   <DataTable
                     columns={subjectColumns}
                     configuration={subjectsTableConfig}
                     rowKey={(rec: UnifiedSubjectRow) => `${rec.subject_kind}:${rec.subject_id}`}
                     dataSource={pagedSubjects}
                     loading={loading}
-                    emptyText={t.noData}
-                    page={subjectsPage}
+                    emptyText={t.noSubjectBindings}
+                    page={currentSubjectsPage}
                     pageSize={subjectsPageSize}
                     total={subjectRows.length}
                     pageSizeOptions={[10, 20, 50]}
@@ -1174,7 +1204,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
                     }}
                     mobileList={isMobile ? {
                       scrollMode: 'page',
-                      resetKey: `subjects:${subjectSegment}`,
+                      resetKey: `subjects:${subjectFilter}`,
                       hasMore: false,
                       loading,
                       failed: Boolean(errorMessage),
@@ -1185,13 +1215,15 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
                         <Typography.Text type="secondary" style={{ ...TABULAR_NUMS, fontSize: 13 }}>
                           {t.subjectsSummary(subjectRows.length, activeSubjectsInView)}
                         </Typography.Text>
-                        <DataTableColumnSettings
-                          columns={subjectColumns}
-                          configuration={subjectsTableConfig}
-                          ariaLabel={t.columnsLabel}
-                          placeholder={t.columnsLabel}
-                          resetLabel={t.resetColumnsLabel}
-                        />
+                        <Space wrap>
+                          <Select<SubjectFilter> aria-label={t.filterSubjectKind} value={subjectFilter} style={{ width: 152 }}
+                            onChange={(value) => { setSubjectFilter(value); setSubjectsPage(1); }}
+                            options={[{ value: 'all', label: `${t.filterSubjectKind}：${t.filterAll}` },
+                              { value: 'model_provider_instance', label: t.subjectModelInstances }, { value: 'agent_flow', label: t.subjectAgentFlows }]} />
+                          <DataTableColumnSettings columns={subjectColumns} configuration={subjectsTableConfig}
+                            ariaLabel={t.columnsLabel} placeholder={t.columnsLabel} resetLabel={t.resetColumnsLabel} />
+                          <Button type="primary" loading={candidatesLoading} onClick={() => void openCreateSubjectDrawer()}>{t.addSubject}</Button>
+                        </Space>
                       </Flex>
                     }
                   />
@@ -1386,9 +1418,12 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
       </Drawer>
 
       <Drawer
-        title={subjectDrawer ? `${t.subjectDrawerTitle}: ${subjectDrawer.name}` : t.subjectDrawerTitle}
-        open={Boolean(subjectDrawer)}
-        onClose={() => setSubjectDrawer(null)}
+        title={addingSubject ? t.addSubject : subjectDrawer ? `${t.subjectDrawerTitle}: ${subjectDrawer.name}` : t.subjectDrawerTitle}
+        open={addingSubject || Boolean(subjectDrawer)}
+        onClose={() => {
+          if (busyKey?.startsWith('subj:') || busyKey?.startsWith('subj-del:')) return;
+          setErrorMessage(null); setAddingSubject(false); setSubjectDrawer(null);
+        }}
         size={drawerWidth}
         destroyOnHidden
         extra={
@@ -1398,11 +1433,22 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
                 <Button danger>{t.unbind}</Button>
               </Popconfirm>
             ) : null}
-            <Button type="primary" loading={Boolean(busyKey?.startsWith('subj:'))} onClick={() => void handleSaveSubjectDrawer()}>{t.save}</Button>
+            <Button type="primary" loading={Boolean(busyKey?.startsWith('subj:'))} disabled={!subjectDrawer} onClick={() => void handleSaveSubjectDrawer()}>{t.save}</Button>
           </Space>
         }
       >
-        {subjectDrawer ? (
+        {errorMessage ? <Alert type="error" title={errorMessage} style={{ marginBottom: 16 }} /> : null}
+        {addingSubject ? (
+          <Space orientation="vertical" style={{ width: '100%', marginBottom: 16 }}>
+            {candidatesError ? <Alert type="error" title={candidatesError} action={<Button onClick={() => void openCreateSubjectDrawer()}>{t.refresh}</Button>} /> : null}
+            <Select aria-label={t.subjectPicker} placeholder={t.subjectPicker} showSearch={{ optionFilterProp: 'label' }}
+              loading={candidatesLoading} disabled={Boolean(busyKey?.startsWith('subj:'))}
+              value={subjectDrawer ? `${subjectDrawer.subject_kind}:${subjectDrawer.subject_id}` : undefined} notFoundContent={t.noCandidates} style={{ width: '100%' }}
+              options={candidateGroups.filter(({ rows }) => rows.length > 0).map(({ label, rows }) => ({ label, options: rows.map((row) => ({ value: `${row.subject_kind}:${row.subject_id}`, label: `${row.name} · ${row.metaText}` })) }))}
+              onChange={(id) => setSubjectDrawer(candidateGroups.flatMap(({ rows }) => rows).find((row) => `${row.subject_kind}:${row.subject_id}` === id) ?? null)} />
+          </Space>
+        ) : null}
+        {subjectDrawer && !addingSubject ? (
           <Descriptions size="small" column={1} style={{ marginBottom: 16 }}>
             <Descriptions.Item label={t.fieldSubjectId}>
               <Typography.Text code copyable style={{ fontSize: 12.5 }}>{subjectDrawer.subject_id}</Typography.Text>

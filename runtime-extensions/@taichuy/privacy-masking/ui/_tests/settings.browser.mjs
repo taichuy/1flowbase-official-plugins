@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 
+const apiRoot = '/api/console/managed-services/privacy-masking/';
+
 const fixtureModels = [
   {
     instance_id: 'same-label', display_name: 'Same-label model',
@@ -22,20 +24,54 @@ async function installSettingsFixture(page) {
     placeholder, original_len: 40, prefix_hint: '', hit_count: 1, restored_count: 1,
     masked_snippet: `Masked: ${placeholder}`,
   }));
-  const apiRoot = '/api/console/managed-services/privacy-masking/';
+  const flow = { application_id: 'flow-candidate', name: 'Candidate flow', status: 'published' };
+  const bindings = new Map();
+  let revision = 0, publishedRevision = 0;
+  const publication = () => ({ saved: revision > 0, pending: revision !== publishedRevision, revision, published_revision: publishedRevision });
+  const save = () => {
+    revision++;
+    if (revision > 1) publishedRevision = revision;
+    return publication();
+  };
   await page.route(`**${apiRoot}**`, async (route) => {
     const request = route.request();
     const operation = new URL(request.url()).pathname.slice(apiRoot.length);
+    const key = operation.startsWith('subjects/') && operation.slice('subjects/'.length);
     let data;
+    if (key && request.method() === 'PUT') {
+      const [subject_kind, subject_id] = key.split('/');
+      const { create_only, ...patch } = request.postDataJSON();
+      assert.equal(Boolean(create_only), !bindings.has(key), 'new subjects must not overwrite existing bindings');
+      const binding = { binding_id: key, subject_kind, subject_id, ...bindings.get(key), ...patch };
+      bindings.set(key, binding);
+      return route.fulfill({ json: { data: { success: true, binding, publication: save() }, meta: {} } });
+    }
+    if (key && request.method() === 'DELETE') {
+      bindings.delete(key);
+      return route.fulfill({ json: { data: { success: true, publication: save() }, meta: {} } });
+    }
     switch (`${request.method()} ${operation}`) {
       case 'GET state':
-        data = { enabled: true, allowlist: [], rules: [rule], builtin_catalog: [] };
+        data = { enabled: true, allowlist: [], rules: [rule], builtin_catalog: [], publication: publication() };
         break;
-      case 'GET subjects':
-        data = { model_provider_instances: fixtureModels.map((model) => ({
-          ...model, status: 'active', enabled_model_ids: ['test-model'], binding: null,
-        })), agent_flows: [] };
+      case 'POST publication/retry':
+        assert.equal(revision - publishedRevision, 1, 'retry must publish the edit already saved by the fixture');
+        publishedRevision = revision;
+        data = { publication: publication(), sync: { policy_version: 1, enabled_rule_count: 1, active_subject_count: bindings.size } };
         break;
+      case 'GET subjects': {
+        const candidates = new URL(request.url()).searchParams.get('view') === 'candidates';
+        const models = fixtureModels.map((model) => ({
+          ...model, status: 'active', enabled_model_ids: ['test-model'],
+          binding: bindings.get(`model_provider_instance/${model.instance_id}`) ?? null,
+        }));
+        const flows = [{ ...flow, binding: bindings.get(`agent_flow/${flow.application_id}`) ?? null }];
+        data = {
+          model_provider_instances: models.filter(({ binding }) => !binding === candidates),
+          agent_flows: flows.filter(({ binding }) => !binding === candidates),
+        };
+        break;
+      }
       case 'POST preview': {
         const { text } = request.postDataJSON();
         data = {
@@ -109,14 +145,115 @@ async function exerciseSettingsTabs(page, withFixture) {
   await subjects.waitFor();
   await assertActiveTabIndicator(page);
   if (withFixture) {
-    for (const [name, expectedMeta] of [
-      ['Same-label model', 'openai_compatible'],
-      ['Case-variant model', 'openai_compatible'],
-      ['Distinct-label model', 'openai · openai_chat_completions'],
-    ]) {
-      await subjects.getByText(name, { exact: true }).waitFor();
-      await subjects.getByText(expectedMeta, { exact: true }).first().waitFor();
-    }
+    const empty = subjects.getByText(/暂无脱敏主体绑定|No masking subject bindings/);
+    const add = subjects.getByRole('button', { name: /新建主体|Add Masking Subject/ });
+    const typeFilter = subjects.getByRole('combobox', { name: /主体类型|Subject Kind/ });
+    await typeFilter.waitFor();
+    const columns = subjects.getByRole('button', { name: /列设置|Columns/ });
+    const [filterBox, columnsBox] = await Promise.all([typeFilter.boundingBox(), columns.boundingBox()]);
+    assert.ok(filterBox && columnsBox && Math.abs(filterBox.y - columnsBox.y) < 10 && columnsBox.x > filterBox.x,
+      'subject kind filter sits beside column settings');
+    const dialog = page.getByRole('dialog');
+    const pick = dialog.getByRole('combobox', { name: /选择主体|Select Subject/ });
+    const save = dialog.getByRole('button', { name: /保存并同步|Save/ });
+    await empty.waitFor();
+    await add.click();
+    await pick.fill('Same-label');
+    await page.getByRole('option', { name: /Same-label model/ }).waitFor({ state: 'attached' });
+    await pick.press('Enter');
+    const waitForOperation = (method, operation) => page.waitForResponse((response) => (
+      response.request().method() === method && new URL(response.url()).pathname === `${apiRoot}${operation}`
+    ));
+    const [saveResponse] = await Promise.all([
+      waitForOperation('PUT', 'subjects/model_provider_instance/same-label'),
+      save.click(),
+    ]);
+    assert.ok(saveResponse.ok());
+    const pendingPublication = (await saveResponse.json()).data.publication;
+    assert.deepEqual(pendingPublication, { saved: true, pending: true, revision: 1, published_revision: 0 });
+    await dialog.waitFor({ state: 'hidden' });
+    const status = panel.getByRole('status').filter({ hasText: /已保存，未生效|Saved, not yet applied/ });
+    const syncText = /已生效|Applied/;
+    const successMessages = page.locator('[class*="-message-success"]');
+    const toast = successMessages.filter({ hasText: syncText });
+    const retry = panel.getByRole('button', { name: /重试发布|Retry publication/ });
+    await status.waitFor();
+    await retry.waitFor();
+    assert.equal(await successMessages.count(), 0, 'a saved but unpublished edit must not show a success toast');
+    await subjects.getByRole('row').filter({ hasText: 'Same-label model' }).waitFor();
+
+    const [stateResponse] = await Promise.all([
+      waitForOperation('GET', 'state'),
+      page.reload({ waitUntil: 'domcontentloaded' }),
+    ]);
+    assert.ok(stateResponse.ok());
+    assert.deepEqual((await stateResponse.json()).data.publication, pendingPublication);
+    await status.waitFor();
+    await page.getByRole('tab', { name: /脱敏主体|Masking Subjects/ }).click();
+    await subjects.getByRole('row').filter({ hasText: 'Same-label model' }).waitFor();
+
+    const [retryResponse] = await Promise.all([
+      waitForOperation('POST', 'publication/retry'),
+      retry.click(),
+    ]);
+    assert.ok(retryResponse.ok());
+    assert.deepEqual(retryResponse.request().postDataJSON(), {});
+    assert.deepEqual((await retryResponse.json()).data.publication, {
+      saved: true, pending: false,
+      revision: pendingPublication.revision, published_revision: pendingPublication.revision,
+    });
+    await status.waitFor({ state: 'hidden' });
+    await retry.waitFor({ state: 'hidden' });
+    await toast.waitFor();
+    assert.equal(await panel.getByRole('alert').filter({ hasText: syncText }).count(), 0);
+    await toast.waitFor({ state: 'hidden' });
+    const row = subjects.getByRole('row').filter({ hasText: 'Same-label model' });
+    await row.getByText('openai_compatible', { exact: true }).waitFor();
+    const enabled = row.getByRole('switch').first();
+    await enabled.click();
+    await row.getByRole('switch', { checked: false }).waitFor();
+
+    await add.click();
+    await pick.fill('Same-label');
+    await page.getByText(/没有可添加的主体|No subjects available to add/).waitFor();
+    await dialog.getByRole("button", { name: /^(Close|关闭)$/i }).click();
+    await dialog.waitFor({ state: "hidden" });
+    await row.getByRole('button', { name: /配置|Configure/ }).click();
+    await dialog.getByRole('button', { name: /清除绑定|Clear Binding/ }).click();
+    const confirm = page.getByRole('button', { name: /^(确\s*定|OK)$/ }).last();
+    await confirm.click();
+    await dialog.waitFor({ state: 'hidden' });
+    await empty.waitFor();
+    await add.click();
+    await pick.fill('Same-label');
+    await page.getByRole('option', { name: /Same-label model/ }).waitFor({ state: 'attached' });
+    await pick.fill('Candidate flow');
+    await page.getByRole('option', { name: /Candidate flow/ }).waitFor({ state: 'attached' });
+    await pick.press('Enter');
+    await save.click();
+    await dialog.waitFor({ state: 'hidden' });
+    await subjects.getByRole('row').filter({ hasText: 'Candidate flow' }).waitFor();
+    await add.click();
+    await pick.fill('Same-label');
+    await page.getByRole('option', { name: /Same-label model/ }).waitFor({ state: 'attached' });
+    await pick.press('Enter');
+    await save.click();
+    await dialog.waitFor({ state: 'hidden' });
+    const flowRow = subjects.getByRole('row').filter({ hasText: 'Candidate flow' });
+    const table = subjects.getByRole('table');
+    await table.getByRole('row').filter({ hasText: 'Same-label model' }).waitFor();
+    await flowRow.waitFor();
+    assert.equal(await table.count(), 1);
+    const chooseType = async (label) => {
+      await typeFilter.click();
+      await page.locator('[class*="-select-item-option-content"]').getByText(label, { exact: true }).click();
+    };
+    await chooseType(/^(模型实例|Model Instances)$/);
+    await flowRow.waitFor({ state: 'hidden' });
+    await row.waitFor();
+    await chooseType(/^(主体类型：全部|Subject Kind：All)$/);
+    await flowRow.waitFor();
+    await row.waitFor();
   }
 
   await page.getByRole('tab', { name: /脱敏日志|Masking Logs/ }).click();

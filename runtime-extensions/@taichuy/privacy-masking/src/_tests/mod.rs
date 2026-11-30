@@ -118,7 +118,55 @@ async fn preview_forwards_unsaved_regex_text_and_restore_choice_without_writing(
     assert_eq!(policy.rules.len(), 1);
     assert_eq!(policy.rules[0].pattern.as_deref(), Some("secret"));
     assert_eq!(policy.rules[0].placeholder_kind, "CUSTOM");
-    assert_eq!(host.events(), ["find_one"]);
+    assert!(host.rows.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn subject_bindings_and_candidates_are_disjoint_across_binding_lifecycle() {
+    let host = FakeHost::new("ws-subject-views");
+    let candidates = json!({ "query": { "view": "candidates" } });
+    let bound = invoke(&host, "subjects_list", json!({})).await;
+    assert_eq!(bound["model_provider_instances"], json!([]));
+    assert_eq!(bound["agent_flows"], json!([]));
+    let available = invoke(&host, "subjects_list", candidates.clone()).await;
+    assert_eq!(
+        available["model_provider_instances"][0]["instance_id"],
+        "inst-1"
+    );
+    assert_eq!(available["agent_flows"][0]["application_id"], "app-1");
+
+    let mut mutation =
+        json!({ "path": { "subject_kind": "model_provider_instance", "subject_id": "inst-1" } });
+    invoke(&host, "subject_binding_upsert", mutation.clone()).await;
+    mutation["body"] = json!({ "create_only": true, "enabled": false });
+    let duplicate = operations::execute(&host, "subject_binding_upsert", mutation.clone())
+        .await
+        .unwrap_err();
+    assert_eq!(duplicate.status, Some(409));
+    let bound = invoke(&host, "subjects_list", json!({})).await;
+    assert_eq!(
+        bound["model_provider_instances"][0]["binding"]["enabled"],
+        true
+    );
+    mutation["body"] = json!({ "enabled": false });
+    invoke(&host, "subject_binding_upsert", mutation.clone()).await;
+    let bound = invoke(&host, "subjects_list", json!({})).await;
+    assert_eq!(
+        bound["model_provider_instances"][0]["binding"]["enabled"],
+        false
+    );
+    let available = invoke(&host, "subjects_list", candidates.clone()).await;
+    assert_eq!(available["model_provider_instances"], json!([]));
+    assert_eq!(available["agent_flows"][0]["application_id"], "app-1");
+
+    invoke(&host, "subject_binding_delete", mutation).await;
+    let bound = invoke(&host, "subjects_list", json!({})).await;
+    assert_eq!(bound["model_provider_instances"], json!([]));
+    let available = invoke(&host, "subjects_list", candidates).await;
+    assert_eq!(
+        available["model_provider_instances"][0]["instance_id"],
+        "inst-1"
+    );
 }
 
 #[tokio::test]

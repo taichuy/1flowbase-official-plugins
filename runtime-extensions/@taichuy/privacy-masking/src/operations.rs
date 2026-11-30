@@ -1,9 +1,12 @@
 //! Managed service operation handlers for `@taichuy/privacy-masking`.
-use crate::{fail_status, store, PrivacyHost, Result};
+use crate::{
+    fail_status,
+    store::{self, Edit},
+    PrivacyHost, Result,
+};
 use runtime_extension_sdk::{
     PrivacyMaskingLogsQuery, PrivacyMaskingRuleDto, PrivacyMaskingRuleKind, PrivacyMaskingRuleMode,
-    PrivacyMaskingSubjectBindingDto, PrivacyMaskingSubjectKind, PrivacyMaskingSyncReceipt,
-    PrivacyMaskingWorkspacePolicyDto,
+    PrivacyMaskingSubjectBindingDto, PrivacyMaskingSubjectKind, PrivacyMaskingWorkspacePolicyDto,
 };
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -61,6 +64,8 @@ struct PreviewBody {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct UpsertSubjectBindingBody {
+    #[serde(default)]
+    create_only: bool,
     subject_name: Option<String>,
     enabled: Option<bool>,
     restore_output: Option<bool>,
@@ -102,12 +107,29 @@ fn path_str<'a>(payload: &'a Value, key: &str) -> Result<&'a str> {
         .ok_or_else(|| fail_status("privacy_masking_invalid_path", 400))
 }
 
-fn sync_json(receipt: &PrivacyMaskingSyncReceipt) -> Value {
-    json!({
-        "policy_version": receipt.policy_version,
-        "enabled_rule_count": receipt.enabled_rule_count,
-        "active_subject_count": receipt.active_subject_count
-    })
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ImportBody {
+    workspace_id: String,
+    policy: Value,
+    #[serde(default)]
+    builtin_override_ids: Vec<String>,
+}
+
+async fn validate_custom_rule(host: &dyn PrivacyHost, rule: &PrivacyMaskingRuleDto) -> Result<()> {
+    if rule.kind == PrivacyMaskingRuleKind::CustomRegex {
+        host.preview_masking(
+            String::new(),
+            Some(PrivacyMaskingWorkspacePolicyDto {
+                enabled: true,
+                rules: vec![rule.clone()],
+                ..Default::default()
+            }),
+            false,
+        )
+        .await?;
+    }
+    Ok(())
 }
 
 pub(crate) async fn execute(
@@ -117,6 +139,27 @@ pub(crate) async fn execute(
 ) -> Result<Value> {
     match handler {
         "state_get" => state_get(host).await,
+        "publish_retry" => {
+            let mut loaded = store::load_workspace_policy(host).await?;
+            let publication = loaded.publish(host).await;
+            Ok(json!({"success":true, "publication":publication, "sync":publication.sync}))
+        }
+        "import_policy" => {
+            let body: ImportBody = parse_body(&payload)?;
+            let publication = store::import_snapshot(
+                host,
+                &body.workspace_id,
+                store::parse_snapshot(body.policy)?,
+                &body.builtin_override_ids,
+            )
+            .await?;
+            Ok(json!({"success":true, "publication":publication}))
+        }
+        "rollback_export" => {
+            let loaded = store::read_workspace_policy(host).await?;
+            loaded.rollback_export(host).await?;
+            Ok(json!({"success":true, "publication":loaded.publication()}))
+        }
         "settings_update" => settings_update(host, parse_body(&payload)?).await,
         "rules_create" => rules_create(host, parse_body(&payload)?).await,
         "rules_update" => {
@@ -128,7 +171,14 @@ pub(crate) async fn execute(
             rules_delete(host, &rule_id).await
         }
         "preview" => preview(host, parse_body(&payload)?).await,
-        "subjects_list" => subjects_list(host).await,
+        "subjects_list" => {
+            let candidates = match payload.pointer("/query/view") {
+                None => false,
+                Some(view) if view == "candidates" => true,
+                Some(_) => return Err(fail_status("privacy_masking_invalid_input", 400)),
+            };
+            subjects_list(host, candidates).await
+        }
         "subject_binding_upsert" => {
             let kind_raw = path_str(&payload, "subject_kind")?;
             let subject_kind = PrivacyMaskingSubjectKind::parse(kind_raw)
@@ -149,7 +199,7 @@ pub(crate) async fn execute(
 }
 
 async fn state_get(host: &dyn PrivacyHost) -> Result<Value> {
-    let loaded = store::load_workspace_policy(host).await?;
+    let loaded = store::read_workspace_policy(host).await?;
     Ok(json!({
         "success": true,
         "workspace_id": loaded.workspace_id,
@@ -157,7 +207,8 @@ async fn state_get(host: &dyn PrivacyHost) -> Result<Value> {
         "allowlist": loaded.policy.allowlist,
         "rules": loaded.policy.rules,
         "builtin_catalog": loaded.builtin_catalog,
-        "subject_bindings": loaded.policy.subject_bindings
+        "subject_bindings": loaded.policy.subject_bindings,
+        "publication": loaded.publication()
     }))
 }
 
@@ -180,12 +231,13 @@ async fn settings_update(host: &dyn PrivacyHost, body: UpdateSettingsBody) -> Re
         }
         loaded.policy.allowlist = cleaned;
     }
-    let receipt = loaded.persist_and_sync(host).await?;
+    let publication = loaded.save_and_publish(host, Edit::Settings).await?;
     Ok(json!({
         "success": true,
         "enabled": loaded.policy.enabled,
         "allowlist": loaded.policy.allowlist,
-        "sync": sync_json(&receipt)
+        "sync": publication.sync,
+        "publication": publication
     }))
 }
 
@@ -208,15 +260,17 @@ async fn rules_create(host: &dyn PrivacyHost, body: CreateRuleBody) -> Result<Va
         enabled: body.enabled,
         priority: body.priority,
     };
+    validate_custom_rule(host, &rule).await?;
     loaded.policy.rules.push(rule.clone());
 
-    let receipt = loaded.persist_and_sync(host).await?;
+    let publication = loaded.save_and_publish(host, Edit::PutRule(&rule)).await?;
 
     Ok(json!({
         "success": true,
         "rule": rule,
         "rules": loaded.policy.rules,
-        "sync": sync_json(&receipt)
+        "sync": publication.sync,
+        "publication": publication
     }))
 }
 
@@ -233,8 +287,10 @@ async fn rules_update(
         .position(|r| r.rule_id == rule_id)
         .ok_or_else(|| fail_status("privacy_rule_not_found", 404))?;
 
+    let validate_regex = body.pattern.is_some() || body.placeholder_kind.is_some();
+    let mut updated_rule = loaded.policy.rules[idx].clone();
     {
-        let rule = &mut loaded.policy.rules[idx];
+        let rule = &mut updated_rule;
         if let Some(enabled) = body.enabled {
             rule.enabled = enabled;
         }
@@ -265,15 +321,21 @@ async fn rules_update(
             }
         }
     }
-    let updated_rule = loaded.policy.rules[idx].clone();
+    if validate_regex {
+        validate_custom_rule(host, &updated_rule).await?;
+    }
+    loaded.policy.rules[idx] = updated_rule.clone();
 
-    let receipt = loaded.persist_and_sync(host).await?;
+    let publication = loaded
+        .save_and_publish(host, Edit::PutRule(&updated_rule))
+        .await?;
 
     Ok(json!({
         "success": true,
         "rule": updated_rule,
         "rules": loaded.policy.rules,
-        "sync": sync_json(&receipt)
+        "sync": publication.sync,
+        "publication": publication
     }))
 }
 
@@ -289,23 +351,25 @@ async fn rules_delete(host: &dyn PrivacyHost, rule_id: &str) -> Result<Value> {
     if loaded.policy.rules[idx].kind == PrivacyMaskingRuleKind::Builtin {
         return Err(fail_status("builtin_rule_cannot_delete", 400));
     }
-
     loaded.policy.rules.remove(idx);
     for binding in &mut loaded.policy.subject_bindings {
         binding.rule_ids.retain(|id| id != rule_id);
     }
 
-    let receipt = loaded.persist_and_sync(host).await?;
+    let publication = loaded
+        .save_and_publish(host, Edit::DeleteRule(rule_id))
+        .await?;
 
     Ok(json!({
         "success": true,
         "rules": loaded.policy.rules,
-        "sync": sync_json(&receipt)
+        "sync": publication.sync,
+        "publication": publication
     }))
 }
 
 async fn preview(host: &dyn PrivacyHost, body: PreviewBody) -> Result<Value> {
-    let mut loaded = store::load_workspace_policy(host).await?;
+    let mut loaded = store::read_workspace_policy(host).await?;
     let override_policy = if let Some(draft) = body.draft_rule {
         let pattern = draft.pattern.trim();
         let placeholder_kind = draft.placeholder_kind.trim();
@@ -351,58 +415,88 @@ async fn preview(host: &dyn PrivacyHost, body: PreviewBody) -> Result<Value> {
     }))
 }
 
-async fn subjects_list(host: &dyn PrivacyHost) -> Result<Value> {
-    let loaded = store::load_workspace_policy(host).await?;
+async fn subjects_list(host: &dyn PrivacyHost, candidates: bool) -> Result<Value> {
+    let loaded = store::read_workspace_policy(host).await?;
     let subjects = host.list_subjects().await?;
+    let mut bindings: HashMap<_, _> = loaded
+        .policy
+        .subject_bindings
+        .iter()
+        .map(|binding| ((binding.subject_kind, binding.subject_id.clone()), binding))
+        .collect();
 
-    let mut binding_map: HashMap<
-        (PrivacyMaskingSubjectKind, String),
-        &PrivacyMaskingSubjectBindingDto,
-    > = HashMap::new();
-    for binding in &loaded.policy.subject_bindings {
-        binding_map.insert((binding.subject_kind, binding.subject_id.clone()), binding);
-    }
-
-    let model_provider_instances: Vec<Value> = subjects
+    let mut model_provider_instances: Vec<Value> = subjects
         .model_provider_instances
         .into_iter()
-        .map(|inst| {
-            let binding = binding_map
-                .get(&(
-                    PrivacyMaskingSubjectKind::ModelProviderInstance,
-                    inst.instance_id.clone(),
-                ))
-                .copied();
-            json!({
-                "instance_id": inst.instance_id,
-                "display_name": inst.display_name,
-                "provider_code": inst.provider_code,
-                "protocol": inst.protocol,
-                "status": inst.status,
-                "enabled_model_ids": inst.enabled_model_ids,
-                "binding": binding.map(|b| json!(b)).unwrap_or(Value::Null)
+        .filter_map(|inst| {
+            let binding = bindings.remove(&(
+                PrivacyMaskingSubjectKind::ModelProviderInstance,
+                inst.instance_id.clone(),
+            ));
+            (binding.is_none() == candidates).then(|| {
+                json!({
+                    "instance_id": inst.instance_id,
+                    "display_name": inst.display_name,
+                    "provider_code": inst.provider_code,
+                    "protocol": inst.protocol,
+                    "status": inst.status,
+                    "enabled_model_ids": inst.enabled_model_ids,
+                    "binding": binding
+                })
+            })
+        })
+        .collect();
+    let mut agent_flows: Vec<Value> = subjects
+        .agent_flows
+        .into_iter()
+        .filter_map(|flow| {
+            let binding = bindings.remove(&(
+                PrivacyMaskingSubjectKind::AgentFlow,
+                flow.application_id.clone(),
+            ));
+            (binding.is_none() == candidates).then(|| {
+                json!({
+                    "application_id": flow.application_id,
+                    "name": flow.name,
+                    "status": flow.status,
+                    "binding": binding
+                })
             })
         })
         .collect();
 
-    let agent_flows: Vec<Value> = subjects
-        .agent_flows
-        .into_iter()
-        .map(|flow| {
-            let binding = binding_map
-                .get(&(
-                    PrivacyMaskingSubjectKind::AgentFlow,
-                    flow.application_id.clone(),
-                ))
-                .copied();
-            json!({
-                "application_id": flow.application_id,
-                "name": flow.name,
-                "status": flow.status,
-                "binding": binding.map(|b| json!(b)).unwrap_or(Value::Null)
-            })
-        })
-        .collect();
+    // A persisted binding can outlive its target. Keep it visible for cleanup.
+    if !candidates {
+        for binding in &loaded.policy.subject_bindings {
+            if !bindings.contains_key(&(binding.subject_kind, binding.subject_id.clone())) {
+                continue;
+            }
+            let name = if binding.subject_name.is_empty() {
+                &binding.subject_id
+            } else {
+                &binding.subject_name
+            };
+            match binding.subject_kind {
+                PrivacyMaskingSubjectKind::ModelProviderInstance => {
+                    model_provider_instances.push(json!({
+                        "instance_id": binding.subject_id,
+                        "display_name": name,
+                        "provider_code": null,
+                        "protocol": null,
+                        "status": null,
+                        "enabled_model_ids": [],
+                        "binding": binding
+                    }))
+                }
+                PrivacyMaskingSubjectKind::AgentFlow => agent_flows.push(json!({
+                    "application_id": binding.subject_id,
+                    "name": name,
+                    "status": null,
+                    "binding": binding
+                })),
+            }
+        }
+    }
 
     Ok(json!({
         "success": true,
@@ -419,30 +513,48 @@ async fn subject_binding_upsert(
 ) -> Result<Value> {
     let mut loaded = store::load_workspace_policy(host).await?;
 
-    let binding = if let Some(existing) = loaded
+    let existing = loaded
         .policy
         .subject_bindings
-        .iter_mut()
-        .find(|b| b.subject_kind == subject_kind && b.subject_id == subject_id)
-    {
+        .iter()
+        .position(|b| b.subject_kind == subject_kind && b.subject_id == subject_id);
+    let mut binding = if let Some(index) = existing {
+        if body.create_only {
+            return Err(fail_status("privacy_subject_binding_exists", 409));
+        }
+        let mut updated = loaded.policy.subject_bindings[index].clone();
         if let Some(name) = body.subject_name {
-            existing.subject_name = name.trim().to_string();
+            updated.subject_name = name.trim().to_string();
         }
         if let Some(enabled) = body.enabled {
-            existing.enabled = enabled;
+            updated.enabled = enabled;
         }
         if let Some(restore_output) = body.restore_output {
-            existing.restore_output = restore_output;
+            updated.restore_output = restore_output;
         }
         if let Some(rule_mode) = body.rule_mode {
-            existing.rule_mode = rule_mode;
+            updated.rule_mode = rule_mode;
         }
         if let Some(rule_ids) = body.rule_ids {
-            existing.rule_ids = rule_ids;
+            updated.rule_ids = rule_ids;
         }
-        existing.clone()
+        updated
     } else {
-        let created = PrivacyMaskingSubjectBindingDto {
+        let subjects = host.list_subjects().await?;
+        let exists = match subject_kind {
+            PrivacyMaskingSubjectKind::ModelProviderInstance => subjects
+                .model_provider_instances
+                .iter()
+                .any(|s| s.instance_id == subject_id),
+            PrivacyMaskingSubjectKind::AgentFlow => subjects
+                .agent_flows
+                .iter()
+                .any(|s| s.application_id == subject_id),
+        };
+        if !exists {
+            return Err(fail_status("privacy_subject_not_found", 404));
+        }
+        PrivacyMaskingSubjectBindingDto {
             binding_id: format!("bind_{}_{}", subject_kind.as_str(), subject_id),
             subject_kind,
             subject_id: subject_id.to_string(),
@@ -452,17 +564,25 @@ async fn subject_binding_upsert(
             restore_output: body.restore_output.unwrap_or(true),
             rule_mode: body.rule_mode.unwrap_or(PrivacyMaskingRuleMode::AllEnabled),
             rule_ids: body.rule_ids.unwrap_or_default(),
-        };
-        loaded.policy.subject_bindings.push(created.clone());
-        created
+        }
     };
 
-    let receipt = loaded.persist_and_sync(host).await?;
+    binding.rule_ids.sort_unstable();
+    binding.rule_ids.dedup();
+    if let Some(index) = existing {
+        loaded.policy.subject_bindings[index] = binding.clone();
+    } else {
+        loaded.policy.subject_bindings.push(binding.clone());
+    }
+    let publication = loaded
+        .save_and_publish(host, Edit::PutBinding(&binding))
+        .await?;
 
     Ok(json!({
         "success": true,
         "binding": binding,
-        "sync": sync_json(&receipt)
+        "sync": publication.sync,
+        "publication": publication
     }))
 }
 
@@ -476,12 +596,14 @@ async fn subject_binding_delete(
         .policy
         .subject_bindings
         .retain(|b| !(b.subject_kind == subject_kind && b.subject_id == subject_id));
-
-    let receipt = loaded.persist_and_sync(host).await?;
+    let publication = loaded
+        .save_and_publish(host, Edit::DeleteBinding(subject_kind, subject_id))
+        .await?;
 
     Ok(json!({
         "success": true,
-        "sync": sync_json(&receipt)
+        "sync": publication.sync,
+        "publication": publication
     }))
 }
 

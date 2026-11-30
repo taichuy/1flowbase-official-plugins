@@ -5,10 +5,12 @@ mod store;
 mod workspace_lock;
 
 use runtime_extension_sdk::{
-    MultiplexEmitter, MultiplexHostService, PrivacyMaskingBuiltinRuleDescriptorDto,
-    PrivacyMaskingCallerDto, PrivacyMaskingClient, PrivacyMaskingClientError,
-    PrivacyMaskingLogsPage, PrivacyMaskingLogsQuery, PrivacyMaskingPreviewResult,
-    PrivacyMaskingSubjectsPage, PrivacyMaskingSyncReceipt, PrivacyMaskingWorkspacePolicyDto,
+    MultiplexEmitter, MultiplexHostService, PluginDataError, PluginDataOperation,
+    PluginDataOperationResult, PluginDataRequest, PluginDataResponse,
+    PrivacyMaskingBuiltinRuleDescriptorDto, PrivacyMaskingCallerDto, PrivacyMaskingClient,
+    PrivacyMaskingClientError, PrivacyMaskingLogsPage, PrivacyMaskingLogsQuery,
+    PrivacyMaskingPreviewResult, PrivacyMaskingSubjectsPage, PrivacyMaskingSyncReceipt,
+    PrivacyMaskingWorkspacePolicyDto,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -65,6 +67,10 @@ pub(crate) trait PrivacyHost {
         &self,
         policy: PrivacyMaskingWorkspacePolicyDto,
     ) -> BoxFuture<'_, PrivacyMaskingSyncReceipt>;
+    fn plugin_data(
+        &self,
+        operations: Vec<PluginDataOperation>,
+    ) -> BoxFuture<'_, Vec<PluginDataOperationResult>>;
     fn preview_masking(
         &self,
         text: String,
@@ -72,7 +78,6 @@ pub(crate) trait PrivacyHost {
         restore_output: bool,
     ) -> BoxFuture<'_, PrivacyMaskingPreviewResult>;
     fn list_logs(&self, query: PrivacyMaskingLogsQuery) -> BoxFuture<'_, PrivacyMaskingLogsPage>;
-    fn plugin_data(&self, operation: Value) -> BoxFuture<'_, Value>;
 }
 
 pub(crate) struct MultiplexHost {
@@ -115,6 +120,36 @@ impl PrivacyHost for MultiplexHost {
         Box::pin(async move { self.privacy().sync_policy(policy).await.map_err(Into::into) })
     }
 
+    fn plugin_data(
+        &self,
+        operations: Vec<PluginDataOperation>,
+    ) -> BoxFuture<'_, Vec<PluginDataOperationResult>> {
+        Box::pin(async move {
+            let count = operations.len();
+            let request = serde_json::to_value(PluginDataRequest {
+                idempotency_key: None,
+                operations,
+            })
+            .map_err(|_| fail("plugin_data_request"))?;
+            let response = self
+                .emitter
+                .callback(MultiplexHostService::PluginDataV1, request)
+                .await
+                .map_err(|_| fail("plugin_data_transport"))?;
+            if let Some(error) = response.get("error").filter(|v| !v.is_null()) {
+                let error: PluginDataError = serde_json::from_value(error.clone())
+                    .map_err(|_| fail("plugin_data_response"))?;
+                return Err(fail(&error.code));
+            }
+            let result: PluginDataResponse = serde_json::from_value(response["result"].clone())
+                .map_err(|_| fail("plugin_data_response"))?;
+            if result.results.len() != count {
+                return Err(fail("plugin_data_response"));
+            }
+            Ok(result.results)
+        })
+    }
+
     fn preview_masking(
         &self,
         text: String,
@@ -131,34 +166,6 @@ impl PrivacyHost for MultiplexHost {
 
     fn list_logs(&self, query: PrivacyMaskingLogsQuery) -> BoxFuture<'_, PrivacyMaskingLogsPage> {
         Box::pin(async move { self.privacy().list_logs(query).await.map_err(Into::into) })
-    }
-
-    fn plugin_data(&self, operation: Value) -> BoxFuture<'_, Value> {
-        Box::pin(async move {
-            let response = self
-                .emitter
-                .callback(
-                    MultiplexHostService::PluginDataV1,
-                    json!({ "operations": [operation] }),
-                )
-                .await
-                .map_err(|_| fail("plugin_data_transport"))?;
-            if let Some(error) = response.get("error").filter(|v| !v.is_null()) {
-                return Err(Failure {
-                    code: error
-                        .get("code")
-                        .and_then(Value::as_str)
-                        .unwrap_or("plugin_data_error")
-                        .to_string(),
-                    status: None,
-                    details: None,
-                });
-            }
-            response
-                .pointer("/result/results/0")
-                .cloned()
-                .ok_or_else(|| fail("plugin_data_response"))
-        })
     }
 }
 
