@@ -1,0 +1,62 @@
+{
+  "tool_id": "theme_presets_delete",
+  "name": "删除主题套餐",
+  "short_description": "删除一条未启用的自定义主题套餐。",
+  "full_description": "禁止删除内置默认主题（default）或当前已启用的主题；若需删除当前已启用主题，须先调用 theme_presets_activate 切换到其他主题。",
+  "execution_target": {
+    "kind": "interface_wrapper",
+    "interface_id": "delete_system_theme_preset"
+  },
+  "parameter_schema_snapshot": {
+    "type": "object",
+    "required": [
+      "path"
+    ],
+    "properties": {
+      "path": {
+        "type": "object",
+        "required": [
+          "theme_id"
+        ],
+        "properties": {
+          "theme_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "result_schema_snapshot": true,
+  "input_mapping": {
+    "mappings": [
+      {
+        "hidden": false,
+        "required": true,
+        "mcp_param": "path.theme_id",
+        "description": "待删除的未启用自定义主题 UUID（不可为 default 或当前已启用主题）",
+        "default_value": null,
+        "interface_param": "theme_id"
+      }
+    ],
+    "interface_parameters": [
+      {
+        "name": "theme_id",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "field_type": "string",
+        "description": "待删除的未启用自定义主题 UUID（不可为 default 或当前已启用主题）",
+        "parameter_type": "url"
+      }
+    ]
+  },
+  "output_mapping": {},
+  "max_inline_chars": null,
+  "response_fields": null,
+  "permission_code_snapshot": null,
+  "risk_level_snapshot": "critical",
+  "status": "enabled"
+}

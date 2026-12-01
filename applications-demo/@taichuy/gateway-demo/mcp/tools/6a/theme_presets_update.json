@@ -1,0 +1,131 @@
+{
+  "tool_id": "theme_presets_update",
+  "name": "更新主题套餐",
+  "short_description": "替换指定自定义主题套餐的名称、说明与配色配置。",
+  "full_description": "不能修改内置默认主题（theme_id 为 default 时会被拒绝）。body 须提供完整可编辑字段（name、primary_color、accent_color、surface_tint_mode、button_style 及可选 description、bg_page），字段校验规则同 theme_presets_create。",
+  "execution_target": {
+    "kind": "interface_wrapper",
+    "interface_id": "update_system_theme_preset"
+  },
+  "parameter_schema_snapshot": {
+    "type": "object",
+    "required": [
+      "path",
+      "body"
+    ],
+    "properties": {
+      "body": {},
+      "path": {
+        "type": "object",
+        "required": [
+          "theme_id"
+        ],
+        "properties": {
+          "theme_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "result_schema_snapshot": {},
+  "input_mapping": {
+    "mappings": [
+      {
+        "hidden": false,
+        "required": true,
+        "mcp_param": "path.theme_id",
+        "description": "待修改的自定义主题 UUID（不可为 default）",
+        "default_value": null,
+        "interface_param": "theme_id"
+      },
+      {
+        "hidden": false,
+        "required": true,
+        "mcp_param": "body",
+        "description": "完整替换后的主题套餐配置对象（含 name、primary_color、accent_color、surface_tint_mode、button_style 及可选 description、bg_page）",
+        "default_value": null,
+        "interface_param": "body"
+      }
+    ],
+    "interface_parameters": [
+      {
+        "name": "theme_id",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "field_type": "string",
+        "description": "待修改的自定义主题 UUID（不可为 default）",
+        "parameter_type": "url"
+      },
+      {
+        "name": "body",
+        "schema": {
+          "type": "object",
+          "required": [
+            "name",
+            "primary_color",
+            "accent_color",
+            "surface_tint_mode",
+            "button_style"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "主题套餐名称（非空）"
+            },
+            "bg_page": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "页面浅底色（#rrggbb）；surface_tint_mode 为 custom 时必填，为 auto 时传 null 或省略"
+            },
+            "description": {
+              "type": "string",
+              "description": "主题说明（可选，默认空串）"
+            },
+            "accent_color": {
+              "type": "string",
+              "description": "交互强调色，6 位十六进制颜色如 #1677ff"
+            },
+            "button_style": {
+              "enum": [
+                "soft",
+                "solid"
+              ],
+              "type": "string",
+              "description": "主按钮样式：soft（柔和浅底）或 solid（实色填充）"
+            },
+            "primary_color": {
+              "type": "string",
+              "description": "品牌主色，6 位十六进制颜色如 #00ab73"
+            },
+            "surface_tint_mode": {
+              "enum": [
+                "auto",
+                "custom"
+              ],
+              "type": "string",
+              "description": "页面底色模式：auto（自动微染）或 custom（自定义底色）"
+            }
+          },
+          "additionalProperties": false
+        },
+        "required": true,
+        "field_type": "object",
+        "description": "完整替换后的主题套餐配置对象",
+        "parameter_type": "json_body"
+      }
+    ]
+  },
+  "output_mapping": {},
+  "max_inline_chars": null,
+  "response_fields": null,
+  "permission_code_snapshot": null,
+  "risk_level_snapshot": "high",
+  "status": "enabled"
+}

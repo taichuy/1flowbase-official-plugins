@@ -1,0 +1,62 @@
+{
+  "tool_id": "theme_presets_activate",
+  "name": "启用主题套餐",
+  "short_description": "将指定自定义主题套餐或内置默认主题设为全系统当前启用主题。",
+  "full_description": "path.theme_id 可传自定义主题 UUID，或传 default 恢复内置默认主题。",
+  "execution_target": {
+    "kind": "interface_wrapper",
+    "interface_id": "activate_system_theme_preset"
+  },
+  "parameter_schema_snapshot": {
+    "type": "object",
+    "required": [
+      "path"
+    ],
+    "properties": {
+      "path": {
+        "type": "object",
+        "required": [
+          "theme_id"
+        ],
+        "properties": {
+          "theme_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "result_schema_snapshot": {},
+  "input_mapping": {
+    "mappings": [
+      {
+        "hidden": false,
+        "required": true,
+        "mcp_param": "path.theme_id",
+        "description": "要启用的自定义主题 UUID，或 default（内置默认主题）",
+        "default_value": null,
+        "interface_param": "theme_id"
+      }
+    ],
+    "interface_parameters": [
+      {
+        "name": "theme_id",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "field_type": "string",
+        "description": "要启用的自定义主题 UUID，或 default（内置默认主题）",
+        "parameter_type": "url"
+      }
+    ]
+  },
+  "output_mapping": {},
+  "max_inline_chars": null,
+  "response_fields": null,
+  "permission_code_snapshot": null,
+  "risk_level_snapshot": "high",
+  "status": "enabled"
+}
