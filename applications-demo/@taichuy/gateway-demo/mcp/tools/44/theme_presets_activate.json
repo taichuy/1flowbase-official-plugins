@@ -20,7 +20,8 @@
         ],
         "properties": {
           "theme_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Custom theme preset UUID or default"
           }
         },
         "additionalProperties": false
@@ -28,14 +29,62 @@
     },
     "additionalProperties": false
   },
-  "result_schema_snapshot": {},
+  "result_schema_snapshot": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "is_builtin",
+      "primary_color",
+      "accent_color",
+      "surface_tint_mode",
+      "button_style"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "bg_page": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_builtin": {
+        "type": "boolean"
+      },
+      "accent_color": {
+        "type": "string"
+      },
+      "button_style": {
+        "enum": [
+          "soft",
+          "solid"
+        ],
+        "type": "string"
+      },
+      "primary_color": {
+        "type": "string"
+      },
+      "surface_tint_mode": {
+        "enum": [
+          "auto",
+          "custom"
+        ],
+        "type": "string"
+      }
+    }
+  },
   "input_mapping": {
     "mappings": [
       {
         "hidden": false,
         "required": true,
         "mcp_param": "path.theme_id",
-        "description": "要启用的自定义主题 UUID，或 default（内置默认主题）",
+        "description": "要启用的自定义主题 UUID，或 default（内置默认主题）。",
         "default_value": null,
         "interface_param": "theme_id"
       }
@@ -48,7 +97,7 @@
         },
         "required": true,
         "field_type": "string",
-        "description": "要启用的自定义主题 UUID，或 default（内置默认主题）",
+        "description": "要启用的自定义主题 UUID，或 default（内置默认主题）。",
         "parameter_type": "url"
       }
     ]

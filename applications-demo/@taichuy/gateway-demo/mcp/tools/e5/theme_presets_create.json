@@ -2,7 +2,7 @@
   "tool_id": "theme_presets_create",
   "name": "创建主题套餐",
   "short_description": "创建一条未启用的自定义全系统主题配色套餐。",
-  "full_description": "新建主题默认未启用，需另行调用 theme_presets_activate 生效。body 严格校验字段（拒绝未知字段）：必填 name、primary_color、accent_color、surface_tint_mode（auto 或 custom）、button_style（soft 或 solid），可选 description（默认空串）与 bg_page（当 surface_tint_mode 为 custom 时必填 #rrggbb；为 auto 时省略或传 null）。颜色值须为 6 位十六进制 #rrggbb。",
+  "full_description": "新建主题默认未启用，需另行调用 theme_presets_activate 生效。当 body.surface_tint_mode 为 custom 时，必须同时提供 body.bg_page（#rrggbb）；为 auto 时省略或传 null。",
   "execution_target": {
     "kind": "interface_wrapper",
     "interface_id": "create_system_theme_preset"
@@ -13,80 +13,269 @@
       "body"
     ],
     "properties": {
-      "body": {}
+      "body": {
+        "type": "object",
+        "required": [
+          "name",
+          "primary_color",
+          "accent_color",
+          "surface_tint_mode",
+          "button_style"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Display name of the theme preset (non-empty)."
+          },
+          "bg_page": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Custom light page background hex color (e.g. #f4f8f5); required when surface_tint_mode is \"custom\", null or omitted when \"auto\"."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional summary description for the theme preset."
+          },
+          "accent_color": {
+            "type": "string",
+            "description": "Interactive accent color in 6-digit hex format (e.g. #1677ff)."
+          },
+          "button_style": {
+            "enum": [
+              "soft",
+              "solid"
+            ],
+            "type": "string",
+            "description": "Primary button style: \"soft\" (tinted fill) or \"solid\" (solid brand fill)."
+          },
+          "primary_color": {
+            "type": "string",
+            "description": "Primary brand color in 6-digit hex format (e.g. #00ab73)."
+          },
+          "surface_tint_mode": {
+            "enum": [
+              "auto",
+              "custom"
+            ],
+            "type": "string",
+            "description": "Page surface background mode: \"auto\" (derived from primary_color) or \"custom\" (requires bg_page)."
+          }
+        },
+        "additionalProperties": false
+      }
     },
     "additionalProperties": false
   },
-  "result_schema_snapshot": {},
+  "result_schema_snapshot": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "description",
+      "primary_color",
+      "accent_color",
+      "surface_tint_mode",
+      "button_style",
+      "is_builtin",
+      "is_active"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "bg_page": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "created_at": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_builtin": {
+        "type": "boolean"
+      },
+      "updated_at": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": "string"
+      },
+      "accent_color": {
+        "type": "string"
+      },
+      "button_style": {
+        "enum": [
+          "soft",
+          "solid"
+        ],
+        "type": "string"
+      },
+      "primary_color": {
+        "type": "string"
+      },
+      "surface_tint_mode": {
+        "enum": [
+          "auto",
+          "custom"
+        ],
+        "type": "string"
+      }
+    }
+  },
   "input_mapping": {
     "mappings": [
       {
         "hidden": false,
         "required": true,
-        "mcp_param": "body",
-        "description": "主题套餐配置对象（含 name、primary_color、accent_color、surface_tint_mode、button_style 及可选 description、bg_page）",
+        "mcp_param": "body.name",
+        "description": "主题套餐名称（非空），如「深海靛蓝」。",
         "default_value": null,
-        "interface_param": "body"
+        "interface_param": "name"
+      },
+      {
+        "hidden": false,
+        "required": false,
+        "mcp_param": "body.description",
+        "description": "主题说明（可选，默认空串）。",
+        "default_value": null,
+        "interface_param": "description"
+      },
+      {
+        "hidden": false,
+        "required": true,
+        "mcp_param": "body.primary_color",
+        "description": "品牌主色，6 位十六进制颜色，如 #00ab73。",
+        "default_value": null,
+        "interface_param": "primary_color"
+      },
+      {
+        "hidden": false,
+        "required": true,
+        "mcp_param": "body.accent_color",
+        "description": "交互强调色，6 位十六进制颜色，如 #1677ff。",
+        "default_value": null,
+        "interface_param": "accent_color"
+      },
+      {
+        "hidden": false,
+        "required": true,
+        "mcp_param": "body.surface_tint_mode",
+        "description": "页面底色模式：auto（按主色自动微染）或 custom（自定义浅底色，须同时提供 bg_page）。",
+        "default_value": null,
+        "interface_param": "surface_tint_mode"
+      },
+      {
+        "hidden": false,
+        "required": false,
+        "mcp_param": "body.bg_page",
+        "description": "页面自定义浅底色（#rrggbb，如 #f4f8f5）；surface_tint_mode 为 custom 时必填，为 auto 时省略或传 null。",
+        "default_value": null,
+        "interface_param": "bg_page"
+      },
+      {
+        "hidden": false,
+        "required": true,
+        "mcp_param": "body.button_style",
+        "description": "主按钮样式：soft（柔和浅底）或 solid（实色填充）。",
+        "default_value": null,
+        "interface_param": "button_style"
       }
     ],
     "interface_parameters": [
       {
-        "name": "body",
+        "name": "name",
         "schema": {
-          "type": "object",
-          "required": [
-            "name",
-            "primary_color",
-            "accent_color",
-            "surface_tint_mode",
-            "button_style"
-          ],
-          "properties": {
-            "name": {
-              "type": "string",
-              "description": "主题套餐名称（非空）"
-            },
-            "bg_page": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "页面浅底色（#rrggbb）；surface_tint_mode 为 custom 时必填，为 auto 时传 null 或省略"
-            },
-            "description": {
-              "type": "string",
-              "description": "主题说明（可选，默认空串）"
-            },
-            "accent_color": {
-              "type": "string",
-              "description": "交互强调色，6 位十六进制颜色如 #1677ff"
-            },
-            "button_style": {
-              "enum": [
-                "soft",
-                "solid"
-              ],
-              "type": "string",
-              "description": "主按钮样式：soft（柔和浅底）或 solid（实色填充）"
-            },
-            "primary_color": {
-              "type": "string",
-              "description": "品牌主色，6 位十六进制颜色如 #00ab73"
-            },
-            "surface_tint_mode": {
-              "enum": [
-                "auto",
-                "custom"
-              ],
-              "type": "string",
-              "description": "页面底色模式：auto（自动微染）或 custom（自定义底色）"
-            }
-          },
-          "additionalProperties": false
+          "type": "string"
         },
         "required": true,
+        "field_type": "string",
+        "description": "主题套餐名称（非空），如「深海靛蓝」。",
+        "parameter_type": "json_body"
+      },
+      {
+        "name": "description",
+        "schema": {
+          "type": "string"
+        },
+        "required": false,
+        "field_type": "string",
+        "description": "主题说明（可选，默认空串）。",
+        "parameter_type": "json_body"
+      },
+      {
+        "name": "primary_color",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "field_type": "string",
+        "description": "品牌主色，6 位十六进制颜色，如 #00ab73。",
+        "parameter_type": "json_body"
+      },
+      {
+        "name": "accent_color",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "field_type": "string",
+        "description": "交互强调色，6 位十六进制颜色，如 #1677ff。",
+        "parameter_type": "json_body"
+      },
+      {
+        "name": "surface_tint_mode",
+        "schema": {
+          "enum": [
+            "auto",
+            "custom"
+          ],
+          "type": "string"
+        },
+        "required": true,
+        "field_type": "string",
+        "description": "页面底色模式：auto（按主色自动微染）或 custom（自定义浅底色，须同时提供 bg_page）。",
+        "parameter_type": "json_body"
+      },
+      {
+        "name": "bg_page",
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required": false,
         "field_type": "object",
-        "description": "主题套餐配置对象",
+        "description": "页面自定义浅底色（#rrggbb，如 #f4f8f5）；surface_tint_mode 为 custom 时必填，为 auto 时省略或传 null。",
+        "parameter_type": "json_body"
+      },
+      {
+        "name": "button_style",
+        "schema": {
+          "enum": [
+            "soft",
+            "solid"
+          ],
+          "type": "string"
+        },
+        "required": true,
+        "field_type": "string",
+        "description": "主按钮样式：soft（柔和浅底）或 solid（实色填充）。",
         "parameter_type": "json_body"
       }
     ]
