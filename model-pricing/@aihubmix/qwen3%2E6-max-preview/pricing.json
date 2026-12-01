@@ -11,81 +11,51 @@
   "priority": 0,
   "enabled": true,
   "input_token_unit_size": 1000000,
-  "input_token_unit_price": "1.27",
+  "input_token_unit_price": "1.268",
   "output_token_unit_size": 1000000,
-  "output_token_unit_price": "7.61",
+  "output_token_unit_price": "7.608",
   "cache_hit_token_unit_size": 1000000,
   "cache_hit_token_unit_price": "0.1268",
   "cache_write_token_unit_size": 1000000,
   "cache_write_token_unit_price": "1.585",
-  "id": "df9470cc-297a-4d0d-a037-8603643aa163",
-  "effective_from": "2026-10-31T02:01:38.612Z",
-  "rules": [
-    {
-      "when": {
-        "input_tokens": {
-          "operator": "gt",
-          "value": 128000
-        }
-      },
-      "overrides": {
-        "input_token_unit_price": "2.11",
-        "output_token_unit_price": "12.67",
-        "cache_hit_token_unit_price": "0.2112",
-        "cache_write_token_unit_price": "2.64"
-      }
-    }
-  ],
+  "id": "b7229d3b-295c-4a91-9686-da381dba34e7",
+  "effective_from": "2026-12-01T07:00:33.651Z",
+  "rules": [],
   "extensions": {
     "source": "community_pricing",
     "price_sync": {
-      "synced_at": "2026-10-31T02:01:38.612Z",
+      "synced_at": "2026-12-01T07:00:33.651Z",
       "meters": {
         "input": {
-          "source": "models.dev",
+          "source": "litellm",
           "provider": "aihubmix",
           "model": "qwen3.6-max-preview",
-          "field": "cost.input",
-          "url": "https://models.dev/api.json"
+          "field": "input_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
         },
         "output": {
-          "source": "models.dev",
+          "source": "litellm",
           "provider": "aihubmix",
           "model": "qwen3.6-max-preview",
-          "field": "cost.output",
-          "url": "https://models.dev/api.json"
+          "field": "output_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
         },
         "cache_hit": {
-          "source": "models.dev",
+          "source": "litellm",
           "provider": "aihubmix",
           "model": "qwen3.6-max-preview",
-          "field": "cost.cache_read",
-          "url": "https://models.dev/api.json"
+          "field": "cache_read_input_token_cost",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
         },
         "cache_write": {
-          "source": "models.dev",
+          "source": "litellm",
           "provider": "aihubmix",
           "model": "qwen3.6-max-preview",
-          "field": "cost.cache_write",
-          "url": "https://models.dev/api.json"
+          "field": "cache_creation_input_token_cost",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
         }
       },
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 128000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "2.11",
-            "output_token_unit_price": "12.67",
-            "cache_hit_token_unit_price": "0.2112",
-            "cache_write_token_unit_price": "2.64"
-          }
-        }
-      ]
+      "rules": []
     }
   }
 }
