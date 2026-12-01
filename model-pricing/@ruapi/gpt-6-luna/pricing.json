@@ -1,0 +1,91 @@
+{
+  "schema_version": "1flowbase.model-pricing-source/v2",
+  "provider_code": "ruapi",
+  "upstream_model_id": "gpt-6-luna",
+  "currency_code": "USD",
+  "effective_to": null,
+  "timezone": "UTC",
+  "weekday_mask": 127,
+  "local_time_start": null,
+  "local_time_end": null,
+  "priority": 0,
+  "enabled": true,
+  "input_token_unit_size": 1000000,
+  "input_token_unit_price": "0.12",
+  "output_token_unit_size": 1000000,
+  "output_token_unit_price": "0.6",
+  "cache_hit_token_unit_size": 1000000,
+  "cache_hit_token_unit_price": "0.012",
+  "cache_write_token_unit_size": 1000000,
+  "cache_write_token_unit_price": "0.15",
+  "id": "4f817007-176a-439b-9cfa-69aca0fc73c9",
+  "effective_from": "2026-11-29T03:47:58.323Z",
+  "rules": [
+    {
+      "when": {
+        "input_tokens": {
+          "operator": "gt",
+          "value": 272000
+        }
+      },
+      "overrides": {
+        "input_token_unit_price": "0.24",
+        "output_token_unit_price": "0.9",
+        "cache_hit_token_unit_price": "0.024",
+        "cache_write_token_unit_price": "0.3"
+      }
+    }
+  ],
+  "extensions": {
+    "source": "community_pricing",
+    "price_sync": {
+      "synced_at": "2026-11-29T03:47:58.323Z",
+      "meters": {
+        "input": {
+          "source": "models.dev",
+          "provider": "ruapi",
+          "model": "gpt-6-luna",
+          "field": "cost.input",
+          "url": "https://models.dev/api.json"
+        },
+        "output": {
+          "source": "models.dev",
+          "provider": "ruapi",
+          "model": "gpt-6-luna",
+          "field": "cost.output",
+          "url": "https://models.dev/api.json"
+        },
+        "cache_hit": {
+          "source": "models.dev",
+          "provider": "ruapi",
+          "model": "gpt-6-luna",
+          "field": "cost.cache_read",
+          "url": "https://models.dev/api.json"
+        },
+        "cache_write": {
+          "source": "models.dev",
+          "provider": "ruapi",
+          "model": "gpt-6-luna",
+          "field": "cost.cache_write",
+          "url": "https://models.dev/api.json"
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.24",
+            "output_token_unit_price": "0.9",
+            "cache_hit_token_unit_price": "0.024",
+            "cache_write_token_unit_price": "0.3"
+          }
+        }
+      ]
+    }
+  }
+}
