@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-01.1",
+  "catalog_version": "2026-12-02.1",
   "currency_code": "USD",
   "page": 125,
-  "cursor": "YWZ0ZXI6ZDAyZmY1ZGYtN2FmOC00YTFhLThlNmMtNzcxN2I5NzVlZjUz",
-  "next_cursor": "YWZ0ZXI6MjFmYzcwZWUtNjNiZi00ZDQ1LTkyNjctZmNjYzI5NjFhYjQz",
+  "cursor": "YWZ0ZXI6NmJkNGUwYzEtMjU2ZS00NzZlLWE2ZGUtOWRlYzMwNmE2MzA1",
+  "next_cursor": "YWZ0ZXI6ZjhlMDNjMzMtYzg3MC00YTkyLWFkZDgtMGQ1NjgyMDFlZTlj",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/126.json",
   "rules": [
     {
-      "provider_code": "pioneer",
-      "upstream_model_id": "fastino/gliguard-PII-multi",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-fable-5-2",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,61 +19,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.15",
+      "input_token_unit_price": "8",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.15",
+      "output_token_unit_price": "40",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.15",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.15",
-      "id": "885d9e06-db05-462f-9a3a-7682c3bfa63a",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "10",
+      "id": "12c13a33-ec25-458c-ab1f-b69192b19122",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "16"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliguard-PII-multi",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-fable-5-2",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliguard-PII-multi",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-fable-5-2",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliguard-PII-multi",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-fable-5-2",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliguard-PII-multi",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-fable-5-2",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "16"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "885d9e06-db05-462f-9a3a-7682c3bfa63a",
-      "source_checksum": "sha256:3003a99de3ada0951940250c344356f374b3cb5e02e40ff8e5a96ff6da4e09bc",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "12c13a33-ec25-458c-ab1f-b69192b19122",
+      "source_checksum": "sha256:7ff974c6d458400dea6365ace2835498b4da326b309dc6baee75293c8bcef59d",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "pioneer",
-      "upstream_model_id": "fastino/gliner2-base-v1",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-haiku-4-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -83,61 +101,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.03",
+      "input_token_unit_price": "1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
+      "cache_hit_token_unit_price": "0.1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.03",
-      "id": "8a939370-aec4-4723-b194-a439bee9cfb9",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "1.25",
+      "id": "38bf46b2-dfd8-4926-9239-06c12e452a2b",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "2"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-base-v1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-haiku-4-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-base-v1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-haiku-4-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-base-v1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-haiku-4-5",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-base-v1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-haiku-4-5",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "2"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "8a939370-aec4-4723-b194-a439bee9cfb9",
-      "source_checksum": "sha256:415fce681bd3b4374687fed6794470e0999b1f4fa124d7ee1fa7219372318007",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "38bf46b2-dfd8-4926-9239-06c12e452a2b",
+      "source_checksum": "sha256:0f7b7308894925f0ddeb797788142bfa0f70108ca8b4aacd21ac440ea4e40c90",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "pioneer",
-      "upstream_model_id": "fastino/gliner2-large-v1",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-haiku-5-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -147,61 +183,131 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.03",
+      "input_token_unit_price": "0.1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "0.5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
+      "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.03",
-      "id": "b6383076-5836-4248-b105-c39adfc472dd",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "0.125",
+      "id": "2691c1eb-1573-4a94-a8c1-82cc2d2b903e",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 100000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.5",
+            "output_token_unit_price": "2.5",
+            "cache_hit_token_unit_price": "0.05",
+            "cache_write_token_unit_price": "0.625"
+          }
+        },
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "0.2"
+          }
+        },
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 100000
+            },
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "1"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-large-v1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-haiku-5-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-large-v1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-haiku-5-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-large-v1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-haiku-5-5",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-large-v1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-haiku-5-5",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 100000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "0.5",
+                "output_token_unit_price": "2.5",
+                "cache_hit_token_unit_price": "0.05",
+                "cache_write_token_unit_price": "0.625"
+              }
+            },
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "0.2"
+              }
+            },
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 100000
+                },
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "1"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "b6383076-5836-4248-b105-c39adfc472dd",
-      "source_checksum": "sha256:1d30c6b5624427d0747c76958d19c80bec16da7809e01274c59cb5debbd83cfd",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "2691c1eb-1573-4a94-a8c1-82cc2d2b903e",
+      "source_checksum": "sha256:bd8b8cd91faf156ac9cd3785fedeab256ed8209d7dca3ce7c881e87eaf8338a8",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "pioneer",
-      "upstream_model_id": "fastino/gliner2-multi-large-v1",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-opus-4-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -211,61 +317,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.03",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.03",
-      "id": "b2c55157-3c9b-44fc-a2af-f48498d701a8",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "6.25",
+      "id": "72d94016-6f10-47e4-985e-17c60e0a9021",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-multi-large-v1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-multi-large-v1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-multi-large-v1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-5",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-multi-large-v1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-5",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "b2c55157-3c9b-44fc-a2af-f48498d701a8",
-      "source_checksum": "sha256:26d747c99ffa2fa80541df491c067abb14a02708ddca54950bc8a780da93df9f",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "72d94016-6f10-47e4-985e-17c60e0a9021",
+      "source_checksum": "sha256:56d2c1f33c6ce83070f694890051350132a566a19463864d1400dfdc4a9c1369",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "pioneer",
-      "upstream_model_id": "fastino/gliner2-multi-v1",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-opus-4-6",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -275,61 +399,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.03",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.03",
-      "id": "a8ebacd9-4aaa-4064-8263-07cc55ddfb2e",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "6.25",
+      "id": "30573bc4-46e7-45eb-ab41-257e9b28d664",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-multi-v1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-6",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-multi-v1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-6",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-multi-v1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-6",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-multi-v1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-6",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "a8ebacd9-4aaa-4064-8263-07cc55ddfb2e",
-      "source_checksum": "sha256:735ad2d14f9c1c8be51a1406affe2280ecac7423c3229eb822ada0a06e179af6",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "30573bc4-46e7-45eb-ab41-257e9b28d664",
+      "source_checksum": "sha256:2979f2d38e3b4db999dc03666d507a61953bbb795bf0aa5eb7556770e2702c2e",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "pioneer",
-      "upstream_model_id": "fastino/gliner2-privacy-filter-PII-multi",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-opus-4-7",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -339,61 +481,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.03",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.03",
-      "id": "4baf0f6f-38ba-499f-bdcf-e37f37ed8801",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "6.25",
+      "id": "a601bf3a-2e85-43d5-abc9-ed4318eaf8cd",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-privacy-filter-PII-multi",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-7",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-privacy-filter-PII-multi",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-7",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-privacy-filter-PII-multi",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-7",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2-privacy-filter-PII-multi",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-7",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "4baf0f6f-38ba-499f-bdcf-e37f37ed8801",
-      "source_checksum": "sha256:d5dbba28fea384bd5699d6934def23293748bbf099a7f0318779640f17cd4d6d",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "a601bf3a-2e85-43d5-abc9-ed4318eaf8cd",
+      "source_checksum": "sha256:23d00c501be6a574879e7df67aa77e844bd1c0e5d08f5b4f90ff79f2b686c067",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "pioneer",
-      "upstream_model_id": "fastino/gliner2.5-base-v1",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-opus-4-8",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -403,61 +563,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.03",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.03",
-      "id": "825cf157-d782-4958-9bf2-9938a1395c82",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "6.25",
+      "id": "f212b2c6-0d91-4293-8958-81bb737b07ce",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2.5-base-v1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-8",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2.5-base-v1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-8",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2.5-base-v1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-8",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2.5-base-v1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-4-8",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "825cf157-d782-4958-9bf2-9938a1395c82",
-      "source_checksum": "sha256:ac0382187218c017cb003e3403ff8a22028eb09b4151ec043cd980e1f0ac11ec",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "f212b2c6-0d91-4293-8958-81bb737b07ce",
+      "source_checksum": "sha256:755a0d414b2af1c2a4407152b0dafb9583354fb8066422d54665174f674348e1",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "pioneer",
-      "upstream_model_id": "fastino/gliner2.5-multi-v1",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-opus-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -467,61 +645,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.03",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.03",
-      "id": "e3ac4008-c4a8-4bef-af3d-c6dcdc5b8625",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "6.25",
+      "id": "f26ef83c-9efa-47e8-9bbd-9cab4769afd3",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2.5-multi-v1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2.5-multi-v1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2.5-multi-v1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-5",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "fastino/gliner2.5-multi-v1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-5",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "e3ac4008-c4a8-4bef-af3d-c6dcdc5b8625",
-      "source_checksum": "sha256:621549d1f9a4d748a6f2dc3b4b54ce69de8685171a8553f04f5315b934b9fdcc",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "f26ef83c-9efa-47e8-9bbd-9cab4769afd3",
+      "source_checksum": "sha256:009e3896f0d7eba5c4e5aa483784ae52bc73778996035194685904f32e085dc7",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "pioneer",
-      "upstream_model_id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-opus-5-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -531,61 +727,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.07",
+      "input_token_unit_price": "4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.2",
+      "output_token_unit_price": "20",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.035",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.07",
-      "id": "ad3051a6-64f6-4113-b4f0-aacd7eb13bcc",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "5",
+      "id": "a0db5f41-647f-43ac-bbc2-4b1203c3ef17",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "8"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-5-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-5-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-5-5",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-opus-5-5",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "8"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "ad3051a6-64f6-4113-b4f0-aacd7eb13bcc",
-      "source_checksum": "sha256:b493b754720335c69865b52d8ea5aebf206e578b7f578bd1149cbb05a051ef67",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "a0db5f41-647f-43ac-bbc2-4b1203c3ef17",
+      "source_checksum": "sha256:f2018ce6d6e2aac249fdd9d55c91545a87d9b7120b7a25d120156e9ad4c12d11",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "pioneer",
-      "upstream_model_id": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-sonnet-4-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -595,61 +809,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.08",
+      "input_token_unit_price": "3",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.45",
+      "output_token_unit_price": "15",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.04",
+      "cache_hit_token_unit_price": "0.3",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.08",
-      "id": "da0d9cd7-4449-48d1-b5c2-4d7ce8e67e16",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "3.75",
+      "id": "2ca7bb5c-6569-425d-b587-dcf7a1ac1364",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "6"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-4-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-4-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-4-5",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "pioneer",
-              "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-4-5",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "6"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "da0d9cd7-4449-48d1-b5c2-4d7ce8e67e16",
-      "source_checksum": "sha256:c9ec8f1e7ea4d156a73d4e44d9b98b5da27db4b382637430ea97800eaa576c53",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "2ca7bb5c-6569-425d-b587-dcf7a1ac1364",
+      "source_checksum": "sha256:9d06791472db72e10dfd86cbe807f8c9d304865084d53753fddc65a6c378a17a",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "poe",
-      "upstream_model_id": "anthropic/claude-haiku-3",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-sonnet-4-6",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -659,61 +891,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.21",
+      "input_token_unit_price": "3",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.1",
+      "output_token_unit_price": "15",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.021",
+      "cache_hit_token_unit_price": "0.3",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.26",
-      "id": "9426ee96-fa75-4bac-a5f9-abeb92e8b419",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "3.75",
+      "id": "3ba3411f-d04f-471e-a296-5992ea8cd4ee",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "6"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-3",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-4-6",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-3",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-4-6",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-3",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-4-6",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-3",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-4-6",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "6"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "9426ee96-fa75-4bac-a5f9-abeb92e8b419",
-      "source_checksum": "sha256:ed95d15ec54e406272def35910b067c04ce15e968cf32e6e0e0ce58436be5e9c",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "3ba3411f-d04f-471e-a296-5992ea8cd4ee",
+      "source_checksum": "sha256:799763edff94fcbc5a2c4a72cad303d5257c17da40e523d10588972d71126dcd",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "poe",
-      "upstream_model_id": "anthropic/claude-haiku-3.5",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-sonnet-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -723,61 +973,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.68",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3.4",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.068",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.85",
-      "id": "d2095abb-eff2-4b31-8da4-53603f3c4fb4",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "2.5",
+      "id": "ee320f64-ff34-4667-9027-dc319fc9329d",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "4"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-3.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-3.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-3.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-5",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-3.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-5",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "4"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "d2095abb-eff2-4b31-8da4-53603f3c4fb4",
-      "source_checksum": "sha256:73415670a90f64cc9715194feb56068ea957a1e9aff27a1a626787bc76538950",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "ee320f64-ff34-4667-9027-dc319fc9329d",
+      "source_checksum": "sha256:a3763519f3bf4a243d3c30d426c4993edddebd11bab536e18bcba5a08f8d4f34",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "poe",
-      "upstream_model_id": "anthropic/claude-haiku-4.5",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "anthropic/claude-sonnet-5-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -787,61 +1055,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.8586",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "4.2929",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0859",
+      "cache_hit_token_unit_price": "0.1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.0732",
-      "id": "ded22951-7c0f-4dee-91bd-bdeb425400c4",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "2.5",
+      "id": "9902f5f4-baf0-4ebd-bd55-946bda837568",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "4"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-4.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-5-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-4.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-5-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-4.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-5-5",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-haiku-4.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "anthropic/claude-sonnet-5-5",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "4"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "ded22951-7c0f-4dee-91bd-bdeb425400c4",
-      "source_checksum": "sha256:6e5b76cdfd774c5d5172ca87bfee7995f202ddc1dd883b1797d561ad34846d5b",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "9902f5f4-baf0-4ebd-bd55-946bda837568",
+      "source_checksum": "sha256:0abf252c12a895446cd701613531ad62f5e122b8fea52f79a0719dbf84a5d0e9",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "poe",
-      "upstream_model_id": "anthropic/claude-opus-4",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "openai/gpt-5.6-luna",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -851,61 +1137,91 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "13",
+      "input_token_unit_price": "0.2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "64",
+      "output_token_unit_price": "1.2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1.3",
+      "cache_hit_token_unit_price": "0.02",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "16",
-      "id": "7843b6ba-55b4-491f-89af-b9a729abcc20",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "0.25",
+      "id": "feee03ef-e7a1-4b1d-93d3-d8f2b1a9dd04",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.4",
+            "output_token_unit_price": "1.8",
+            "cache_hit_token_unit_price": "0.04",
+            "cache_write_token_unit_price": "0.5"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-luna",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-luna",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-luna",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-luna",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "0.4",
+                "output_token_unit_price": "1.8",
+                "cache_hit_token_unit_price": "0.04",
+                "cache_write_token_unit_price": "0.5"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "7843b6ba-55b4-491f-89af-b9a729abcc20",
-      "source_checksum": "sha256:f17c894dbec7c1523b6a2123f70e285a4fb1275f601b14075bf515ac15e4c77c",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "feee03ef-e7a1-4b1d-93d3-d8f2b1a9dd04",
+      "source_checksum": "sha256:8f8afb61308244b664353732b3c55c91253340f7d9d91951dc63fefd043f5b44",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "poe",
-      "upstream_model_id": "anthropic/claude-opus-4.1",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "openai/gpt-5.6-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -915,61 +1231,91 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "13",
+      "input_token_unit_price": "4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "64",
+      "output_token_unit_price": "20",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1.3",
+      "cache_hit_token_unit_price": "0.4",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "16",
-      "id": "5e2183e4-52c1-49bc-8e28-b1fe906a04ed",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "5",
+      "id": "1e93ecd0-aa95-4eb5-9f28-d192f3977ab7",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "8",
+            "output_token_unit_price": "30",
+            "cache_hit_token_unit_price": "0.8",
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-sol",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-sol",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-sol",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-sol",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "8",
+                "output_token_unit_price": "30",
+                "cache_hit_token_unit_price": "0.8",
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "5e2183e4-52c1-49bc-8e28-b1fe906a04ed",
-      "source_checksum": "sha256:3597a031da4953a9b36f2ebb871cb83998080e9ec1e11037ca33e2c384d42ce9",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "1e93ecd0-aa95-4eb5-9f28-d192f3977ab7",
+      "source_checksum": "sha256:909b3cf99eab1a6a4846154d3baaf81f008551811e887d4679e35a8ac8f7f451",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "poe",
-      "upstream_model_id": "anthropic/claude-opus-4.5",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "openai/gpt-5.6-terra",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -979,61 +1325,91 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.2929",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "21.4646",
+      "output_token_unit_price": "12",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4293",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.3662",
-      "id": "1b64a688-2637-43d5-9c49-f8b6bb087833",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "2.5",
+      "id": "ffc70688-31b7-403c-a542-169c05353b1e",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "18",
+            "cache_hit_token_unit_price": "0.4",
+            "cache_write_token_unit_price": "5"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-terra",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-terra",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-terra",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-5.6-terra",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "18",
+                "cache_hit_token_unit_price": "0.4",
+                "cache_write_token_unit_price": "5"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "1b64a688-2637-43d5-9c49-f8b6bb087833",
-      "source_checksum": "sha256:ddba2e7fc5d589a7e9bafa0180e3d86921b7111a69cfa6ae8a88894797a92d9e",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "ffc70688-31b7-403c-a542-169c05353b1e",
+      "source_checksum": "sha256:4244a58b930cf00c0afc26a58cb13e0ad3c44a41ceef6141aeaf328e1b36cee0",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "poe",
-      "upstream_model_id": "anthropic/claude-opus-4.6",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "openai/gpt-6-astra",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1043,61 +1419,91 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.2929",
+      "input_token_unit_price": "10",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "21.4646",
+      "output_token_unit_price": "50",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4293",
+      "cache_hit_token_unit_price": "1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.3662",
-      "id": "93dea356-fb56-4288-b3ec-c718142f2c80",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "12.5",
+      "id": "e7f0ab94-1920-40ac-b9b4-21f116054867",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "20",
+            "output_token_unit_price": "75",
+            "cache_hit_token_unit_price": "2",
+            "cache_write_token_unit_price": "25"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.6",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-astra",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.6",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-astra",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.6",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-astra",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.6",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-astra",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "20",
+                "output_token_unit_price": "75",
+                "cache_hit_token_unit_price": "2",
+                "cache_write_token_unit_price": "25"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "93dea356-fb56-4288-b3ec-c718142f2c80",
-      "source_checksum": "sha256:61b6a4c1de5184de1e80b0b0cda9761d720bbc1310c5600d9980ca16c09b3b85",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "e7f0ab94-1920-40ac-b9b4-21f116054867",
+      "source_checksum": "sha256:e4f6559e3bc70cdd0fe572763f81494fe85e1c701632fba9aecd11d91386674d",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "poe",
-      "upstream_model_id": "anthropic/claude-opus-4.7",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "openai/gpt-6-luna",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1107,61 +1513,91 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.2929",
+      "input_token_unit_price": "0.1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "21.4646",
+      "output_token_unit_price": "0.5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4293",
+      "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.3662",
-      "id": "8c4fc85d-cab2-4eb9-8fd3-49554a42252f",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "0.125",
+      "id": "9ef6edd4-db46-478b-b2c4-09a737d50461",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.2",
+            "output_token_unit_price": "0.75",
+            "cache_hit_token_unit_price": "0.02",
+            "cache_write_token_unit_price": "0.25"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.7",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-luna",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.7",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-luna",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.7",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-luna",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.7",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-luna",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "0.2",
+                "output_token_unit_price": "0.75",
+                "cache_hit_token_unit_price": "0.02",
+                "cache_write_token_unit_price": "0.25"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "8c4fc85d-cab2-4eb9-8fd3-49554a42252f",
-      "source_checksum": "sha256:17621bec60f496b8a9e82d239c330fc44f6de1bf7b46f745819bc585bd25a9b3",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "9ef6edd4-db46-478b-b2c4-09a737d50461",
+      "source_checksum": "sha256:4a1b53777203adacae2671c5f9810d1c940083db42fde23cc10fed47b71cbc46",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "poe",
-      "upstream_model_id": "anthropic/claude-opus-4.8",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "openai/gpt-6-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1171,61 +1607,91 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.2929",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "21.4646",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4293",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.3662",
-      "id": "12594dd3-c777-423b-8d5e-0706bd2e29cc",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "2.5",
+      "id": "999cd820-c0b0-4b47-8289-526a424d89c9",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "15",
+            "cache_hit_token_unit_price": "0.4",
+            "cache_write_token_unit_price": "5"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.8",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-sol",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.8",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-sol",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.8",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-sol",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-opus-4.8",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6-sol",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "15",
+                "cache_hit_token_unit_price": "0.4",
+                "cache_write_token_unit_price": "5"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "12594dd3-c777-423b-8d5e-0706bd2e29cc",
-      "source_checksum": "sha256:9a94802bef2e1ad0fd626431b4128be997537764a25fc40d168ab44883f7b56a",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "999cd820-c0b0-4b47-8289-526a424d89c9",
+      "source_checksum": "sha256:cfab13134d0ac46023c8e85efa745e54e1e5dcd5325179741760c71acc173544",
+      "source_version": "2026-12-02.1"
     },
     {
-      "provider_code": "poe",
-      "upstream_model_id": "anthropic/claude-sonnet-3.5",
+      "provider_code": "perplexity_orchestrator",
+      "upstream_model_id": "openai/gpt-6.1-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1235,57 +1701,87 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.6",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "13",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.26",
+      "cache_hit_token_unit_price": "0.1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3.2",
-      "id": "21fc70ee-63bf-4d45-9267-fccc2961ab43",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "2.5",
+      "id": "f8e03c33-c870-4a92-add8-0d568201ee9c",
+      "effective_from": "2026-11-23T14:52:53.210Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "15",
+            "cache_hit_token_unit_price": "0.2",
+            "cache_write_token_unit_price": "5"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-23T14:52:53.210Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-sonnet-3.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6.1-sol",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-sonnet-3.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6.1-sol",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-sonnet-3.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6.1-sol",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "poe",
-              "model": "anthropic/claude-sonnet-3.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "perplexity_orchestrator",
+              "model": "openai/gpt-6.1-sol",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "15",
+                "cache_hit_token_unit_price": "0.2",
+                "cache_write_token_unit_price": "5"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "21fc70ee-63bf-4d45-9267-fccc2961ab43",
-      "source_checksum": "sha256:4ab2b834f5d920acbbbf5130b0f3ec7824f1fdcb7f8577662cf58eb152c30db1",
-      "source_version": "2026-12-01.1"
+      "source_catalog_id": "f8e03c33-c870-4a92-add8-0d568201ee9c",
+      "source_checksum": "sha256:70b518f80588bab6416330b73d9ca405885ba894255a6ab6e4d93df3e5821b25",
+      "source_version": "2026-12-02.1"
     }
   ]
 }
