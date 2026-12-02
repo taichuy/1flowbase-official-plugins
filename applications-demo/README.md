@@ -8,6 +8,7 @@
 
 页面按 page/tab/document 拆分，应用按 metadata/flow 拆分，数据建模定义按 ID 拆分，
 MCP tools 按 tool ID SHA-256 的前两位分桶。所有数组顺序与稳定 ID 都保留。
+可移植包兼容 v1、v2 和 v3；非空 `theme_presets` 要求 `1flowbase.portable-template/v3`，每个自定义主题按稳定 ID 写入 `themes/<id>.json`。没有预设时省略该字段。
 `export.config.json`、README、`catalog-entry.json` 是源目录辅助文件，不进入 ZIP。
 目录不能再保留聚合 `template.json`。
 

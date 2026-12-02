@@ -2,7 +2,7 @@
 
 此模板来自本地 `/route` 工作台，包含页面、关联应用、数据模型定义及关系、MCP 实例 `1flowbase`。页面中的分页、筛选和区块设置随页面文档一起保存。
 
-`manifest.json` 使用 `1flowbase.application-template-archive/v1`，分片保留完整 `1flowbase.portable-template/v1` 定义。`package.release.template_id` 为稳定身份，`release_version` 为正整数。内容变更必须递增版本，同版本不同 ZIP bytes 拒绝发布。发布、签名与工具用法见 [应用模板说明](../../README.md)。
+`manifest.json` 使用 `1flowbase.application-template-archive/v1`，分片保留完整 `1flowbase.portable-template/v3` 定义。`package.release.template_id` 为稳定身份，`release_version` 为正整数。内容变更必须递增版本，同版本不同 ZIP bytes 拒绝发布。发布、签名与工具用法见 [应用模板说明](../../README.md)。
 
 release v3 同步报表三个区块的源码、`reportState` 端口声明和 `usage.reportState` 映射：概览统一请求数据，趋势图及用户表共享当前结果；筛选更新期间保留已有结果，切回页面复用当前查询。升级时这些定义一起安装，页面和区块的模板 ID 保持不变。
 
@@ -51,3 +51,7 @@ The API Key summary draft and published definition no longer duplicate Start inp
 The bundled template retains the management pages, data model definitions, MCP, model usage statistics, and application API key summary. The daily report settings still reference the same workflow, but the bundle only installs its draft and disabled schedule. Configure its LLM, publish the workflow, and then enable the schedule. When re-exporting, leave the daily report unpublished and its schedule disabled.
 
 The sample conversation AgentFlow is now a separate [Gateway Demo Conversation](../gateway-demo-conversation/README.md) template. Configure the required providers before installing it. Existing conversation applications and daily report publications are not removed by the upgrade.
+
+## Release v19：接入地址与主题预设
+
+Application groups 和 API keys 页面更新接入地址展示，并补齐中英文词条。模板随包提供「深海靛蓝」和「赤陶暖阳」；加上宿主内置的 Emerald Light，共三种主题，不携带当前启用状态。`/backend_settings/theme` MCP 分组保留列出、创建、更新、启用和删除主题的五个工具。

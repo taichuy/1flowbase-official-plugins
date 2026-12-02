@@ -9,8 +9,28 @@ function safe(value) {
   return value;
 }
 const component = value => encodeURIComponent(String(value)).replace(/\./g, '%2E');
+const V3 = '1flowbase.portable-template/v3';
+const schemas = new Set(['1flowbase.portable-template/v1', '1flowbase.portable-template/v2', V3]);
+const themeFields = ['id', 'name', 'description', 'primary_color', 'accent_color', 'surface_tint_mode', 'bg_page', 'button_style'];
+const isColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+function validatePackage(pkg) {
+  if (!schemas.has(pkg?.schema_version)) throw new Error('invalid portable template schema');
+  if (pkg.theme_presets === undefined) return;
+  if (!Array.isArray(pkg.theme_presets)) throw new Error('invalid theme presets');
+  if (pkg.theme_presets.length && pkg.schema_version !== V3) throw new Error('theme presets require portable template v3');
+  for (const p of pkg.theme_presets) {
+    if (!p || Object.keys(p).length !== themeFields.length || !themeFields.every(k => Object.hasOwn(p, k)) ||
+        typeof p.id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(p.id) ||
+        typeof p.name !== 'string' || !p.name.trim() || [...p.name.trim()].length > 60 ||
+        typeof p.description !== 'string' || [...p.description.trim()].length > 200 ||
+        !isColor(p.primary_color) || !isColor(p.accent_color) || !['soft', 'solid'].includes(p.button_style) ||
+        !(p.surface_tint_mode === 'auto' && p.bg_page === null || p.surface_tint_mode === 'custom' && isColor(p.bg_page))) {
+      throw new Error('invalid theme preset');
+    }
+  }
+}
 export async function splitPackage(packageValue, directory) {
-  if (!['1flowbase.portable-template/v1', '1flowbase.portable-template/v2'].includes(packageValue?.schema_version)) throw new Error('invalid portable template schema');
+  validatePackage(packageValue);
   const files = new Map();
   const put = (name, value) => { safe(name); if (files.has(name)) throw new Error(`duplicate path ${name}`); files.set(name, json(value)); return { $file: name }; };
   const p = structuredClone(packageValue);
@@ -39,6 +59,12 @@ export async function splitPackage(packageValue, directory) {
       const identity = createHash('sha256').update(JSON.stringify([entry.key, entry.locale])).digest('hex');
       return put(`i18n/${entry.locale}/${identity.slice(0, 2)}/${identity}.json`, entry);
     });
+  }
+
+  if (p.theme_presets?.length) {
+    p.theme_presets = p.theme_presets.map(preset => put(`themes/${component(preset.id)}.json`, preset));
+  } else {
+    delete p.theme_presets;
   }
 
   if (p.mcp_bundle) {
@@ -94,7 +120,7 @@ async function load(directory) {
     return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, resolve(v, stack, depth + 1)]));
   }
   const packageValue = resolve(manifest.package);
-  if (!['1flowbase.portable-template/v1', '1flowbase.portable-template/v2'].includes(packageValue?.schema_version)) throw new Error('invalid portable template schema');
+  validatePackage(packageValue);
   if (used.size !== manifest.files.length) throw new Error('unreferenced archive file');
   return { files, packageValue };
 }
