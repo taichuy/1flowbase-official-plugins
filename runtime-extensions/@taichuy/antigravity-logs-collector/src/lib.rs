@@ -201,7 +201,7 @@ fn is_system_message_envelope(raw: &str) -> bool {
     let trimmed = raw.trim();
     (trimmed.starts_with("The following is a <SYSTEM_MESSAGE>")
         || trimmed.starts_with("<SYSTEM_MESSAGE>"))
-        && trimmed.contains("</SYSTEM_MESSAGE>")
+        && trimmed.ends_with("</SYSTEM_MESSAGE>")
 }
 
 fn clean_user_prompt(raw: &str) -> Option<String> {

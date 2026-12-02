@@ -498,3 +498,40 @@ fn mentioning_a_system_tag_starts_a_new_user_turn() {
         assert_eq!(facts[0].source_task_id, task);
     }
 }
+
+#[test]
+fn system_tag_prefix_followed_by_user_question_stays_user_turn() {
+    let dir = temp_dir("sys-prefix-question");
+    let path = write_conv(
+        &dir,
+        "antigravity",
+        "conv-sys-prefix",
+        "transcript_full.jsonl",
+        &[
+            json!({
+                "step_index": 0,
+                "type": "USER_INPUT",
+                "status": "DONE",
+                "created_at": TS1,
+                "content": "<SYSTEM_MESSAGE>ready</SYSTEM_MESSAGE> 这段通知是什么意思？"
+            }),
+            json!({
+                "step_index": 1,
+                "type": "PLANNER_RESPONSE",
+                "status": "DONE",
+                "created_at": TS2,
+                "content": "这是后台任务完成通知。"
+            }),
+        ],
+    );
+    let adapter = AntigravityAdapter::new(dir.clone(), None);
+    let raw = fs::read_to_string(&path).unwrap();
+    let lines: Vec<Value> = raw.lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    let mut ctx = adapter.create_context_for_path(&path, &lines[0]).unwrap();
+    let pos0 = Position { line: lines[0].clone(), start: 0, end: 1, bytes: vec![] };
+    let events0 = adapter.convert(&pos0, &mut ctx).unwrap();
+    assert_eq!(events0.len(), 1);
+    assert_eq!(events0[0].kind, Kind::User);
+    assert_eq!(events0[0].source_task_id, "conv-sys-prefix:step:0");
+    let _ = fs::remove_dir_all(&dir);
+}
