@@ -201,3 +201,59 @@ fn synthetic_model_without_native_api_error_cannot_replace_real_model() {
     );
     assert_eq!(c.model.as_deref(), Some("real-model"));
 }
+
+#[test]
+fn cli_transcript_noise_cannot_open_turns() {
+    let a = adapter();
+    let p = user("real", json!("explain <command-name>/model</command-name>"));
+    let mut c = a.create_context(&p).unwrap();
+    assert_eq!(convert(&a, &mut c, p)[0].kind, Kind::User);
+    for content in [
+        json!("<command-name>/model</command-name>\n<command-args/>"),
+        json!("<local-command-stdout>ok</local-command-stdout>"),
+        json!("<local-command-caveat>note</local-command-caveat>"),
+        json!([{"type":"text","text":"[Request interrupted by user]"}]),
+    ] {
+        let raw = user("noise", content);
+        let e = convert(&a, &mut c, raw.clone());
+        assert_eq!(e[0].kind, Kind::Context);
+        assert_eq!(e[0].source_task_id, "real");
+        assert_eq!(e[0].raw, raw);
+    }
+}
+#[test]
+fn streamed_answer_requires_completion_and_survives_checkpoint() {
+    let a = adapter();
+    let p = user("turn", json!("ask"));
+    let mut c = a.create_context(&p).unwrap();
+    convert(&a, &mut c, p);
+    let msg = |content: Value, stop: Value| json!({"type":"assistant","timestamp":TS,"message":{"content":content,"stop_reason":stop}});
+    let end = json!({"type":"system","subtype":"turn_duration","timestamp":TS});
+    for content in [json!("first"), json!([{"type":"text","text":"last"}])] {
+        assert!(convert(&a, &mut c, msg(content, Value::Null))
+            .iter()
+            .all(|e| e.phase.as_deref() != Some("final_answer")));
+    }
+    let mut c = serde_json::from_value(serde_json::to_value(c).unwrap()).unwrap();
+    let events = convert(&a, &mut c, end.clone());
+    assert!(events.iter().any(|e| e.kind == Kind::Assistant
+        && e.phase.as_deref() == Some("final_answer")
+        && e.content.as_deref() == Some("last")));
+    assert_eq!(events.last().unwrap().kind, Kind::TaskEnd);
+    convert(&a, &mut c, msg(json!("planning"), Value::Null));
+    convert(
+        &a,
+        &mut c,
+        msg(
+            json!([{"type":"tool_use","name":"read"}]),
+            json!("tool_use"),
+        ),
+    );
+    assert_eq!(convert(&a, &mut c, end).len(), 1);
+    assert_eq!(
+        convert(&a, &mut c, msg(json!("done"), json!("end_turn")))[0]
+            .phase
+            .as_deref(),
+        Some("final_answer")
+    );
+}

@@ -314,6 +314,20 @@ impl SourceAdapter for CodexAdapter {
                         None,
                     ));
                 }
+                "item_completed" if p["item"]["type"] == "UserMessage" => {
+                    let parts = p["item"]["content"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|part| part["type"] == "text")
+                        .filter_map(|part| part["text"].as_str())
+                        .collect::<Vec<_>>();
+                    let input = parts.join("\n");
+                    if !input.trim().is_empty() {
+                        event.kind = Kind::User;
+                        event.content = Some(input);
+                    }
+                }
                 "user_message" => {
                     event.kind = Kind::User;
                     event.content = text(&p["message"]);

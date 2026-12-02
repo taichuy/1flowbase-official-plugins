@@ -482,3 +482,29 @@ fn serialized_context_preserves_inheritance_model_parent_and_task_end_boundary()
     assert_eq!(next.parent_source_task_id, None);
     assert_eq!(next.model_id.as_deref(), Some("source-model"));
 }
+
+#[test]
+fn completed_user_item_owns_its_native_turn_even_before_turn_context() {
+    let a = adapter();
+    let mut c = a.create_context(&meta()).unwrap();
+    let raw = row(
+        "event_msg",
+        json!({"type":"item_completed","turn_id":"next","item":{"type":"UserMessage","content":[{"type":"text","text":"inspect"},{"type":"image","image_url":"opaque"},{"type":"text","text":"this"}]}}),
+    );
+    let e = convert(&a, &mut c, raw.clone());
+    assert_eq!(e.kind, Kind::User);
+    assert_eq!(e.source_task_id, "next");
+    assert_eq!(e.content.as_deref(), Some("inspect\nthis"));
+    assert_eq!(e.raw, raw);
+    for item in [
+        json!({"type":"AgentMessage","content":[{"type":"text","text":"not human"}]}),
+        json!({"type":"UserMessage","content":[{"type":"image","image_url":"opaque"}]}),
+    ] {
+        let e = convert(
+            &a,
+            &mut c,
+            row("event_msg", json!({"type":"item_completed","item":item})),
+        );
+        assert_eq!(e.kind, Kind::Context);
+    }
+}

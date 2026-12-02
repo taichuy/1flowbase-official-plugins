@@ -353,7 +353,10 @@ impl SourceAdapter for AntigravityAdapter {
                 let is_stream_interrupt = raw_content
                     .trim_start()
                     .starts_with("Error: The stream was interrupted");
-                if is_stream_interrupt {
+                if is_stream_interrupt
+                    || (!raw_content.contains("<USER_REQUEST>")
+                        && raw_content.contains("<SYSTEM_MESSAGE>"))
+                {
                     let mut event = base_event(row, context, occurred_at);
                     event.kind = Kind::Context;
                     event.content = Some(raw_content.to_owned());
@@ -427,18 +430,11 @@ impl SourceAdapter for AntigravityAdapter {
                     let is_done = status == "DONE";
                     let mut assistant = event.clone();
                     assistant.kind = Kind::Assistant;
-                    assistant.content = Some(answer.clone());
+                    assistant.content = Some(answer);
                     if is_done {
                         assistant.phase = Some("final_answer".into());
                     }
                     facts.push(assistant);
-                    if is_done {
-                        let mut end = event.clone();
-                        end.kind = Kind::TaskEnd;
-                        end.phase = Some("final_answer".into());
-                        end.content = Some(answer);
-                        facts.push(end);
-                    }
                 }
 
                 if let Some(usage) =
@@ -512,7 +508,7 @@ impl SourceAdapter for AntigravityAdapter {
             }
             "SYSTEM_MESSAGE" => {
                 let mut event = base_event(row, context, occurred_at);
-                event.kind = Kind::System;
+                event.kind = Kind::Context;
                 event.content = string(&row["content"]);
                 facts.push(event);
             }

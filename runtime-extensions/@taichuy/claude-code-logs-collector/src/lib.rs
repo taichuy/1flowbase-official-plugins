@@ -20,6 +20,8 @@ pub struct ClaudeContext {
     effort: Option<String>,
     #[serde(default)]
     terminal_failure: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pending_text: Option<String>,
 }
 fn string(v: &Value) -> Option<String> {
     v.as_str().filter(|s| !s.is_empty()).map(str::to_owned)
@@ -33,6 +35,31 @@ fn text(v: &Value) -> Option<String> {
         Some(v.to_string())
     }
 }
+fn cli_noise(content: &Value) -> bool {
+    fn marker(s: &str) -> bool {
+        let s = s.trim();
+        matches!(
+            s,
+            "[Request interrupted by user]" | "[Request interrupted by user for tool use]"
+        ) || [
+            "command-name",
+            "local-command-stdout",
+            "local-command-caveat",
+        ]
+        .iter()
+        .any(|tag| s.starts_with(&format!("<{tag}>")) && s.contains(&format!("</{tag}>")))
+    }
+    match content {
+        Value::String(s) => marker(s),
+        Value::Array(parts) => {
+            !parts.is_empty()
+                && parts
+                    .iter()
+                    .all(|p| p["type"] == "text" && p["text"].as_str().is_some_and(marker))
+        }
+        _ => false,
+    }
+}
 /// Only a genuine user prompt owns a turn. Tool results and injected/meta/compact
 /// context have user roles too, but must retain the current prompt's attribution.
 pub fn prompt_uuid(row: &Value) -> Option<String> {
@@ -40,9 +67,10 @@ pub fn prompt_uuid(row: &Value) -> Option<String> {
         return None;
     }
     let content = &row["message"]["content"];
-    if content
-        .as_array()
-        .is_some_and(|blocks| blocks.iter().any(|b| b["type"] == "tool_result"))
+    if cli_noise(content)
+        || content
+            .as_array()
+            .is_some_and(|blocks| blocks.iter().any(|b| b["type"] == "tool_result"))
     {
         return None;
     }
@@ -126,6 +154,7 @@ impl SourceAdapter for ClaudeAdapter {
             model: None,
             effort: None,
             terminal_failure: false,
+            pending_text: None,
         })
     }
     fn convert(
@@ -151,6 +180,7 @@ impl SourceAdapter for ClaudeAdapter {
                 context.model = None;
                 context.effort = None;
                 context.terminal_failure = false;
+                context.pending_text = None;
             }
             context.turn = Some(turn);
         }
@@ -182,7 +212,10 @@ impl SourceAdapter for ClaudeAdapter {
                 context.terminal_failure = api_error;
             }
             let role = if api_error
-                || (kind == "user" && (row["isMeta"] == true || row["isCompactSummary"] == true))
+                || (kind == "user"
+                    && (row["isMeta"] == true
+                        || row["isCompactSummary"] == true
+                        || cli_noise(&message["content"])))
             {
                 Kind::Context
             } else if kind == "user" {
@@ -204,15 +237,6 @@ impl SourceAdapter for ClaudeAdapter {
                             "text" => {
                                 fact.kind = role;
                                 fact.content = text(&block["text"]);
-                                if kind == "assistant"
-                                    && !api_error
-                                    && matches!(
-                                        message["stop_reason"].as_str(),
-                                        Some("end_turn" | "stop_sequence")
-                                    )
-                                {
-                                    fact.phase = Some("final_answer".into());
-                                }
                             }
                             "thinking" => {
                                 fact.kind = Kind::Assistant;
@@ -245,6 +269,36 @@ impl SourceAdapter for ClaudeAdapter {
                     }
                 }
                 _ => {}
+            }
+            // A streamed text row can precede tool work. Keep it observable, but
+            // only promote it when the native transcript proves the turn ended.
+            if kind == "assistant" {
+                context.pending_text = None;
+                let stopped = matches!(
+                    message["stop_reason"].as_str(),
+                    Some("end_turn" | "stop_sequence")
+                );
+                if !api_error && !facts.iter().any(|f| f.kind == Kind::ToolCall) {
+                    let mut texts = Vec::new();
+                    for fact in facts
+                        .iter_mut()
+                        .filter(|f| f.kind == Kind::Assistant && f.phase.is_none())
+                    {
+                        if let Some(s) = fact.content.as_deref().filter(|s| !s.trim().is_empty()) {
+                            texts.push(s);
+                            if stopped {
+                                fact.phase = Some("final_answer".into());
+                            }
+                        }
+                    }
+                    if message["stop_reason"].is_null() && !texts.is_empty() {
+                        context.pending_text = Some(texts.join("\n"));
+                    }
+                }
+            } else if facts.iter().any(|f| f.kind == Kind::ToolResult)
+                || cli_noise(&message["content"])
+            {
+                context.pending_text = None;
             }
             if api_error {
                 // Claude's synthetic API error is diagnostic output, never a model answer.
@@ -297,6 +351,13 @@ impl SourceAdapter for ClaudeAdapter {
         } else {
             let mut fact = event;
             if kind == "system" && row["subtype"] == "turn_duration" {
+                if let Some(content) = context.pending_text.take() {
+                    let mut confirmed = fact.clone();
+                    confirmed.kind = Kind::Assistant;
+                    confirmed.phase = Some("final_answer".into());
+                    confirmed.content = Some(content);
+                    facts.push(confirmed);
+                }
                 fact.kind = Kind::TaskEnd;
                 fact.phase = Some(
                     if context.terminal_failure {

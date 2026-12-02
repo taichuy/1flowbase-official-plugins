@@ -61,6 +61,7 @@ fn register_installs_isolated_plugin_preserves_multi_app_and_cleans_up_on_uninst
         serde_json::from_slice(&fs::read(plugin_dir.join("hooks.json")).unwrap()).unwrap();
     let key_a = hook_group_key(&cfg_a);
     let key_b = hook_group_key(&cfg_b);
+    assert!(hooks_doc[&key_a]["PostInvocation"].is_array());
     assert!(hooks_doc[&key_a]["Stop"].is_array());
     assert!(hooks_doc[&key_b]["SessionStart"].is_array());
 

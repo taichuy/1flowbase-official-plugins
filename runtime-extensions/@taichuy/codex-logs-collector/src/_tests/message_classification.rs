@@ -139,3 +139,12 @@ fn encrypted_agent_message_does_not_present_partial_text_as_complete() {
     assert_eq!(result[0].name.as_deref(), Some("/root"));
     assert_eq!(result[0].raw["payload"], p);
 }
+
+#[test]
+fn system_and_developer_messages_keep_their_native_roles_in_raw() {
+    for role in ["system", "developer"] {
+        let e = events(json!({"type":"message","role":role,"content":[{"text":"instructions"}]}));
+        assert_eq!(e[0].kind, Kind::System);
+        assert_eq!(e[0].raw["payload"]["role"], role);
+    }
+}

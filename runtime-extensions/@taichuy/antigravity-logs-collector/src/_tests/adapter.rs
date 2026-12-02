@@ -263,7 +263,7 @@ async fn converts_turns_inclusive_usage_tools_checkpoint_and_subagent_hierarchy(
 
     let report = collect(&config, &adapter).await.unwrap();
     assert_eq!(report.unattributed_files, 0);
-    assert!(report.uploaded >= 12);
+    assert_eq!(report.uploaded, 13);
 
     // Second run must be a no-op (checkpointed)
     let second = collect(&config, &adapter).await.unwrap();
@@ -312,9 +312,9 @@ async fn converts_turns_inclusive_usage_tools_checkpoint_and_subagent_hierarchy(
     assert_eq!(tc["name"], "invoke_subagent");
     assert_eq!(tc["call_id"], tr["call_id"]);
 
-    // Final answer + task_end emitted on DONE response without tool calls
+    // A completed text response is an answer, not an explicit task end.
     assert!(events.iter().any(|e| e["source_session_id"] == parent_id
-        && e["kind"] == "task_end"
+        && e["kind"] == "assistant"
         && e["phase"] == "final_answer"
         && e["content"] == "All checks passed."));
 
@@ -396,4 +396,63 @@ async fn stream_interrupted_user_input_does_not_split_turn_and_error_message_end
     assert_eq!(events[2]["phase"], "error");
     assert_eq!(events[2]["content"], "API error: EOF");
     let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn wakeups_keep_the_turn_until_another_user_request() {
+    let adapter = AntigravityAdapter::new(PathBuf::from("/fixture"), None);
+    let mut ctx = adapter
+        .create_context(&json!({"conversation_id":"session","step_index":0,"type":"USER_INPUT","created_at":TS1}))
+        .unwrap();
+    let mut events = vec![];
+    for (index, (kind, content)) in [
+        ("USER_INPUT", "start"),
+        ("PLANNER_RESPONSE", "waiting"),
+        ("SYSTEM_MESSAGE", "complete"),
+        ("PLANNER_RESPONSE", "checking"),
+        ("USER_INPUT", "Wake: <SYSTEM_MESSAGE>ready</SYSTEM_MESSAGE>"),
+        ("PLANNER_RESPONSE", "done"),
+        (
+            "USER_INPUT",
+            "<USER_REQUEST>explain <SYSTEM_MESSAGE></USER_REQUEST>",
+        ),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let line = json!({"type":kind,"content":content,"status":"DONE","step_index":index,"created_at":TS1});
+        let facts = adapter
+            .convert(
+                &Position {
+                    line: line.clone(),
+                    start: 0,
+                    end: 1,
+                    bytes: vec![],
+                },
+                &mut ctx,
+            )
+            .unwrap();
+        assert_eq!(facts.len(), 1);
+        assert_eq!(facts[0].raw, line);
+        events.extend(facts);
+    }
+    assert!(events.iter().all(|e| e.source_session_id == "session"));
+    assert!(events[..6]
+        .iter()
+        .all(|e| e.source_task_id == events[0].source_task_id));
+    assert_ne!(events[6].source_task_id, events[0].source_task_id);
+    assert_eq!(
+        events.iter().map(|e| e.kind).collect::<Vec<_>>(),
+        vec![
+            Kind::User,
+            Kind::Assistant,
+            Kind::Context,
+            Kind::Assistant,
+            Kind::Context,
+            Kind::Assistant,
+            Kind::User
+        ]
+    );
+    assert_eq!(events[5].phase.as_deref(), Some("final_answer"));
+    assert_eq!(events[5].content.as_deref(), Some("done"));
 }
