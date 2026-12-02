@@ -273,12 +273,13 @@ impl SourceAdapter for ClaudeAdapter {
             // A streamed text row can precede tool work. Keep it observable, but
             // only promote it when the native transcript proves the turn ended.
             if kind == "assistant" {
-                context.pending_text = None;
                 let stopped = matches!(
                     message["stop_reason"].as_str(),
                     Some("end_turn" | "stop_sequence")
                 );
-                if !api_error && !facts.iter().any(|f| f.kind == Kind::ToolCall) {
+                if api_error || facts.iter().any(|f| f.kind == Kind::ToolCall) {
+                    context.pending_text = None;
+                } else {
                     let mut texts = Vec::new();
                     for fact in facts
                         .iter_mut()
@@ -291,8 +292,19 @@ impl SourceAdapter for ClaudeAdapter {
                             }
                         }
                     }
-                    if message["stop_reason"].is_null() && !texts.is_empty() {
-                        context.pending_text = Some(texts.join("\n"));
+                    if !texts.is_empty() {
+                        context.pending_text =
+                            message["stop_reason"].is_null().then(|| texts.join("\n"));
+                    } else if stopped {
+                        if let Some(content) = context.pending_text.take() {
+                            let mut confirmed = event.clone();
+                            confirmed.kind = Kind::Assistant;
+                            confirmed.phase = Some("final_answer".into());
+                            confirmed.content = Some(content);
+                            facts.push(confirmed);
+                        }
+                    } else if !message["stop_reason"].is_null() {
+                        context.pending_text = None;
                     }
                 }
             } else if facts.iter().any(|f| f.kind == Kind::ToolResult)

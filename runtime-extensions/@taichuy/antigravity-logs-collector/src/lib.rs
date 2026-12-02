@@ -194,6 +194,16 @@ fn inclusive_input(raw_input: Option<i64>, cache_read: Option<i64>) -> Option<i6
     }
 }
 
+fn is_system_message_envelope(raw: &str) -> bool {
+    if raw.contains("<USER_REQUEST>") {
+        return false;
+    }
+    let trimmed = raw.trim();
+    (trimmed.starts_with("The following is a <SYSTEM_MESSAGE>")
+        || trimmed.starts_with("<SYSTEM_MESSAGE>"))
+        && trimmed.contains("</SYSTEM_MESSAGE>")
+}
+
 fn clean_user_prompt(raw: &str) -> Option<String> {
     if let Some(start) = raw.find("<USER_REQUEST>") {
         let after = &raw[start + "<USER_REQUEST>".len()..];
@@ -353,10 +363,7 @@ impl SourceAdapter for AntigravityAdapter {
                 let is_stream_interrupt = raw_content
                     .trim_start()
                     .starts_with("Error: The stream was interrupted");
-                if is_stream_interrupt
-                    || (!raw_content.contains("<USER_REQUEST>")
-                        && raw_content.contains("<SYSTEM_MESSAGE>"))
-                {
+                if is_stream_interrupt || is_system_message_envelope(raw_content) {
                     let mut event = base_event(row, context, occurred_at);
                     event.kind = Kind::Context;
                     event.content = Some(raw_content.to_owned());

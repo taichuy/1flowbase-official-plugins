@@ -257,3 +257,29 @@ fn streamed_answer_requires_completion_and_survives_checkpoint() {
         Some("final_answer")
     );
 }
+
+#[test]
+fn empty_end_turn_confirms_pending_answer_exactly_once() {
+    let a = adapter();
+    let prompt = user("turn", json!("ask"));
+    let mut c = a.create_context(&prompt).unwrap();
+    convert(&a, &mut c, prompt);
+    let frames = [
+        json!({"type":"assistant","timestamp":TS,"message":{"content":[{"type":"text","text":"answer"}],"stop_reason":null}}),
+        json!({"type":"assistant","timestamp":TS,"message":{"content":[],"stop_reason":"end_turn"}}),
+        json!({"type":"system","subtype":"turn_duration","timestamp":TS}),
+    ];
+    for (index, frame) in frames.into_iter().enumerate() {
+        let facts = convert(&a, &mut c, frame);
+        let answers: Vec<_> = facts
+            .iter()
+            .filter(|f| f.phase.as_deref() == Some("final_answer"))
+            .map(|f| (f.kind, f.content.as_deref()))
+            .collect();
+        if index == 1 {
+            assert_eq!(answers, [(Kind::Assistant, Some("answer"))]);
+        } else {
+            assert!(answers.is_empty());
+        }
+    }
+}

@@ -410,7 +410,10 @@ fn wakeups_keep_the_turn_until_another_user_request() {
         ("PLANNER_RESPONSE", "waiting"),
         ("SYSTEM_MESSAGE", "complete"),
         ("PLANNER_RESPONSE", "checking"),
-        ("USER_INPUT", "Wake: <SYSTEM_MESSAGE>ready</SYSTEM_MESSAGE>"),
+        (
+            "USER_INPUT",
+            "The following is a <SYSTEM_MESSAGE>ready</SYSTEM_MESSAGE>",
+        ),
         ("PLANNER_RESPONSE", "done"),
         (
             "USER_INPUT",
@@ -455,4 +458,43 @@ fn wakeups_keep_the_turn_until_another_user_request() {
     );
     assert_eq!(events[5].phase.as_deref(), Some("final_answer"));
     assert_eq!(events[5].content.as_deref(), Some("done"));
+}
+
+#[test]
+fn mentioning_a_system_tag_starts_a_new_user_turn() {
+    let adapter = AntigravityAdapter::new(PathBuf::from("/fixture"), None);
+    let input = |index, content| json!({"conversation_id":"session","step_index":index,"type":"USER_INPUT","created_at":TS1,"content":content});
+    let first = input(0, "start");
+    let mut ctx = adapter.create_context(&first).unwrap();
+    for (line, kind, task) in [
+        (first, Kind::User, "session:step:0"),
+        (
+            input(1, "What does the opening tag <SYSTEM_MESSAGE> mean?"),
+            Kind::User,
+            "session:step:1",
+        ),
+        (
+            input(
+                2,
+                "The following is a <SYSTEM_MESSAGE>ready</SYSTEM_MESSAGE>",
+            ),
+            Kind::Context,
+            "session:step:1",
+        ),
+    ] {
+        let facts = adapter
+            .convert(
+                &Position {
+                    line,
+                    start: 0,
+                    end: 1,
+                    bytes: vec![],
+                },
+                &mut ctx,
+            )
+            .unwrap();
+        assert_eq!(facts.len(), 1);
+        assert_eq!(facts[0].kind, kind);
+        assert_eq!(facts[0].source_task_id, task);
+    }
 }
