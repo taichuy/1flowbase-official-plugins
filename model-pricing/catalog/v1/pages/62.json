@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-02.1",
+  "catalog_version": "2026-12-03.1",
   "currency_code": "USD",
   "page": 62,
-  "cursor": "YWZ0ZXI6ZjM1ODlkZjgtODIzZS00ZDQwLWE5MWQtNmNmOTRhZTg3MDgz",
-  "next_cursor": "YWZ0ZXI6MTAzYTJhZjUtZWJjNi00YzM0LTgxMjctOGNmNDk1YzhjNWRk",
+  "cursor": "YWZ0ZXI6MTU2ODIwZDYtMTc4Ni00MDRjLWExMTYtMTRhMjZkZjJkZGIx",
+  "next_cursor": "YWZ0ZXI6NjQwNjRiNGItMDhkOS00MjhiLWIyNzAtYjIzNjdhNmU0ZjUz",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/63.json",
   "rules": [
     {
-      "provider_code": "edenai",
-      "upstream_model_id": "claude-opus-5.5",
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-gpt-oss-120b",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,61 +19,409 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
+      "input_token_unit_price": "0.15",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
+      "output_token_unit_price": "0.6",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
+      "cache_hit_token_unit_price": "0.15001",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5",
-      "id": "fd339a6d-c0d2-4831-ab8a-9f716e8d7a4b",
-      "effective_from": "2026-11-25T19:24:21.781Z",
+      "cache_write_token_unit_price": "0.15001",
+      "id": "53c24193-e8de-479e-b2c3-a592f5d16de4",
+      "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
+          "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-opus-5.5",
+              "provider": "databricks",
+              "model": "databricks-gpt-oss-120b",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-opus-5.5",
+              "provider": "databricks",
+              "model": "databricks-gpt-oss-120b",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-opus-5.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-gpt-oss-120b",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-opus-5.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-gpt-oss-120b",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "fd339a6d-c0d2-4831-ab8a-9f716e8d7a4b",
-      "source_checksum": "sha256:ba040ef976a23057fed08d210c315d3cb6b3f5d7fe060c13dde713fcbcd88083",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "53c24193-e8de-479e-b2c3-a592f5d16de4",
+      "source_checksum": "sha256:aaec78215ba9f5995de8b2645e2bd334a9b2eab09b1b2efb358765b2d557a080",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "edenai",
-      "upstream_model_id": "claude-sonnet-4.6",
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-gpt-oss-20b",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.07",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.3",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.07",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.07",
+      "id": "34c617dc-d820-4e7b-a0d6-04cd5e3d5deb",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-gpt-oss-20b",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-gpt-oss-20b",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-gpt-oss-20b",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-gpt-oss-20b",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "34c617dc-d820-4e7b-a0d6-04cd5e3d5deb",
+      "source_checksum": "sha256:53b8b79c63a1ba128711c40eed406cd8324d0077867217fe052539d502a03d14",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-grok-4-6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "6",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.49998",
+      "id": "1be150a7-0da4-4c21-8156-faab71cc7d0c",
+      "effective_from": "2026-11-24T23:30:56.762Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-24T23:30:56.762Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-grok-4-6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-grok-4-6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-grok-4-6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-grok-4-6",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "1be150a7-0da4-4c21-8156-faab71cc7d0c",
+      "source_checksum": "sha256:5c783e43ce02dbfee495477f547b4bb74f98520cfd31a62c96f1683baeb66a42",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-grok-4-7",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "6",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.49998",
+      "id": "53279c69-87fc-4f58-8f16-095fe67a3e31",
+      "effective_from": "2026-11-24T23:30:56.762Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "12",
+            "cache_hit_token_unit_price": "1"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-24T23:30:56.762Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-grok-4-7",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-grok-4-7",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-grok-4-7",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-grok-4-7",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "12",
+                "cache_hit_token_unit_price": "1"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "53279c69-87fc-4f58-8f16-095fe67a3e31",
+      "source_checksum": "sha256:f02908c667ccc246fe3d50f9e22c4a43f9cebae96ca2dce3158ece7b3b75cec3",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-inkling",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.00002",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "4.04999",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.17003",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.00002",
+      "id": "fa1fdade-eaa8-4ff6-803b-c319a383cb4c",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-inkling",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-inkling",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-inkling",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-inkling",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "fa1fdade-eaa8-4ff6-803b-c319a383cb4c",
+      "source_checksum": "sha256:8eaee8614f79422493630d9405d0ecd666600d085b6e6d475f5d750250416b09",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-kimi-k2-7",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.94997",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "4.00001",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.18998",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.94997",
+      "id": "3bcb4c42-7b44-4dc1-a170-bc0fb5c90cfb",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-kimi-k2-7",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-kimi-k2-7",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-kimi-k2-7",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-kimi-k2-7",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "3bcb4c42-7b44-4dc1-a170-bc0fb5c90cfb",
+      "source_checksum": "sha256:739cf7d6cde169ff090745511cdfb53899c9197d5e25385c55637fc2be7e00e1",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-kimi-k3",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -89,55 +437,55 @@
       "cache_hit_token_unit_size": 1000000,
       "cache_hit_token_unit_price": "0.3",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3.75",
-      "id": "4d6e07a1-3e0f-4cdf-8dec-37dde7c950f2",
-      "effective_from": "2026-11-25T19:24:21.781Z",
+      "cache_write_token_unit_price": "2.99999",
+      "id": "8d2137e2-515c-44cb-a2c5-01d56ddc16ab",
+      "effective_from": "2026-11-24T23:30:56.762Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
+          "synced_at": "2026-11-24T23:30:56.762Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-4.6",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-4.6",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-4.6",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-4.6",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "4d6e07a1-3e0f-4cdf-8dec-37dde7c950f2",
-      "source_checksum": "sha256:03be9fc1dfe1970ed3a0acfd76d9898de5110a4310d637785f99e241dc8e6024",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "8d2137e2-515c-44cb-a2c5-01d56ddc16ab",
+      "source_checksum": "sha256:8656c948c8900bd204cd6eaf10b35fce1f9d722af930b6d22de22084c0adbe24",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "edenai",
-      "upstream_model_id": "claude-sonnet-5",
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-kimi-k3-1-pro",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -153,55 +501,807 @@
       "cache_hit_token_unit_size": 1000000,
       "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "18e34d24-695a-443b-aecc-be6fd801d8e3",
-      "effective_from": "2026-11-25T19:24:21.781Z",
+      "cache_write_token_unit_price": "1.99997",
+      "id": "86cb3c01-464e-47e1-b82b-09fce09cb180",
+      "effective_from": "2026-11-24T23:30:56.762Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
+          "synced_at": "2026-11-24T23:30:56.762Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-5",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3-1-pro",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-5",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3-1-pro",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-5",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3-1-pro",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3-1-pro",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "18e34d24-695a-443b-aecc-be6fd801d8e3",
-      "source_checksum": "sha256:c1bbdbea5b3c6b4eec7eb407c2733493b9154f590937b1bf7c9ca535c6ea755a",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "86cb3c01-464e-47e1-b82b-09fce09cb180",
+      "source_checksum": "sha256:2b5bf06c01757c7dc98537480cf5320b5f99b8aea781fb055a176ba7cb15dbd9",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "edenai",
-      "upstream_model_id": "claude-sonnet-5.5",
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-kimi-k3-1-pro-fast",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.99997",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "9.99999",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.19999",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.99997",
+      "id": "d224cd55-7743-4de7-98e8-507ef473b5fa",
+      "effective_from": "2026-11-27T23:33:13.825Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-27T23:33:13.825Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3-1-pro-fast",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3-1-pro-fast",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3-1-pro-fast",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-kimi-k3-1-pro-fast",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "d224cd55-7743-4de7-98e8-507ef473b5fa",
+      "source_checksum": "sha256:d7679110a19a55d3d58248a99e8a7c54edfefed47dc38e3f6384c834baaab3fb",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-llama-4-maverick",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.50001",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.50001",
+      "id": "ed5a4f2d-a37b-4a9d-8473-075ed7d0364a",
+      "effective_from": "2026-11-24T23:30:56.762Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-24T23:30:56.762Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-llama-4-maverick",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-llama-4-maverick",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-llama-4-maverick",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-llama-4-maverick",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "ed5a4f2d-a37b-4a9d-8473-075ed7d0364a",
+      "source_checksum": "sha256:706726e40c3072bafd5aa35df141dcc4ed003301cd69272969b33475fa1e1d1e",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-meta-llama-3-1-8b-instruct",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.15",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.45",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.15001",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.15001",
+      "id": "19f732e3-db32-4459-9aee-6a474649ce00",
+      "effective_from": "2026-11-24T23:30:56.762Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-24T23:30:56.762Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-meta-llama-3-1-8b-instruct",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-meta-llama-3-1-8b-instruct",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-meta-llama-3-1-8b-instruct",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-meta-llama-3-1-8b-instruct",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "19f732e3-db32-4459-9aee-6a474649ce00",
+      "source_checksum": "sha256:44d4271dc2d1953dcdd8e140a9d788b63243a1271e9448dc537c4f7c9f9898f7",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-meta-llama-3-3-70b-instruct",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.50001",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.50001",
+      "id": "9e6ecdb8-a83b-4e25-bd78-82079f9d1cef",
+      "effective_from": "2026-11-24T23:30:56.762Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-24T23:30:56.762Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-meta-llama-3-3-70b-instruct",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "databricks-meta-llama-3-3-70b-instruct",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-meta-llama-3-3-70b-instruct",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-meta-llama-3-3-70b-instruct",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "9e6ecdb8-a83b-4e25-bd78-82079f9d1cef",
+      "source_checksum": "sha256:18d35591796619c7652bb70dc9f3cc78cc06ff6d09ba68192e60cc275bd22b1b",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-qwen3-next-80b-a3b-instruct",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.15001",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.20001",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.15001",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.15001",
+      "id": "fc0e473f-8988-4250-b893-eb79337a1990",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-qwen3-next-80b-a3b-instruct",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-qwen3-next-80b-a3b-instruct",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-qwen3-next-80b-a3b-instruct",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-qwen3-next-80b-a3b-instruct",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "fc0e473f-8988-4250-b893-eb79337a1990",
+      "source_checksum": "sha256:b6eedc76ab9f539eb2ba97c6f880cec8e8ec4e0c5e339b29cadc3d5d8c97c24e",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "databricks-qwen35-122b-a10b",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.22001",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "2.20003",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.22001",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.22001",
+      "id": "dc400922-530d-488e-9264-0c3f021aa02b",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-qwen35-122b-a10b",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-qwen35-122b-a10b",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-qwen35-122b-a10b",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "databricks-qwen35-122b-a10b",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "dc400922-530d-488e-9264-0c3f021aa02b",
+      "source_checksum": "sha256:387e37ad64db1c6223f3d0b15e56f087475fe82f29de8972364a8cf49a1db04c",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "system.ai.claude-fable-5-2",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "8",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "40",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "10",
+      "id": "cb1ffef1-6040-42d6-abc0-7f23fd4e31d9",
+      "effective_from": "2026-11-24T23:30:56.762Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "15.99997"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-24T23:30:56.762Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.claude-fable-5-2",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.claude-fable-5-2",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.claude-fable-5-2",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.claude-fable-5-2",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "15.99997"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "cb1ffef1-6040-42d6-abc0-7f23fd4e31d9",
+      "source_checksum": "sha256:ba59a1ef2346f405b00b356fb06a289753b47f6baa26f0bdfd068bbf26e60a9a",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "system.ai.gemini-4-carbon",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.25",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "5.00003",
+      "id": "625f4326-d7cb-4eca-bf6c-aab33e1d09a2",
+      "effective_from": "2026-12-02T04:39:06.705Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-02T04:39:06.705Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-carbon",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-carbon",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-carbon",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-carbon",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "625f4326-d7cb-4eca-bf6c-aab33e1d09a2",
+      "source_checksum": "sha256:1237140a8f70bd897afd7683d823d4602065a9432cb4644bbae1ad224a1b3f17",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "system.ai.gemini-4-hydrogen",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.875",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "9.375",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.09375",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.87502",
+      "id": "8eafab45-06cc-489b-8c79-4d7f677bf391",
+      "effective_from": "2026-12-03T05:12:50.585Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-03T05:12:50.585Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-hydrogen",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-hydrogen",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-hydrogen",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-hydrogen",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "8eafab45-06cc-489b-8c79-4d7f677bf391",
+      "source_checksum": "sha256:f2b1eb29f590d5e0a35b93984258fba6fbabf4df395bd1f775c81c500097f3a8",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "system.ai.gemini-4-neon",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3.75",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "18.75",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.1875",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.74997",
+      "id": "d4a5e08e-968d-4907-9a99-19b35ca7b48c",
+      "effective_from": "2026-12-03T05:12:50.585Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-03T05:12:50.585Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-neon",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-neon",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-neon",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "databricks",
+              "model": "system.ai.gemini-4-neon",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "d4a5e08e-968d-4907-9a99-19b35ca7b48c",
+      "source_checksum": "sha256:a6e509292335ee6036c3671850cce51a2a73f4bce7a596b37aac9aeb348dbc92",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "system.ai.gpt-6-2-astra",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "8",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "40",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.4",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "10",
+      "id": "d40ef2da-bf6f-42d2-b329-37f906d49d5a",
+      "effective_from": "2026-11-24T23:30:56.762Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "16",
+            "output_token_unit_price": "60",
+            "cache_hit_token_unit_price": "0.8",
+            "cache_write_token_unit_price": "20"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-24T23:30:56.762Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gpt-6-2-astra",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gpt-6-2-astra",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gpt-6-2-astra",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "databricks",
+              "model": "system.ai.gpt-6-2-astra",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "16",
+                "output_token_unit_price": "60",
+                "cache_hit_token_unit_price": "0.8",
+                "cache_write_token_unit_price": "20"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "d40ef2da-bf6f-42d2-b329-37f906d49d5a",
+      "source_checksum": "sha256:9e96d65ccb8cffb844d25eee8ad061c099e82a2bfb2429fe258f08ebd7ae685c",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "databricks",
+      "upstream_model_id": "system.ai.gpt-6-2-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -218,309 +1318,54 @@
       "cache_hit_token_unit_price": "0.1",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "2.5",
-      "id": "e1c79ad2-a2a5-49f8-8579-cbc76e022d1d",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-5.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-5.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-5.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "claude-sonnet-5.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "e1c79ad2-a2a5-49f8-8579-cbc76e022d1d",
-      "source_checksum": "sha256:3391cc62e43e59a642c132c44af3740fc073f9e205612744f66a060f7ebdf276",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-3-flash-preview",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.05",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083333",
-      "id": "02bf9a6a-c200-45ca-97b0-e2a442c22b51",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3-flash-preview",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3-flash-preview",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3-flash-preview",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3-flash-preview",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "02bf9a6a-c200-45ca-97b0-e2a442c22b51",
-      "source_checksum": "sha256:3d1a29e2bdcadf3c08ab90f45fe0bb8157523a3710c69f1d20a8e8a994e2a2f6",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-3.1-flash-lite",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.25",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.025",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083333",
-      "id": "37f59052-a312-4e36-8742-a065a84c2c18",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-flash-lite",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-flash-lite",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-flash-lite",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-flash-lite",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "37f59052-a312-4e36-8742-a065a84c2c18",
-      "source_checksum": "sha256:5cf312df4b9a87d94832fe185176ef55c4f56465de8d7b082affe44cf0e7c7b1",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-3.1-flash-lite-preview",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.25",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.025",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083333",
-      "id": "e4b0eccc-7737-4e76-ad22-93cb07dbf77a",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-flash-lite-preview",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-flash-lite-preview",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-flash-lite-preview",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-flash-lite-preview",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "e4b0eccc-7737-4e76-ad22-93cb07dbf77a",
-      "source_checksum": "sha256:9e4f2e00b702a74d5e3b91e00009356f44caaf7782ba3bf79873c84b209c6233",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-3.1-pro-preview",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "12",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "fa7a1d96-cf1c-4a86-b8ea-c490d7e194b6",
-      "effective_from": "2026-11-25T19:24:21.781Z",
+      "id": "64064b4b-08d9-428b-b270-b2367a6e4f53",
+      "effective_from": "2026-11-24T23:30:56.762Z",
       "rules": [
         {
           "when": {
             "input_tokens": {
               "operator": "gt",
-              "value": 200000
+              "value": 272000
             }
           },
           "overrides": {
             "input_token_unit_price": "4",
-            "output_token_unit_price": "18",
-            "cache_hit_token_unit_price": "0.4"
+            "output_token_unit_price": "15",
+            "cache_hit_token_unit_price": "0.2",
+            "cache_write_token_unit_price": "5"
           }
         }
       ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
+          "synced_at": "2026-11-24T23:30:56.762Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-pro-preview",
+              "provider": "databricks",
+              "model": "system.ai.gpt-6-2-sol",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-pro-preview",
+              "provider": "databricks",
+              "model": "system.ai.gpt-6-2-sol",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-pro-preview",
+              "provider": "databricks",
+              "model": "system.ai.gpt-6-2-sol",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-pro-preview",
+              "provider": "databricks",
+              "model": "system.ai.gpt-6-2-sol",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -530,818 +1375,23 @@
               "when": {
                 "input_tokens": {
                   "operator": "gt",
-                  "value": 200000
+                  "value": 272000
                 }
               },
               "overrides": {
                 "input_token_unit_price": "4",
-                "output_token_unit_price": "18",
-                "cache_hit_token_unit_price": "0.4"
+                "output_token_unit_price": "15",
+                "cache_hit_token_unit_price": "0.2",
+                "cache_write_token_unit_price": "5"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "fa7a1d96-cf1c-4a86-b8ea-c490d7e194b6",
-      "source_checksum": "sha256:0d204eb49c7c6cfb2c69d71b1e0020855292dd02f715be34ea68e506520b2fb8",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-3.1-pro-preview-customtools",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "12",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "57d37a1f-187b-4b25-84ed-042512a9bbda",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 200000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "4",
-            "output_token_unit_price": "18",
-            "cache_hit_token_unit_price": "0.4"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-pro-preview-customtools",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-pro-preview-customtools",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-pro-preview-customtools",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.1-pro-preview-customtools",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 200000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "4",
-                "output_token_unit_price": "18",
-                "cache_hit_token_unit_price": "0.4"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "57d37a1f-187b-4b25-84ed-042512a9bbda",
-      "source_checksum": "sha256:779033305f3b8659715d96ebb75be04943179b92f85f1e521e4fc5b92627af17",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-3.5-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "9",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.15",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083333",
-      "id": "94c970a0-c427-4895-a1fc-28ec609a596c",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.5-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.5-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.5-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.5-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "94c970a0-c427-4895-a1fc-28ec609a596c",
-      "source_checksum": "sha256:a7827c3bdb9aed24a30fed84833b3777113bc8fbe52c0448b08e7fc37c9a0eb2",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-3.5-flash-lite",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.3",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083333",
-      "id": "204348a5-3185-4cb2-bb69-6fdd9ef4d187",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.5-flash-lite",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.5-flash-lite",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.5-flash-lite",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.5-flash-lite",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "204348a5-3185-4cb2-bb69-6fdd9ef4d187",
-      "source_checksum": "sha256:cf09226f1bc762b712661fa791fb2ad6bca06ce996b5008e303e4be917e7bdea",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-3.6-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3.75",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.041667",
-      "id": "0a092a1d-0c33-425a-84e4-1e8328255986",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.6-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.6-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.6-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.6-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "0a092a1d-0c33-425a-84e4-1e8328255986",
-      "source_checksum": "sha256:8f444a00cdc7e207e122f0a753452b61519ab2016b426c04ea66a9b0a5a124cd",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-3.7-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3.75",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.041667",
-      "id": "03cce568-24d2-4746-9fcd-935f5d0f5ada",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.7-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.7-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.7-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.7-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "03cce568-24d2-4746-9fcd-935f5d0f5ada",
-      "source_checksum": "sha256:508d276fc482bfbc96f3d9201da52ce2b3af4cf9f7e003d4cd60e5312c62f98a",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-3.8-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3.75",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.041667",
-      "id": "f1047485-492b-413c-acc1-ac64b938ead5",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.8-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.8-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.8-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-3.8-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "f1047485-492b-413c-acc1-ac64b938ead5",
-      "source_checksum": "sha256:be3d047ba140fdf75014f3f9884c70cba3d34470502a793eec900dcea1356608",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-4-argon",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "06b84aa1-92f1-41a9-aede-922d8c276edd",
-      "effective_from": "2026-12-01T07:00:33.651Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-01T07:00:33.651Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-argon",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-argon",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-argon",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-argon",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "06b84aa1-92f1-41a9-aede-922d8c276edd",
-      "source_checksum": "sha256:fbeb6b34f8dfaec7e7af79c132b10d626717f67a4fa61f6f77a5493e8a05cbdb",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-4-carbon",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "cd0e61a3-80b6-4abf-8aa6-24d33b7b4066",
-      "effective_from": "2026-12-01T07:00:33.651Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-01T07:00:33.651Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-carbon",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-carbon",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-carbon",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-carbon",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "cd0e61a3-80b6-4abf-8aa6-24d33b7b4066",
-      "source_checksum": "sha256:514c46abb29c9b621ff11b7ea14d5d7025ec5022b7caa488ac6a71aac7a24bc6",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-4-hydrogen",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "7.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083333",
-      "id": "21e50273-9137-464a-be10-2d2a70fcb47c",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-hydrogen",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-hydrogen",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-hydrogen",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-hydrogen",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "21e50273-9137-464a-be10-2d2a70fcb47c",
-      "source_checksum": "sha256:ec340e365a0aa045c7c0ea5b304b9f65746f680f78398be0872ab6003d95578b",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gemini-4-neon",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "3",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "15",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.15",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083333",
-      "id": "ad90f1c2-bcd3-427e-bdbb-21b051927f31",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-neon",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-neon",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-neon",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gemini-4-neon",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "ad90f1c2-bcd3-427e-bdbb-21b051927f31",
-      "source_checksum": "sha256:971adb92ec118ee4971d8395081c50fc75f485f0bd05645c0f42e45c9c6ddb3c",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gpt-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.25",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "10",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.125",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.25",
-      "id": "4f14c3ad-2cbe-4a1f-b914-cfaddb30b8ca",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gpt-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gpt-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gpt-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gpt-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "4f14c3ad-2cbe-4a1f-b914-cfaddb30b8ca",
-      "source_checksum": "sha256:2338dc4ada1dd4cedbc8be115b7a45617faf6f52a661a2e427aa6d5ecf0ed600",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "edenai",
-      "upstream_model_id": "gpt-5-mini",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.25",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.025",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.25",
-      "id": "103a2af5-ebc6-4c34-8127-8cf495c8c5dd",
-      "effective_from": "2026-11-25T19:24:21.781Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-25T19:24:21.781Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gpt-5-mini",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gpt-5-mini",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gpt-5-mini",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "edenai",
-              "model": "gpt-5-mini",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "103a2af5-ebc6-4c34-8127-8cf495c8c5dd",
-      "source_checksum": "sha256:de829ac056af4593563a9ee19a5e860af2dc07598114e09823dec0d0f7302ac1",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "64064b4b-08d9-428b-b270-b2367a6e4f53",
+      "source_checksum": "sha256:b57a5d9bc65f9f127913d47e9da7117d5ec4cba2ced2405fa465f491e1aa115f",
+      "source_version": "2026-12-03.1"
     }
   ]
 }

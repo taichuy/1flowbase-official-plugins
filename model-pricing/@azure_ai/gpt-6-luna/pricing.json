@@ -18,8 +18,8 @@
   "cache_hit_token_unit_price": "0.01",
   "cache_write_token_unit_size": 1000000,
   "cache_write_token_unit_price": "0.125",
-  "id": "e6c000c8-b75d-4dd2-b61e-353c81e4e50a",
-  "effective_from": "2026-12-02T04:39:06.705Z",
+  "id": "4a09705d-6fcf-4dee-a6c5-18ba19eff9f3",
+  "effective_from": "2026-12-03T05:12:50.585Z",
   "rules": [
     {
       "when": {
@@ -42,12 +42,24 @@
       "overrides": {
         "cache_write_token_unit_price": "0.25"
       }
+    },
+    {
+      "when": {
+        "input_tokens": {
+          "operator": "gt",
+          "value": 272000
+        },
+        "cache_write_ttl_seconds": 43200
+      },
+      "overrides": {
+        "cache_write_token_unit_price": "0.5"
+      }
     }
   ],
   "extensions": {
     "source": "community_pricing",
     "price_sync": {
-      "synced_at": "2026-12-02T04:39:06.705Z",
+      "synced_at": "2026-12-03T05:12:50.585Z",
       "meters": {
         "input": {
           "source": "litellm",
@@ -99,6 +111,18 @@
           },
           "overrides": {
             "cache_write_token_unit_price": "0.25"
+          }
+        },
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            },
+            "cache_write_ttl_seconds": 43200
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "0.5"
           }
         }
       ]

@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-02.1",
+  "catalog_version": "2026-12-03.1",
   "currency_code": "USD",
   "page": 40,
-  "cursor": "YWZ0ZXI6Y2ZmYzNhNTItMTM0YS00ZjYzLWJlZTMtN2RhNzVmMmRkMmJl",
-  "next_cursor": "YWZ0ZXI6MWY5YjM1ZWEtYzg3MC00ODFhLWFiMGQtOGExMGM3MGY4YzNm",
+  "cursor": "YWZ0ZXI6NWJlNzUwMmEtZjhjOC00MTMxLTk4MDQtZTQ1Yjk3MDJkMThj",
+  "next_cursor": "YWZ0ZXI6ZWNhMTI1YzYtMGFlMy00ODZkLTllYzItNDM4MzRhYTJhMTI5",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/41.json",
   "rules": [
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.moonshotai.kimi-k3",
+      "upstream_model_id": "global.anthropic.claude-sonnet-4-6",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,14 +19,260 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "3.3",
+      "input_token_unit_price": "3",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "16.5",
+      "output_token_unit_price": "15",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.33",
+      "cache_hit_token_unit_price": "0.3",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "4.125",
-      "id": "02162bd4-3027-4d8f-97bf-fec44c537a50",
+      "cache_write_token_unit_price": "3.75",
+      "id": "0674c62d-a7ce-44bd-ace7-d3df49624a08",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "6"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-4-6",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-4-6",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-4-6",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-4-6",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "6"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "0674c62d-a7ce-44bd-ace7-d3df49624a08",
+      "source_checksum": "sha256:0dbb3e0b903b9280ec1bc8637208c388c6b641fb20c1582ee9ef719961db6abb",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "bedrock_converse",
+      "upstream_model_id": "global.anthropic.claude-sonnet-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "id": "f4066700-19e1-4b37-91dd-2333b4749562",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "4"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-5",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-5",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "4"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "f4066700-19e1-4b37-91dd-2333b4749562",
+      "source_checksum": "sha256:72cac2b8b869052222086b400bea30540e20b46b28af0c5c1ecfe4189ccb38cf",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "bedrock_converse",
+      "upstream_model_id": "global.anthropic.claude-sonnet-5-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "id": "b22c8da3-9a90-49de-acc2-107724612b8d",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "4"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-5-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-5-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-5-5",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "bedrock_converse",
+              "model": "global.anthropic.claude-sonnet-5-5",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "4"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "b22c8da3-9a90-49de-acc2-107724612b8d",
+      "source_checksum": "sha256:9facac8a79f41fab29b30196af2cc9cb17035751f86435e0e182a070aaedb159",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "bedrock_converse",
+      "upstream_model_id": "global.moonshotai.kimi-k3",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "15",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.75",
+      "id": "a825e148-8466-40a5-abf1-a15a4438b7e7",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -37,28 +283,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.moonshotai.kimi-k3",
+              "model": "global.moonshotai.kimi-k3",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.moonshotai.kimi-k3",
+              "model": "global.moonshotai.kimi-k3",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.moonshotai.kimi-k3",
+              "model": "global.moonshotai.kimi-k3",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.moonshotai.kimi-k3",
+              "model": "global.moonshotai.kimi-k3",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -67,13 +313,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "02162bd4-3027-4d8f-97bf-fec44c537a50",
-      "source_checksum": "sha256:dfdac46820c245d02c7893ad4ce80ecc7cb2d6f1ccc813ed82599dc68f8defba",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "a825e148-8466-40a5-abf1-a15a4438b7e7",
+      "source_checksum": "sha256:648303182d11c2cdeccedc51835f231569de0f5c5a081a493cb1c4a7b0487834",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.moonshotai.kimi-k3.1",
+      "upstream_model_id": "global.moonshotai.kimi-k3.1",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -83,14 +329,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.4",
+      "input_token_unit_price": "4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "22",
+      "output_token_unit_price": "20",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.22",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.5",
-      "id": "57b246db-ba20-4041-9421-53649b042314",
+      "cache_write_token_unit_price": "5",
+      "id": "e808b1e7-288c-412d-aedc-ee7249c428d8",
       "effective_from": "2026-11-07T00:08:45.013Z",
       "rules": [],
       "extensions": {
@@ -101,28 +347,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.moonshotai.kimi-k3.1",
+              "model": "global.moonshotai.kimi-k3.1",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.moonshotai.kimi-k3.1",
+              "model": "global.moonshotai.kimi-k3.1",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.moonshotai.kimi-k3.1",
+              "model": "global.moonshotai.kimi-k3.1",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.moonshotai.kimi-k3.1",
+              "model": "global.moonshotai.kimi-k3.1",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -131,13 +377,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "57b246db-ba20-4041-9421-53649b042314",
-      "source_checksum": "sha256:551a0193e28685a7afc18c76f8ee03db51b293f9d65145e9ab1eb15163f9e3f9",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "e808b1e7-288c-412d-aedc-ee7249c428d8",
+      "source_checksum": "sha256:cae86321c7b8e76534068a13825f9ed06a4d27526051b70837187591bb957a5b",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-5.6-cyber",
+      "upstream_model_id": "global.openai.gpt-5.6-cyber",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -147,14 +393,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "13.75",
+      "input_token_unit_price": "12.5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "82.5",
+      "output_token_unit_price": "75",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1.375",
+      "cache_hit_token_unit_price": "1.25",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "17.1875",
-      "id": "49c0f708-e41e-4525-9fc8-0c27458d11ff",
+      "cache_write_token_unit_price": "15.625",
+      "id": "6a01d2b4-051d-4c82-86ea-5fb4ef6cc9ba",
       "effective_from": "2026-11-16T22:16:55.203Z",
       "rules": [],
       "extensions": {
@@ -165,28 +411,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-cyber",
+              "model": "global.openai.gpt-5.6-cyber",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-cyber",
+              "model": "global.openai.gpt-5.6-cyber",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-cyber",
+              "model": "global.openai.gpt-5.6-cyber",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-cyber",
+              "model": "global.openai.gpt-5.6-cyber",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -195,13 +441,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "49c0f708-e41e-4525-9fc8-0c27458d11ff",
-      "source_checksum": "sha256:7eacc6beade08fd42c970edbc686daba86f4d04300c6e6d119c37c867be78de4",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "6a01d2b4-051d-4c82-86ea-5fb4ef6cc9ba",
+      "source_checksum": "sha256:d94238bb726232cfe36ce8166b2b1043847e55e0fc3e2e0ac49762841cb71e8e",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-5.6-luna",
+      "upstream_model_id": "global.openai.gpt-5.6-luna",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -211,14 +457,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.22",
+      "input_token_unit_price": "0.2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.32",
+      "output_token_unit_price": "1.2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.022",
+      "cache_hit_token_unit_price": "0.02",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.275",
-      "id": "21156d0d-d582-443a-9d00-fd7853c932d0",
+      "cache_write_token_unit_price": "0.25",
+      "id": "0f2bfe6a-5a37-495d-865f-c4f7d76999cd",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -229,10 +475,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "0.44",
-            "output_token_unit_price": "1.98",
-            "cache_hit_token_unit_price": "0.044",
-            "cache_write_token_unit_price": "0.55"
+            "input_token_unit_price": "0.4",
+            "output_token_unit_price": "1.8",
+            "cache_hit_token_unit_price": "0.04",
+            "cache_write_token_unit_price": "0.5"
           }
         }
       ],
@@ -244,28 +490,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-luna",
+              "model": "global.openai.gpt-5.6-luna",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-luna",
+              "model": "global.openai.gpt-5.6-luna",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-luna",
+              "model": "global.openai.gpt-5.6-luna",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-luna",
+              "model": "global.openai.gpt-5.6-luna",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -279,23 +525,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "0.44",
-                "output_token_unit_price": "1.98",
-                "cache_hit_token_unit_price": "0.044",
-                "cache_write_token_unit_price": "0.55"
+                "input_token_unit_price": "0.4",
+                "output_token_unit_price": "1.8",
+                "cache_hit_token_unit_price": "0.04",
+                "cache_write_token_unit_price": "0.5"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "21156d0d-d582-443a-9d00-fd7853c932d0",
-      "source_checksum": "sha256:d63b5a48c2d767fec9d0f186573df1c87fd22ff9f1fa31351c20dc6e90a3bb55",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "0f2bfe6a-5a37-495d-865f-c4f7d76999cd",
+      "source_checksum": "sha256:98a934ffd450206a8d1b1d3eac79a3f2f2f8b5e44f23b74d16cf7ef64601df73",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-5.6-sol",
+      "upstream_model_id": "global.openai.gpt-5.6-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -305,14 +551,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.4",
+      "input_token_unit_price": "4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "22",
+      "output_token_unit_price": "20",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.44",
+      "cache_hit_token_unit_price": "0.4",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.5",
-      "id": "47a0727e-4065-48f4-b577-860c4a8aa86a",
+      "cache_write_token_unit_price": "5",
+      "id": "d325a5e8-ee82-434d-8f55-50a17c45963d",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -323,10 +569,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "8.8",
-            "output_token_unit_price": "33",
-            "cache_hit_token_unit_price": "0.88",
-            "cache_write_token_unit_price": "11"
+            "input_token_unit_price": "8",
+            "output_token_unit_price": "30",
+            "cache_hit_token_unit_price": "0.8",
+            "cache_write_token_unit_price": "10"
           }
         }
       ],
@@ -338,28 +584,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-sol",
+              "model": "global.openai.gpt-5.6-sol",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-sol",
+              "model": "global.openai.gpt-5.6-sol",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-sol",
+              "model": "global.openai.gpt-5.6-sol",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-sol",
+              "model": "global.openai.gpt-5.6-sol",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -373,23 +619,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "8.8",
-                "output_token_unit_price": "33",
-                "cache_hit_token_unit_price": "0.88",
-                "cache_write_token_unit_price": "11"
+                "input_token_unit_price": "8",
+                "output_token_unit_price": "30",
+                "cache_hit_token_unit_price": "0.8",
+                "cache_write_token_unit_price": "10"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "47a0727e-4065-48f4-b577-860c4a8aa86a",
-      "source_checksum": "sha256:2299352c7bd15a8cf39d12e04a07f1372fd19071dab81054b2ad09f461e5c630",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "d325a5e8-ee82-434d-8f55-50a17c45963d",
+      "source_checksum": "sha256:196da18439f3c7fea36a1aec48981165287a03212702455e1b38ffa2fc9c9ba4",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-5.6-terra",
+      "upstream_model_id": "global.openai.gpt-5.6-terra",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -399,14 +645,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.2",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "13.2",
+      "output_token_unit_price": "12",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.22",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.75",
-      "id": "8ce7ae51-b932-43f2-b9de-21d3e7746878",
+      "cache_write_token_unit_price": "2.5",
+      "id": "ba3a5859-a457-4485-80c9-8ca1a94115a9",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -417,10 +663,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "4.4",
-            "output_token_unit_price": "19.8",
-            "cache_hit_token_unit_price": "0.44",
-            "cache_write_token_unit_price": "5.5"
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "18",
+            "cache_hit_token_unit_price": "0.4",
+            "cache_write_token_unit_price": "5"
           }
         }
       ],
@@ -432,28 +678,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-terra",
+              "model": "global.openai.gpt-5.6-terra",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-terra",
+              "model": "global.openai.gpt-5.6-terra",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-terra",
+              "model": "global.openai.gpt-5.6-terra",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-5.6-terra",
+              "model": "global.openai.gpt-5.6-terra",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -467,23 +713,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "4.4",
-                "output_token_unit_price": "19.8",
-                "cache_hit_token_unit_price": "0.44",
-                "cache_write_token_unit_price": "5.5"
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "18",
+                "cache_hit_token_unit_price": "0.4",
+                "cache_write_token_unit_price": "5"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "8ce7ae51-b932-43f2-b9de-21d3e7746878",
-      "source_checksum": "sha256:32bb228fb57d3e1ebddbac6e1c5037f66c7d0349ea590c0cbf8f1bf0b774ad64",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "ba3a5859-a457-4485-80c9-8ca1a94115a9",
+      "source_checksum": "sha256:5ddfd1d38a424ac204c9f43c6a8d4c86fb8e7a544df9b424da32b14721c49602",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-6-astra",
+      "upstream_model_id": "global.openai.gpt-6-astra",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -493,14 +739,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "11",
+      "input_token_unit_price": "10",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "55",
+      "output_token_unit_price": "50",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1.1",
+      "cache_hit_token_unit_price": "1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "13.75",
-      "id": "b49f33bf-89c2-441d-9722-8bb7be7e1234",
+      "cache_write_token_unit_price": "12.5",
+      "id": "cf2fc0e8-a5f4-4d47-a8a8-622c0d94585e",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -511,10 +757,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "22",
-            "output_token_unit_price": "82.5",
-            "cache_hit_token_unit_price": "2.2",
-            "cache_write_token_unit_price": "27.5"
+            "input_token_unit_price": "20",
+            "output_token_unit_price": "75",
+            "cache_hit_token_unit_price": "2",
+            "cache_write_token_unit_price": "25"
           }
         }
       ],
@@ -526,28 +772,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-astra",
+              "model": "global.openai.gpt-6-astra",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-astra",
+              "model": "global.openai.gpt-6-astra",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-astra",
+              "model": "global.openai.gpt-6-astra",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-astra",
+              "model": "global.openai.gpt-6-astra",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -561,23 +807,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "22",
-                "output_token_unit_price": "82.5",
-                "cache_hit_token_unit_price": "2.2",
-                "cache_write_token_unit_price": "27.5"
+                "input_token_unit_price": "20",
+                "output_token_unit_price": "75",
+                "cache_hit_token_unit_price": "2",
+                "cache_write_token_unit_price": "25"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "b49f33bf-89c2-441d-9722-8bb7be7e1234",
-      "source_checksum": "sha256:414d64ce88b61d70c007ce3c38045dabe95e64b69207ea0ee5d371e08918de73",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "cf2fc0e8-a5f4-4d47-a8a8-622c0d94585e",
+      "source_checksum": "sha256:0df0398faabff1dea4776e39c05f910e2e208464268e11be340efc786eed0b29",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-6-cyber",
+      "upstream_model_id": "global.openai.gpt-6-cyber",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -587,14 +833,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "22",
+      "input_token_unit_price": "20",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "110",
+      "output_token_unit_price": "100",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "2.2",
+      "cache_hit_token_unit_price": "2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "27.5",
-      "id": "83e0ff0c-2f10-4000-a095-6fec3478c76c",
+      "cache_write_token_unit_price": "25",
+      "id": "05f84fce-aa15-4624-8891-dc24e2fe2e58",
       "effective_from": "2026-12-02T04:39:06.705Z",
       "rules": [
         {
@@ -605,10 +851,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "44",
-            "output_token_unit_price": "165",
-            "cache_hit_token_unit_price": "4.4",
-            "cache_write_token_unit_price": "55"
+            "input_token_unit_price": "40",
+            "output_token_unit_price": "150",
+            "cache_hit_token_unit_price": "4",
+            "cache_write_token_unit_price": "50"
           }
         }
       ],
@@ -620,28 +866,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-cyber",
+              "model": "global.openai.gpt-6-cyber",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-cyber",
+              "model": "global.openai.gpt-6-cyber",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-cyber",
+              "model": "global.openai.gpt-6-cyber",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-cyber",
+              "model": "global.openai.gpt-6-cyber",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -655,23 +901,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "44",
-                "output_token_unit_price": "165",
-                "cache_hit_token_unit_price": "4.4",
-                "cache_write_token_unit_price": "55"
+                "input_token_unit_price": "40",
+                "output_token_unit_price": "150",
+                "cache_hit_token_unit_price": "4",
+                "cache_write_token_unit_price": "50"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "83e0ff0c-2f10-4000-a095-6fec3478c76c",
-      "source_checksum": "sha256:a4ac228c7c6ca43a7e7d56a833e4ede0a2208ac2ca4007f01153c4d11d24d341",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "05f84fce-aa15-4624-8891-dc24e2fe2e58",
+      "source_checksum": "sha256:34eebc189dacfa8c5d7651b338272d979098ad00cca50b9ffadbd6a1e90a34b6",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-6-luna",
+      "upstream_model_id": "global.openai.gpt-6-luna",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -681,14 +927,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.11",
+      "input_token_unit_price": "0.1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.55",
+      "output_token_unit_price": "0.5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.011",
+      "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.1375",
-      "id": "bea40af9-e285-459f-9226-be29eca8bad5",
+      "cache_write_token_unit_price": "0.125",
+      "id": "6d0ea92b-55f5-403a-b4ee-e709d8559a1a",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -699,10 +945,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "0.22",
-            "output_token_unit_price": "0.825",
-            "cache_hit_token_unit_price": "0.022",
-            "cache_write_token_unit_price": "0.275"
+            "input_token_unit_price": "0.2",
+            "output_token_unit_price": "0.75",
+            "cache_hit_token_unit_price": "0.02",
+            "cache_write_token_unit_price": "0.25"
           }
         }
       ],
@@ -714,28 +960,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-luna",
+              "model": "global.openai.gpt-6-luna",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-luna",
+              "model": "global.openai.gpt-6-luna",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-luna",
+              "model": "global.openai.gpt-6-luna",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-luna",
+              "model": "global.openai.gpt-6-luna",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -749,23 +995,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "0.22",
-                "output_token_unit_price": "0.825",
-                "cache_hit_token_unit_price": "0.022",
-                "cache_write_token_unit_price": "0.275"
+                "input_token_unit_price": "0.2",
+                "output_token_unit_price": "0.75",
+                "cache_hit_token_unit_price": "0.02",
+                "cache_write_token_unit_price": "0.25"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "bea40af9-e285-459f-9226-be29eca8bad5",
-      "source_checksum": "sha256:bc2cf96fdea6dfb6925ed2bbd728db5e0c5aff3d27db31f3ab63364203c768e2",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "6d0ea92b-55f5-403a-b4ee-e709d8559a1a",
+      "source_checksum": "sha256:f12d4bb75b481dc67e3ded0b472e284388af0d15d86eb95d7a6a083736a0e3cc",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-6-sol",
+      "upstream_model_id": "global.openai.gpt-6-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -775,14 +1021,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.2",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "11",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.22",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.75",
-      "id": "1374a471-d053-4e34-9bc8-c19391555abf",
+      "cache_write_token_unit_price": "2.5",
+      "id": "bc7b59d4-483a-4426-b3e4-490d1192a74a",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -793,10 +1039,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "4.4",
-            "output_token_unit_price": "16.5",
-            "cache_hit_token_unit_price": "0.44",
-            "cache_write_token_unit_price": "5.5"
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "15",
+            "cache_hit_token_unit_price": "0.4",
+            "cache_write_token_unit_price": "5"
           }
         }
       ],
@@ -808,28 +1054,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-sol",
+              "model": "global.openai.gpt-6-sol",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-sol",
+              "model": "global.openai.gpt-6-sol",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-sol",
+              "model": "global.openai.gpt-6-sol",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6-sol",
+              "model": "global.openai.gpt-6-sol",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -843,23 +1089,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "4.4",
-                "output_token_unit_price": "16.5",
-                "cache_hit_token_unit_price": "0.44",
-                "cache_write_token_unit_price": "5.5"
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "15",
+                "cache_hit_token_unit_price": "0.4",
+                "cache_write_token_unit_price": "5"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "1374a471-d053-4e34-9bc8-c19391555abf",
-      "source_checksum": "sha256:3bff7cdd0797ec56a92843db44c086f27e5ded2bd7985245f7d14ec130c9d9fa",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "bc7b59d4-483a-4426-b3e4-490d1192a74a",
+      "source_checksum": "sha256:bb40573897d4ee9591562664ad141d835e0a448e4d289c2d9e7f0eb0a88a1d3c",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-6.1-sol",
+      "upstream_model_id": "global.openai.gpt-6.1-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -869,14 +1115,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.2",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "11",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.11",
+      "cache_hit_token_unit_price": "0.1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.75",
-      "id": "2ac580bf-9ae6-4865-be04-848dcf7aa5de",
+      "cache_write_token_unit_price": "2.5",
+      "id": "c5136921-421c-4e0c-8633-3f62b432dfae",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -887,10 +1133,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "4.4",
-            "output_token_unit_price": "16.5",
-            "cache_hit_token_unit_price": "0.22",
-            "cache_write_token_unit_price": "5.5"
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "15",
+            "cache_hit_token_unit_price": "0.2",
+            "cache_write_token_unit_price": "5"
           }
         }
       ],
@@ -902,28 +1148,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.1-sol",
+              "model": "global.openai.gpt-6.1-sol",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.1-sol",
+              "model": "global.openai.gpt-6.1-sol",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.1-sol",
+              "model": "global.openai.gpt-6.1-sol",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.1-sol",
+              "model": "global.openai.gpt-6.1-sol",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -937,23 +1183,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "4.4",
-                "output_token_unit_price": "16.5",
-                "cache_hit_token_unit_price": "0.22",
-                "cache_write_token_unit_price": "5.5"
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "15",
+                "cache_hit_token_unit_price": "0.2",
+                "cache_write_token_unit_price": "5"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "2ac580bf-9ae6-4865-be04-848dcf7aa5de",
-      "source_checksum": "sha256:1e4fc3aba56d4103a1b1f920b4b49b73fcb9d36b3652eed9841b7d7120b28302",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "c5136921-421c-4e0c-8633-3f62b432dfae",
+      "source_checksum": "sha256:c24f90e1c026f0db22ee5e892514908d5a2b4893ae402979444070001ebc82d6",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-6.1-terra",
+      "upstream_model_id": "global.openai.gpt-6.1-terra",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -963,14 +1209,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.1",
+      "input_token_unit_price": "1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5.5",
+      "output_token_unit_price": "5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.055",
+      "cache_hit_token_unit_price": "0.05",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.375",
-      "id": "d54c2f16-47ab-4be1-9c1c-f78f775b087d",
+      "cache_write_token_unit_price": "1.25",
+      "id": "fb3d1c1c-6e81-40fa-969c-41fa27b2a0d9",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -981,10 +1227,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "2.2",
-            "output_token_unit_price": "8.25",
-            "cache_hit_token_unit_price": "0.11",
-            "cache_write_token_unit_price": "2.75"
+            "input_token_unit_price": "2",
+            "output_token_unit_price": "7.5",
+            "cache_hit_token_unit_price": "0.1",
+            "cache_write_token_unit_price": "2.5"
           }
         }
       ],
@@ -996,28 +1242,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.1-terra",
+              "model": "global.openai.gpt-6.1-terra",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.1-terra",
+              "model": "global.openai.gpt-6.1-terra",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.1-terra",
+              "model": "global.openai.gpt-6.1-terra",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.1-terra",
+              "model": "global.openai.gpt-6.1-terra",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -1031,23 +1277,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "2.2",
-                "output_token_unit_price": "8.25",
-                "cache_hit_token_unit_price": "0.11",
-                "cache_write_token_unit_price": "2.75"
+                "input_token_unit_price": "2",
+                "output_token_unit_price": "7.5",
+                "cache_hit_token_unit_price": "0.1",
+                "cache_write_token_unit_price": "2.5"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "d54c2f16-47ab-4be1-9c1c-f78f775b087d",
-      "source_checksum": "sha256:001375bd16aeb357934e81f5b796bf05da449e14fdac6cb41502e4bb219e9d83",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "fb3d1c1c-6e81-40fa-969c-41fa27b2a0d9",
+      "source_checksum": "sha256:afad6f49c72459adddb92c447aa7e3f1b8bf9f47b2cd8c58cc60d6abf3122c72",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-6.2-astra",
+      "upstream_model_id": "global.openai.gpt-6.2-astra",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1057,14 +1303,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "8.8",
+      "input_token_unit_price": "8",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "44",
+      "output_token_unit_price": "40",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.44",
+      "cache_hit_token_unit_price": "0.4",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "11",
-      "id": "b72ca92a-529c-4f02-b8ff-758b9e79efbb",
+      "cache_write_token_unit_price": "10",
+      "id": "6091ed82-56e8-463a-aa17-f0fcea6b634a",
       "effective_from": "2026-11-17T22:58:02.891Z",
       "rules": [
         {
@@ -1075,10 +1321,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "17.6",
-            "output_token_unit_price": "66",
-            "cache_hit_token_unit_price": "0.88",
-            "cache_write_token_unit_price": "22"
+            "input_token_unit_price": "16",
+            "output_token_unit_price": "60",
+            "cache_hit_token_unit_price": "0.8",
+            "cache_write_token_unit_price": "20"
           }
         }
       ],
@@ -1090,28 +1336,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.2-astra",
+              "model": "global.openai.gpt-6.2-astra",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.2-astra",
+              "model": "global.openai.gpt-6.2-astra",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.2-astra",
+              "model": "global.openai.gpt-6.2-astra",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.2-astra",
+              "model": "global.openai.gpt-6.2-astra",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -1125,23 +1371,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "17.6",
-                "output_token_unit_price": "66",
-                "cache_hit_token_unit_price": "0.88",
-                "cache_write_token_unit_price": "22"
+                "input_token_unit_price": "16",
+                "output_token_unit_price": "60",
+                "cache_hit_token_unit_price": "0.8",
+                "cache_write_token_unit_price": "20"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "b72ca92a-529c-4f02-b8ff-758b9e79efbb",
-      "source_checksum": "sha256:c04b7aeec496b13118717bbc238a4f5c571f1c72a62f7c21c59350ebd69b0846",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "6091ed82-56e8-463a-aa17-f0fcea6b634a",
+      "source_checksum": "sha256:5486e45beb2a30d6e76523044b88b15ed5136133d58eff6282607105c50e8e16",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-6.2-sol",
+      "upstream_model_id": "global.openai.gpt-6.2-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1151,14 +1397,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.2",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "11",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.11",
+      "cache_hit_token_unit_price": "0.1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.75",
-      "id": "c51d221b-6d96-43d0-8b82-154f76493b39",
+      "cache_write_token_unit_price": "2.5",
+      "id": "404478f1-4610-4d4c-bb41-d854cc581046",
       "effective_from": "2026-11-17T22:58:02.891Z",
       "rules": [
         {
@@ -1169,10 +1415,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "4.4",
-            "output_token_unit_price": "16.5",
-            "cache_hit_token_unit_price": "0.22",
-            "cache_write_token_unit_price": "5.5"
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "15",
+            "cache_hit_token_unit_price": "0.2",
+            "cache_write_token_unit_price": "5"
           }
         }
       ],
@@ -1184,28 +1430,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.2-sol",
+              "model": "global.openai.gpt-6.2-sol",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.2-sol",
+              "model": "global.openai.gpt-6.2-sol",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.2-sol",
+              "model": "global.openai.gpt-6.2-sol",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-6.2-sol",
+              "model": "global.openai.gpt-6.2-sol",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -1219,23 +1465,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "4.4",
-                "output_token_unit_price": "16.5",
-                "cache_hit_token_unit_price": "0.22",
-                "cache_write_token_unit_price": "5.5"
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "15",
+                "cache_hit_token_unit_price": "0.2",
+                "cache_write_token_unit_price": "5"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "c51d221b-6d96-43d0-8b82-154f76493b39",
-      "source_checksum": "sha256:fbed9651c3a8e04b2063c21b6b61f983138c3addeac26f287719527532ee3c78",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "404478f1-4610-4d4c-bb41-d854cc581046",
+      "source_checksum": "sha256:65507aef570c9e2a37a14cc23ead0569a29f7dfc74fb2455b8a2874248f6d8a9",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-daybreak-blue-5.6-sol",
+      "upstream_model_id": "global.openai.gpt-daybreak-blue-5.6-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1245,14 +1491,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.4",
+      "input_token_unit_price": "4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "22",
+      "output_token_unit_price": "20",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.44",
+      "cache_hit_token_unit_price": "0.4",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.5",
-      "id": "5e8a5a62-de0e-420e-ba35-c5893a3bced7",
+      "cache_write_token_unit_price": "5",
+      "id": "fd7ec523-3eab-467c-ab9b-00d6e6bcd167",
       "effective_from": "2026-11-16T22:16:55.203Z",
       "rules": [
         {
@@ -1263,10 +1509,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "8.8",
-            "output_token_unit_price": "33",
-            "cache_hit_token_unit_price": "0.88",
-            "cache_write_token_unit_price": "11"
+            "input_token_unit_price": "8",
+            "output_token_unit_price": "30",
+            "cache_hit_token_unit_price": "0.8",
+            "cache_write_token_unit_price": "10"
           }
         }
       ],
@@ -1278,28 +1524,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-5.6-sol",
+              "model": "global.openai.gpt-daybreak-blue-5.6-sol",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-5.6-sol",
+              "model": "global.openai.gpt-daybreak-blue-5.6-sol",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-5.6-sol",
+              "model": "global.openai.gpt-daybreak-blue-5.6-sol",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-5.6-sol",
+              "model": "global.openai.gpt-daybreak-blue-5.6-sol",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -1313,23 +1559,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "8.8",
-                "output_token_unit_price": "33",
-                "cache_hit_token_unit_price": "0.88",
-                "cache_write_token_unit_price": "11"
+                "input_token_unit_price": "8",
+                "output_token_unit_price": "30",
+                "cache_hit_token_unit_price": "0.8",
+                "cache_write_token_unit_price": "10"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "5e8a5a62-de0e-420e-ba35-c5893a3bced7",
-      "source_checksum": "sha256:cd868bcb9f95edec15444e6f3c08286e08a0828e61ce84191bbca94b5269305e",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "fd7ec523-3eab-467c-ab9b-00d6e6bcd167",
+      "source_checksum": "sha256:e211cd6706a95c76ecf38e8531f7b45a70eca04303dc05620bd70580093e7e1c",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-daybreak-blue-6-luna",
+      "upstream_model_id": "global.openai.gpt-daybreak-blue-6-luna",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1339,14 +1585,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.11",
+      "input_token_unit_price": "0.1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.55",
+      "output_token_unit_price": "0.5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.011",
+      "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.1375",
-      "id": "5edc8a9a-bf89-40c3-93fd-ad5d5a6de895",
+      "cache_write_token_unit_price": "0.125",
+      "id": "32a8fb78-72f3-4c36-aa77-9da50b05039c",
       "effective_from": "2026-12-02T04:39:06.705Z",
       "rules": [
         {
@@ -1357,10 +1603,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "0.22",
-            "output_token_unit_price": "0.825",
-            "cache_hit_token_unit_price": "0.022",
-            "cache_write_token_unit_price": "0.275"
+            "input_token_unit_price": "0.2",
+            "output_token_unit_price": "0.75",
+            "cache_hit_token_unit_price": "0.02",
+            "cache_write_token_unit_price": "0.25"
           }
         }
       ],
@@ -1372,28 +1618,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-6-luna",
+              "model": "global.openai.gpt-daybreak-blue-6-luna",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-6-luna",
+              "model": "global.openai.gpt-daybreak-blue-6-luna",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-6-luna",
+              "model": "global.openai.gpt-daybreak-blue-6-luna",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-6-luna",
+              "model": "global.openai.gpt-daybreak-blue-6-luna",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -1407,23 +1653,23 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "0.22",
-                "output_token_unit_price": "0.825",
-                "cache_hit_token_unit_price": "0.022",
-                "cache_write_token_unit_price": "0.275"
+                "input_token_unit_price": "0.2",
+                "output_token_unit_price": "0.75",
+                "cache_hit_token_unit_price": "0.02",
+                "cache_write_token_unit_price": "0.25"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "5edc8a9a-bf89-40c3-93fd-ad5d5a6de895",
-      "source_checksum": "sha256:0cfcd1e3623eb1035af18daa457eaa546ed8f4ff009b4f0cd8c52727c1342069",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "32a8fb78-72f3-4c36-aa77-9da50b05039c",
+      "source_checksum": "sha256:0530a525f28d29af578727354e43406969a2d461827fa348821a04db659df4f9",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.openai.gpt-daybreak-blue-6-sol",
+      "upstream_model_id": "global.openai.gpt-daybreak-blue-6-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1433,14 +1679,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.2",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "11",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.22",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.75",
-      "id": "51ca558c-67ab-4131-adb6-c174ce22a01b",
+      "cache_write_token_unit_price": "2.5",
+      "id": "eca125c6-0ae3-486d-9ec2-43834aa2a129",
       "effective_from": "2026-12-02T04:39:06.705Z",
       "rules": [
         {
@@ -1451,10 +1697,10 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "4.4",
-            "output_token_unit_price": "16.5",
-            "cache_hit_token_unit_price": "0.44",
-            "cache_write_token_unit_price": "5.5"
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "15",
+            "cache_hit_token_unit_price": "0.4",
+            "cache_write_token_unit_price": "5"
           }
         }
       ],
@@ -1466,28 +1712,28 @@
             "input": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-6-sol",
+              "model": "global.openai.gpt-daybreak-blue-6-sol",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-6-sol",
+              "model": "global.openai.gpt-daybreak-blue-6-sol",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-6-sol",
+              "model": "global.openai.gpt-daybreak-blue-6-sol",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "bedrock_converse",
-              "model": "us.openai.gpt-daybreak-blue-6-sol",
+              "model": "global.openai.gpt-daybreak-blue-6-sol",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -1501,247 +1747,19 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "4.4",
-                "output_token_unit_price": "16.5",
-                "cache_hit_token_unit_price": "0.44",
-                "cache_write_token_unit_price": "5.5"
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "15",
+                "cache_hit_token_unit_price": "0.4",
+                "cache_write_token_unit_price": "5"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "51ca558c-67ab-4131-adb6-c174ce22a01b",
-      "source_checksum": "sha256:1e2ba4481840921cccea333c8aeb97d37defa7bfeeda46f09a5620f159ba0b81",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "bedrock_converse",
-      "upstream_model_id": "us.zai.glm-5.3",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.848",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5.808",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.3432",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.31",
-      "id": "1fcbfd75-577d-4bae-a4f9-1fa142b09448",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "bedrock_converse",
-              "model": "us.zai.glm-5.3",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "bedrock_converse",
-              "model": "us.zai.glm-5.3",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "bedrock_converse",
-              "model": "us.zai.glm-5.3",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "bedrock_converse",
-              "model": "us.zai.glm-5.3",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "1fcbfd75-577d-4bae-a4f9-1fa142b09448",
-      "source_checksum": "sha256:504d5f96d28bd9ca35bd3df6a9ff01707764cbd6e6957f5f55234a3d5d0907cb",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "bedrock_mantle",
-      "upstream_model_id": "anthropic.claude-fable-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "11",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "55",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1.1",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "13.75",
-      "id": "da1fae92-bab5-4714-8a63-db643379ff47",
-      "effective_from": "2026-11-17T14:36:50.583Z",
-      "rules": [
-        {
-          "when": {
-            "cache_write_ttl_seconds": 3600
-          },
-          "overrides": {
-            "cache_write_token_unit_price": "22"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-17T14:36:50.583Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "bedrock_mantle",
-              "model": "anthropic.claude-fable-5",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "bedrock_mantle",
-              "model": "anthropic.claude-fable-5",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "bedrock_mantle",
-              "model": "anthropic.claude-fable-5",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "bedrock_mantle",
-              "model": "anthropic.claude-fable-5",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "cache_write_ttl_seconds": 3600
-              },
-              "overrides": {
-                "cache_write_token_unit_price": "22"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "da1fae92-bab5-4714-8a63-db643379ff47",
-      "source_checksum": "sha256:82b515a00e88624086210f958bdd1cc2ef0d32fb5b98b92f558365e6414f7f00",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "bedrock_mantle",
-      "upstream_model_id": "anthropic.claude-haiku-4-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.1",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.11",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.375",
-      "id": "1f9b35ea-c870-481a-ab0d-8a10c70f8c3f",
-      "effective_from": "2026-11-17T14:36:50.583Z",
-      "rules": [
-        {
-          "when": {
-            "cache_write_ttl_seconds": 3600
-          },
-          "overrides": {
-            "cache_write_token_unit_price": "2.2"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-17T14:36:50.583Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "bedrock_mantle",
-              "model": "anthropic.claude-haiku-4-5",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "bedrock_mantle",
-              "model": "anthropic.claude-haiku-4-5",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "bedrock_mantle",
-              "model": "anthropic.claude-haiku-4-5",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "bedrock_mantle",
-              "model": "anthropic.claude-haiku-4-5",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "cache_write_ttl_seconds": 3600
-              },
-              "overrides": {
-                "cache_write_token_unit_price": "2.2"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "1f9b35ea-c870-481a-ab0d-8a10c70f8c3f",
-      "source_checksum": "sha256:a5138da9a75dc1b592cb653f544ab8e254066396f6a486db4f048e0de87cb352",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "eca125c6-0ae3-486d-9ec2-43834aa2a129",
+      "source_checksum": "sha256:8fb8f2cb47b2e37ba101f864292cd256563493e1e439a2d47e056236639f6592",
+      "source_version": "2026-12-03.1"
     }
   ]
 }

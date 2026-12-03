@@ -18,8 +18,8 @@
   "cache_hit_token_unit_price": "0.05",
   "cache_write_token_unit_size": 1000000,
   "cache_write_token_unit_price": "1.25",
-  "id": "0a5fdd2e-f981-4e36-84f6-b15008afb67c",
-  "effective_from": "2026-10-31T02:01:38.612Z",
+  "id": "6d01e279-90e8-460b-a752-d167d4a19b9e",
+  "effective_from": "2026-12-03T05:12:50.585Z",
   "rules": [
     {
       "when": {
@@ -34,12 +34,32 @@
         "cache_hit_token_unit_price": "0.1",
         "cache_write_token_unit_price": "2.5"
       }
+    },
+    {
+      "when": {
+        "cache_write_ttl_seconds": 43200
+      },
+      "overrides": {
+        "cache_write_token_unit_price": "2.5"
+      }
+    },
+    {
+      "when": {
+        "input_tokens": {
+          "operator": "gt",
+          "value": 272000
+        },
+        "cache_write_ttl_seconds": 43200
+      },
+      "overrides": {
+        "cache_write_token_unit_price": "5"
+      }
     }
   ],
   "extensions": {
     "source": "community_pricing",
     "price_sync": {
-      "synced_at": "2026-10-31T02:01:38.612Z",
+      "synced_at": "2026-12-03T05:12:50.585Z",
       "meters": {
         "input": {
           "source": "models.dev",
@@ -83,6 +103,26 @@
             "output_token_unit_price": "7.5",
             "cache_hit_token_unit_price": "0.1",
             "cache_write_token_unit_price": "2.5"
+          }
+        },
+        {
+          "when": {
+            "cache_write_ttl_seconds": 43200
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "2.5"
+          }
+        },
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            },
+            "cache_write_ttl_seconds": 43200
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "5"
           }
         }
       ]

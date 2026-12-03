@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-02.1",
+  "catalog_version": "2026-12-03.1",
   "currency_code": "USD",
   "page": 53,
-  "cursor": "YWZ0ZXI6ZjU5MzYwOGMtYjJkNC00YjE4LWE5NjAtNDJkMTIzZTlhNjYy",
-  "next_cursor": "YWZ0ZXI6MDE4YTUzZmQtZGNkNy00M2JmLTg1N2YtY2UzOGZjYTc0ODgx",
+  "cursor": "YWZ0ZXI6M2NiY2ZlOGUtZTkyNy00MDE0LThkYzYtOTI5ZWI3YjY5ODQx",
+  "next_cursor": "YWZ0ZXI6ZGE0NTZjM2YtMWQwOS00ZjVmLTg5ZGMtZDc2NTY4YzU1OGJi",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/54.json",
   "rules": [
     {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "qwen/qwen3.6-plus",
+      "provider_code": "coralbricks",
+      "upstream_model_id": "deepseek-v4.1-flash-fast-fp4",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,91 +19,61 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.32",
+      "input_token_unit_price": "0.01",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.88",
+      "output_token_unit_price": "1.2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.032",
+      "cache_hit_token_unit_price": "0",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.4",
-      "id": "ec705d53-15de-4974-a7aa-80b22617d40e",
+      "cache_write_token_unit_price": "0.09",
+      "id": "8e698e2b-b3c8-4c02-8940-bacaa5935f74",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 256000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "1.25",
-            "output_token_unit_price": "7.5",
-            "cache_hit_token_unit_price": "0.124",
-            "cache_write_token_unit_price": "1.57"
-          }
-        }
-      ],
+      "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
           "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.6-plus",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "deepseek-v4.1-flash-fast-fp4",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.6-plus",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "deepseek-v4.1-flash-fast-fp4",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.6-plus",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "deepseek-v4.1-flash-fast-fp4",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.6-plus",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "deepseek-v4.1-flash-fast-fp4",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 256000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "1.25",
-                "output_token_unit_price": "7.5",
-                "cache_hit_token_unit_price": "0.124",
-                "cache_write_token_unit_price": "1.57"
-              }
-            }
-          ]
+          "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "ec705d53-15de-4974-a7aa-80b22617d40e",
-      "source_checksum": "sha256:74b9e44ef26e99b2a33988e4bfa57481ad4559da7ff61df5a5ab38f17022e990",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "8e698e2b-b3c8-4c02-8940-bacaa5935f74",
+      "source_checksum": "sha256:996562038432e8129dce8fe36ccfed554a6bbb3b1267055f55f3ff7b007389fc",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "qwen/qwen3.7-flash",
+      "provider_code": "coralbricks",
+      "upstream_model_id": "glm-5.3",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -113,119 +83,61 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.04",
+      "input_token_unit_price": "1.12",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.13",
+      "output_token_unit_price": "4.4",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.01",
+      "cache_hit_token_unit_price": "0",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.04",
-      "id": "66d420fc-c9f7-42c8-a613-2fd69a5f5a41",
+      "cache_write_token_unit_price": "1.68",
+      "id": "dfcf61b3-ccdd-4003-a7e9-b5fd12c4be43",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 32000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.1",
-            "output_token_unit_price": "0.37",
-            "cache_hit_token_unit_price": "0.02",
-            "cache_write_token_unit_price": "0.12"
-          }
-        },
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 256000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.19",
-            "output_token_unit_price": "0.74",
-            "cache_hit_token_unit_price": "0.04",
-            "cache_write_token_unit_price": "0.24"
-          }
-        }
-      ],
+      "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
           "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 32000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.1",
-                "output_token_unit_price": "0.37",
-                "cache_hit_token_unit_price": "0.02",
-                "cache_write_token_unit_price": "0.12"
-              }
-            },
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 256000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.19",
-                "output_token_unit_price": "0.74",
-                "cache_hit_token_unit_price": "0.04",
-                "cache_write_token_unit_price": "0.24"
-              }
-            }
-          ]
+          "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "66d420fc-c9f7-42c8-a613-2fd69a5f5a41",
-      "source_checksum": "sha256:629b5723f54cd5bf73a8d37edc3ef2dd599d6a5f2b7f8afa2e24e5b5939b81e8",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "dfcf61b3-ccdd-4003-a7e9-b5fd12c4be43",
+      "source_checksum": "sha256:3d6aa1a12ac84fc65e1fa3a39b0da391c217af2bab09d134bd3e6ee8cb1f2e2f",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "qwen/qwen3.7-max",
+      "provider_code": "coralbricks",
+      "upstream_model_id": "glm-5.3-fast",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -235,14 +147,910 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.88",
+      "input_token_unit_price": "1.12",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5.63",
+      "output_token_unit_price": "4.4",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.375",
+      "cache_hit_token_unit_price": "0",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.35",
-      "id": "d2f08b90-10d7-4f00-9997-1c8d83cff361",
+      "cache_write_token_unit_price": "1.68",
+      "id": "7309845e-6a1e-4636-b2d5-a5264fb3c4b0",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3-fast",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3-fast",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3-fast",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3-fast",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "7309845e-6a1e-4636-b2d5-a5264fb3c4b0",
+      "source_checksum": "sha256:1590096f3db17ac3c85101e8855ec5e83b5b806f42fbab60a4454a67250d9eb2",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "coralbricks",
+      "upstream_model_id": "glm-5.3-fp4",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.12",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "4.4",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.68",
+      "id": "383b5c6e-0057-4789-824a-1251bc46b1d9",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3-fp4",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3-fp4",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3-fp4",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "coralbricks",
+              "model": "glm-5.3-fp4",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "383b5c6e-0057-4789-824a-1251bc46b1d9",
+      "source_checksum": "sha256:355ec4cf8da5ba1a995a90498e28fb7ae7b56edfb6b437f6c404e4d3b614c37e",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-4-5-sonnet",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3.411",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "17.058",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.341",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "4.264",
+      "id": "11faff8a-c543-40f9-85ea-3e576ceb5bcd",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-4-5-sonnet",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-4-5-sonnet",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-4-5-sonnet",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-4-5-sonnet",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "11faff8a-c543-40f9-85ea-3e576ceb5bcd",
+      "source_checksum": "sha256:0e8a4f40a3311f16ab54418535ca31bce5c121334ea574737cfa458eab35bd4b",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-4-6-sonnet",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3.411",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "17.058",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.341",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "4.264",
+      "id": "e6557a9c-a790-492c-a42b-3a91df0b8525",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-4-6-sonnet",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-4-6-sonnet",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-4-6-sonnet",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-4-6-sonnet",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "e6557a9c-a790-492c-a42b-3a91df0b8525",
+      "source_checksum": "sha256:4f8d2918124703d617b029e6b5b69d2265da1f32b2054d73f72e94df9ad1aceb",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-haiku-4-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.137",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "5.687",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.114",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.421",
+      "id": "0c3ca64b-33b4-4a4d-9dd8-02c3b08a89bf",
+      "effective_from": "2026-11-19T13:26:45.505Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-19T13:26:45.505Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-haiku-4-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-haiku-4-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-haiku-4-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-haiku-4-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "0c3ca64b-33b4-4a4d-9dd8-02c3b08a89bf",
+      "source_checksum": "sha256:4e204feba27dff513e357e21bb38c62d6c62ea1994b2bb8d0c673d28b3a25532",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-haiku-5.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.114",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.569",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.011",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.143",
+      "id": "2cc08c9e-1634-41f1-bf13-6f9e3f8cf72e",
+      "effective_from": "2026-11-19T13:26:45.505Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-19T13:26:45.505Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-haiku-5.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-haiku-5.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-haiku-5.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-haiku-5.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "2cc08c9e-1634-41f1-bf13-6f9e3f8cf72e",
+      "source_checksum": "sha256:0e4d3bb31b710e72154c4888bc230aed88b2662772d7a390ba5cd678b5c8f510",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-opus-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5.687",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "28.436",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.569",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "7.108",
+      "id": "38bb05dd-f5d5-4c37-9def-b850adf67c0b",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "38bb05dd-f5d5-4c37-9def-b850adf67c0b",
+      "source_checksum": "sha256:8120dc7fa86ae4a8b975297130808d09d3f8e40d17b168145503aab537642618",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-opus-5.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "4.548",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "22.743",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.227",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "5.686",
+      "id": "38982e2a-1e7f-48ca-be1b-4c9ae0c1649a",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus-5.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus-5.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus-5.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus-5.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "38982e2a-1e7f-48ca-be1b-4c9ae0c1649a",
+      "source_checksum": "sha256:c37557a67957ac5e7a15ebbbef5da1a9290a911a0c0b0bcba558a7588e309f8e",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-opus4-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5.687",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "28.436",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.569",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "7.108",
+      "id": "95f95573-a611-4450-843e-031fc6f54ab1",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "95f95573-a611-4450-843e-031fc6f54ab1",
+      "source_checksum": "sha256:553ebd27c2684902343572fb74e02c3b6dfd80ac43d61836d403197d814b7fe3",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-opus4-6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5.687",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "28.436",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.569",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "7.108",
+      "id": "7e782458-efae-4ec7-998b-b32a064b62c5",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "7e782458-efae-4ec7-998b-b32a064b62c5",
+      "source_checksum": "sha256:aa5b6add8a0a832c710bc9961573d6562d0eacb36bd1116d397e219a09e5d131",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-opus4-7",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5.687",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "28.436",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.569",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "7.108",
+      "id": "6b027c84-21b4-4b05-a05d-966bb0e31ce4",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-7",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-7",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-7",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-7",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "6b027c84-21b4-4b05-a05d-966bb0e31ce4",
+      "source_checksum": "sha256:2843afcb77830e95e208d4ce6b41689156d571f40c49249b4432c8068d781acc",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-opus4-8",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5.687",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "28.436",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.569",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "7.108",
+      "id": "2937ea75-027f-4849-95d1-2bd7dfe28cf6",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-8",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-8",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-8",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-opus4-8",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "2937ea75-027f-4849-95d1-2bd7dfe28cf6",
+      "source_checksum": "sha256:a519810f1f92d5a3f9cbd743489bea902a639e505762e8b0398d83b8c35b48b4",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-sonnet-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2.275",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "11.372",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.227",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.844",
+      "id": "0c4a7a06-e8e5-48e3-9bb1-cf811ccd2de9",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-sonnet-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-sonnet-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-sonnet-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-sonnet-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "0c4a7a06-e8e5-48e3-9bb1-cf811ccd2de9",
+      "source_checksum": "sha256:17b5d7d2b2fd7f0be063d74580bab5acdd3021b0edd7186694ac6a98aa1d543a",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "claude-sonnet-5.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2.275",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "11.372",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.114",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.842",
+      "id": "44de8129-b5c0-48a1-958b-a0e7090fcd18",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-sonnet-5.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-sonnet-5.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-sonnet-5.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "cortecs",
+              "model": "claude-sonnet-5.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "44de8129-b5c0-48a1-958b-a0e7090fcd18",
+      "source_checksum": "sha256:c6805683157f668737bb188c4ecc523ebd30c821e79b33d83244c9c1d5a991c7",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "cortecs",
+      "upstream_model_id": "gemini-2.5-flash",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.299",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "2.491",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.029",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.097",
+      "id": "748d9bbc-b62f-4b8b-91a3-128730e31103",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -252,29 +1060,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-max",
+              "provider": "cortecs",
+              "model": "gemini-2.5-flash",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-max",
+              "provider": "cortecs",
+              "model": "gemini-2.5-flash",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-max",
+              "provider": "cortecs",
+              "model": "gemini-2.5-flash",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-max",
+              "provider": "cortecs",
+              "model": "gemini-2.5-flash",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -283,13 +1091,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "d2f08b90-10d7-4f00-9997-1c8d83cff361",
-      "source_checksum": "sha256:ca716ded49bca2fc692395b8a638823578f8535533a33eab04e51e213d073f73",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "748d9bbc-b62f-4b8b-91a3-128730e31103",
+      "source_checksum": "sha256:a9cdb416ba2782cbee62ae8759ee0a07b65c8cd24058181dcd7ff844f0e89aa6",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "qwen/qwen3.7-plus",
+      "provider_code": "cortecs",
+      "upstream_model_id": "gemini-2.5-pro",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -299,108 +1107,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.32",
+      "input_token_unit_price": "1.495",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.25",
+      "output_token_unit_price": "9.964",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.032",
+      "cache_hit_token_unit_price": "0.242",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.4",
-      "id": "a1cc89d0-d16e-4232-8eb5-b59cb062d897",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 256000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.96",
-            "output_token_unit_price": "3.75",
-            "cache_hit_token_unit_price": "0.096",
-            "cache_write_token_unit_price": "1.2"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-plus",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-plus",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-plus",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.7-plus",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 256000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.96",
-                "output_token_unit_price": "3.75",
-                "cache_hit_token_unit_price": "0.096",
-                "cache_write_token_unit_price": "1.2"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "a1cc89d0-d16e-4232-8eb5-b59cb062d897",
-      "source_checksum": "sha256:c80c629f1bd306df70dec9d5311d453281f05cbacfca6283b1c0a8e9c5292525",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "qwen/qwen3.8-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.13",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.43",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.016",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.2",
-      "id": "2bb7d34c-4db4-41c8-adb7-599588ebf690",
+      "cache_write_token_unit_price": "0.434",
+      "id": "35b92c85-0aa1-4284-90a7-393c8de26db6",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -410,29 +1124,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-flash",
+              "provider": "cortecs",
+              "model": "gemini-2.5-pro",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-flash",
+              "provider": "cortecs",
+              "model": "gemini-2.5-pro",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-flash",
+              "provider": "cortecs",
+              "model": "gemini-2.5-pro",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-flash",
+              "provider": "cortecs",
+              "model": "gemini-2.5-pro",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -441,13 +1155,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "2bb7d34c-4db4-41c8-adb7-599588ebf690",
-      "source_checksum": "sha256:68511b655b5e10bdd29de5241f52baa46799ebc45c776d7b4f35ec66934acea4",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "35b92c85-0aa1-4284-90a7-393c8de26db6",
+      "source_checksum": "sha256:2400f992003878f52446ee2882c797508e2ce5b337d595e94d8ad2665cddaa0f",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "qwen/qwen3.8-max",
+      "provider_code": "cortecs",
+      "upstream_model_id": "gemini-3.1-flash-lite",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -457,14 +1171,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.88",
+      "input_token_unit_price": "0.272",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5.63",
+      "output_token_unit_price": "1.631",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.23",
+      "cache_hit_token_unit_price": "0.025",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.35",
-      "id": "cac19921-5ea0-44b5-8a2f-966311406a80",
+      "cache_write_token_unit_price": "0.082",
+      "id": "77d8cbd4-aba7-4297-bfd0-16f159ecb8ff",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -474,29 +1188,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-max",
+              "provider": "cortecs",
+              "model": "gemini-3.1-flash-lite",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-max",
+              "provider": "cortecs",
+              "model": "gemini-3.1-flash-lite",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-max",
+              "provider": "cortecs",
+              "model": "gemini-3.1-flash-lite",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-max",
+              "provider": "cortecs",
+              "model": "gemini-3.1-flash-lite",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -505,13 +1219,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "cac19921-5ea0-44b5-8a2f-966311406a80",
-      "source_checksum": "sha256:a8d2ad979c1ff8a2c6377ae0772c9633ded044ab0edaa2028270d3368de0e07e",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "77d8cbd4-aba7-4297-bfd0-16f159ecb8ff",
+      "source_checksum": "sha256:1fda08b783ea7450e4f60c6293377affc5d0faf476d2987ef5169b94c04b4f97",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "qwen/qwen3.8-omni-flash",
+      "provider_code": "cortecs",
+      "upstream_model_id": "gemini-3.5-flash",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -521,804 +1235,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.13",
+      "input_token_unit_price": "1.649",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.43",
+      "output_token_unit_price": "9.899",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.016",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.13",
-      "id": "e7329059-e93d-401e-9587-2b1f55abff9d",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-omni-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-omni-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-omni-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen3.8-omni-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "e7329059-e93d-401e-9587-2b1f55abff9d",
-      "source_checksum": "sha256:486a238252ca1c5e2a39af5a8c86ebe39c76271dfe1f97f591dd0da44cc21112",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "qwen/qwen4-max",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.6",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "4.8",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.08",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2",
-      "id": "729ce848-9369-4c48-89d0-a5c1b938f8e3",
-      "effective_from": "2026-11-16T22:16:55.203Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-16T22:16:55.203Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen4-max",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen4-max",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen4-max",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "qwen/qwen4-max",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "729ce848-9369-4c48-89d0-a5c1b938f8e3",
-      "source_checksum": "sha256:4540c80875aaf2b073014e97114bd81ab78c791a6e11b251eb353090dd52b670",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "tencent/hy3",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.16",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.64",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.04",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.16",
-      "id": "764dec3c-7eee-40a0-9984-42d624bc27ec",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy3",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy3",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy3",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy3",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "764dec3c-7eee-40a0-9984-42d624bc27ec",
-      "source_checksum": "sha256:f8d27b316e469e86e638a0a0a9f894044d9fc81c725e308dab85c53e80c759f8",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "tencent/hy4",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.96",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.88",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.048",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.96",
-      "id": "8953fdc4-b164-4a1d-a676-0ed301fb3ff3",
-      "effective_from": "2026-11-10T10:02:08.968Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-10T10:02:08.968Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy4",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy4",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy4",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy4",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "8953fdc4-b164-4a1d-a676-0ed301fb3ff3",
-      "source_checksum": "sha256:67e3598886ea8061a9c5fc85471d649699707b1c999b9e5995d8e5061e0a6d4c",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "tencent/hy4-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.08",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.32",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0032",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.08",
-      "id": "8f660f08-6c41-4fbc-860f-823b518f22a0",
-      "effective_from": "2026-11-16T22:16:55.203Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-16T22:16:55.203Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy4-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy4-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy4-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "tencent/hy4-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "8f660f08-6c41-4fbc-860f-823b518f22a0",
-      "source_checksum": "sha256:acf594d6c11ba9780d54e3962dfc43eb7549545531959f537049bd8a4a72eca1",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "x-ai/grok-4.3",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.25",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.25",
-      "id": "820354f3-c98d-4c35-82b5-5e0c0b07eb2b",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 200000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "2.5",
-            "output_token_unit_price": "5",
-            "cache_hit_token_unit_price": "0.4",
-            "cache_write_token_unit_price": "2.5"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.3",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.3",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.3",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.3",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 200000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "2.5",
-                "output_token_unit_price": "5",
-                "cache_hit_token_unit_price": "0.4",
-                "cache_write_token_unit_price": "2.5"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "820354f3-c98d-4c35-82b5-5e0c0b07eb2b",
-      "source_checksum": "sha256:4e18561e12f13e46992818ffa5241dc0701b59480dbfcf47568bf409edb1843e",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "x-ai/grok-4.5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "6",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.3",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2",
-      "id": "e67ae3e7-d5b4-4fa6-b869-d4b71f15eb5c",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 200000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "4",
-            "output_token_unit_price": "12",
-            "cache_hit_token_unit_price": "0.6",
-            "cache_write_token_unit_price": "4"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 200000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "4",
-                "output_token_unit_price": "12",
-                "cache_hit_token_unit_price": "0.6",
-                "cache_write_token_unit_price": "4"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "e67ae3e7-d5b4-4fa6-b869-d4b71f15eb5c",
-      "source_checksum": "sha256:d5beca8be21fe595df1d1ca2d8cb33e0abb197d848e103cea423f98dbbb9e7f9",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "x-ai/grok-4.6",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "6",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2",
-      "id": "ac30ad1e-3300-4317-afb3-a96399b6a8b8",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 200000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "4",
-            "output_token_unit_price": "12",
-            "cache_hit_token_unit_price": "1",
-            "cache_write_token_unit_price": "4"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.6",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.6",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.6",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.6",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 200000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "4",
-                "output_token_unit_price": "12",
-                "cache_hit_token_unit_price": "1",
-                "cache_write_token_unit_price": "4"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "ac30ad1e-3300-4317-afb3-a96399b6a8b8",
-      "source_checksum": "sha256:7b72af9e3eba12c64829dcf1763b3192cc85072264c348c433f4587174cd18e2",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "x-ai/grok-4.7",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "6",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2",
-      "id": "e7966b57-c47f-4925-afe1-d006cace2486",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 200000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "4",
-            "output_token_unit_price": "12",
-            "cache_hit_token_unit_price": "1",
-            "cache_write_token_unit_price": "4"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.7",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.7",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.7",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-4.7",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 200000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "4",
-                "output_token_unit_price": "12",
-                "cache_hit_token_unit_price": "1",
-                "cache_write_token_unit_price": "4"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "e7966b57-c47f-4925-afe1-d006cace2486",
-      "source_checksum": "sha256:4a7fcc79173970e97a0e9a02a357a8010e88ab094490407b4698383d7269d8be",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "x-ai/grok-build-0.1",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
+      "cache_hit_token_unit_price": "0.165",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "1",
-      "id": "7ecc4509-ec30-4391-9880-2a2fc9b687b5",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 200000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "2",
-            "output_token_unit_price": "4",
-            "cache_hit_token_unit_price": "0.4",
-            "cache_write_token_unit_price": "2"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-build-0.1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-build-0.1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-build-0.1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "x-ai/grok-build-0.1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 200000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "2",
-                "output_token_unit_price": "4",
-                "cache_hit_token_unit_price": "0.4",
-                "cache_write_token_unit_price": "2"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "7ecc4509-ec30-4391-9880-2a2fc9b687b5",
-      "source_checksum": "sha256:8a3f7d1b1fa9e9af2bc6d2287444a961b26060e5921b82ccbc972c9344c8c9e2",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "xiaomi/mimo-v2.6-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.16",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.32",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.004",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.16",
-      "id": "861933cb-43a3-431e-ad83-e38c1f566a02",
+      "id": "da456c3f-1d09-4f5f-89dc-d76568c558bb",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -1328,29 +1252,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "xiaomi/mimo-v2.6-flash",
+              "provider": "cortecs",
+              "model": "gemini-3.5-flash",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "xiaomi/mimo-v2.6-flash",
+              "provider": "cortecs",
+              "model": "gemini-3.5-flash",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "xiaomi/mimo-v2.6-flash",
+              "provider": "cortecs",
+              "model": "gemini-3.5-flash",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "xiaomi/mimo-v2.6-flash",
+              "provider": "cortecs",
+              "model": "gemini-3.5-flash",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -1359,261 +1283,9 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "861933cb-43a3-431e-ad83-e38c1f566a02",
-      "source_checksum": "sha256:38cd75b2f1b44273149ef8bee4ca47103354eb636c66b73723ce2e2b7bcc7a15",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "xiaomi/mimo-v2.6-pro",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.47",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.94",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.005",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.47",
-      "id": "c2d0b409-f938-4213-9d26-febd9b762514",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "xiaomi/mimo-v2.6-pro",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "xiaomi/mimo-v2.6-pro",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "xiaomi/mimo-v2.6-pro",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "xiaomi/mimo-v2.6-pro",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "c2d0b409-f938-4213-9d26-febd9b762514",
-      "source_checksum": "sha256:d39dee82936c50049efd9c0c86843eca293f73b93cd425b66a564ea8c24edb3b",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "z-ai/glm-4.7",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.47",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.16",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.1",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.47",
-      "id": "78103de2-39fb-4871-bb36-9ba01912d956",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 32000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.62",
-            "output_token_unit_price": "2.47",
-            "cache_hit_token_unit_price": "0.13",
-            "cache_write_token_unit_price": "0.62"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "z-ai/glm-4.7",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "z-ai/glm-4.7",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "z-ai/glm-4.7",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "z-ai/glm-4.7",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 32000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.62",
-                "output_token_unit_price": "2.47",
-                "cache_hit_token_unit_price": "0.13",
-                "cache_write_token_unit_price": "0.62"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "78103de2-39fb-4871-bb36-9ba01912d956",
-      "source_checksum": "sha256:5cfffc629b7ff5536605d01ddd97076fb7952440ce3e3d498d1729bb53687f38",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "crossmodel",
-      "upstream_model_id": "z-ai/glm-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.6",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.16",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.6",
-      "id": "018a53fd-dcd7-43bf-857f-ce38fca74881",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 32000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.8",
-            "output_token_unit_price": "3.4",
-            "cache_hit_token_unit_price": "0.2",
-            "cache_write_token_unit_price": "0.8"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "z-ai/glm-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "z-ai/glm-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "z-ai/glm-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "crossmodel",
-              "model": "z-ai/glm-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 32000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.8",
-                "output_token_unit_price": "3.4",
-                "cache_hit_token_unit_price": "0.2",
-                "cache_write_token_unit_price": "0.8"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "018a53fd-dcd7-43bf-857f-ce38fca74881",
-      "source_checksum": "sha256:e77f4770554080ecaf3d58ccef4cdf7bc7a2a48c5d9ccbb25630c49f5fdc2a6a",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "da456c3f-1d09-4f5f-89dc-d76568c558bb",
+      "source_checksum": "sha256:375523b437e4a3a451943370fad5ee30172cf87f12a5c66dca080d0d5ae2cf6f",
+      "source_version": "2026-12-03.1"
     }
   ]
 }

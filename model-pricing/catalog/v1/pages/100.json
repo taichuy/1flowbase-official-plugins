@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-02.1",
+  "catalog_version": "2026-12-03.1",
   "currency_code": "USD",
   "page": 100,
-  "cursor": "YWZ0ZXI6ZWQ2Mjg1M2UtZjlkZC00NmVhLWJhZjktNzlhM2RiOGY5NDBl",
-  "next_cursor": "YWZ0ZXI6MzBlOWMyYzktYzY0Yy00MTE2LWIzYzUtMTA3MGUyYmVlZjVl",
+  "cursor": "YWZ0ZXI6OWRkYTM0NzItYmQ2ZC00NTFlLWJiY2QtNWEwMTcyZTc2NTY0",
+  "next_cursor": "YWZ0ZXI6ODUyY2FjNDktYTNhZi00ODY2LTkzOTItM2I2OWMzYWY1MjZm",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/101.json",
   "rules": [
     {
-      "provider_code": "minimax",
-      "upstream_model_id": "MiniMax-M2.5-lightning",
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "vertex-anthropic/claude-sonnet-4-6",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,14 +19,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.3",
+      "input_token_unit_price": "3",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.4",
+      "output_token_unit_price": "15",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
+      "cache_hit_token_unit_price": "0.3",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "97e9e745-5978-4b15-9ced-ab92cd781486",
+      "cache_write_token_unit_price": "3.75",
+      "id": "6860455e-d941-445a-88d2-fbf05d922a58",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -35,45 +35,45 @@
           "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
-              "source": "litellm",
-              "provider": "minimax",
-              "model": "MiniMax-M2.5-lightning",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-4-6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
             },
             "output": {
-              "source": "litellm",
-              "provider": "minimax",
-              "model": "MiniMax-M2.5-lightning",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-4-6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
             },
             "cache_hit": {
-              "source": "litellm",
-              "provider": "minimax",
-              "model": "MiniMax-M2.5-lightning",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-4-6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
             },
             "cache_write": {
-              "source": "litellm",
-              "provider": "minimax",
-              "model": "MiniMax-M2.5-lightning",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-4-6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "97e9e745-5978-4b15-9ced-ab92cd781486",
-      "source_checksum": "sha256:b41d886bfe996da935da66a03946f3b0255c1795e21011380dd738a682405069",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "6860455e-d941-445a-88d2-fbf05d922a58",
+      "source_checksum": "sha256:123beb17effa3581b431eca5ea27ea5dbb953891c460ce2d2ef4b2fc40fd6e25",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "minimax",
-      "upstream_model_id": "MiniMax-M2.7",
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "vertex-anthropic/claude-sonnet-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -83,16 +83,1021 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.3",
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "id": "8e01d560-450a-4748-90c5-3eaceda02b85",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "8e01d560-450a-4748-90c5-3eaceda02b85",
+      "source_checksum": "sha256:5fa8f898d6929e39349b017beaf9b5b31be7c2dddc7ec3f4e3bfd4fd64799a3d",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "vertex-anthropic/claude-sonnet-5-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "id": "68b6b82f-e82f-4460-9dd5-2bc3b95762f2",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-17T22:58:02.891Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-5-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-5-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-5-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "vertex-anthropic/claude-sonnet-5-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "68b6b82f-e82f-4460-9dd5-2bc3b95762f2",
+      "source_checksum": "sha256:abc45937ff4c1f2415538348263e43fbe72bc5170e38c6827225bceb179e16be",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-fable-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "11",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "55",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "1.1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "13.75",
+      "id": "ccf492c6-f38f-4237-9ddd-3e3af4cf9538",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-fable-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-fable-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-fable-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-fable-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "ccf492c6-f38f-4237-9ddd-3e3af4cf9538",
+      "source_checksum": "sha256:f02aef029f3785804e576c5333d766d2db31831e5909c3c6847c4b37ca67e039",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-fable-5.1",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "11",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "55",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.275",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "13.75",
+      "id": "5e3a6108-9756-42b1-b1a8-7713da77f4b3",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-fable-5.1",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-fable-5.1",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-fable-5.1",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-fable-5.1",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "5e3a6108-9756-42b1-b1a8-7713da77f4b3",
+      "source_checksum": "sha256:ef5daaba07eca8b53445f65643dab27c87f4a9f41a6728e943a7fbe8960aceab",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-haiku-4.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.1",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "5.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.11",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.375",
+      "id": "5fa7c919-8181-46de-b5b2-1714a21bdec2",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-haiku-4.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-haiku-4.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-haiku-4.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-haiku-4.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "5fa7c919-8181-46de-b5b2-1714a21bdec2",
+      "source_checksum": "sha256:ca07e71cce782c7c70535ee84c8f8c40e8038d31b8c14df94107beb7dd603b35",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-haiku-5.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.11",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.55",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.011",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.1375",
+      "id": "d6422a06-9e68-48e1-89dd-de1226411d10",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 100000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.55",
+            "output_token_unit_price": "2.75",
+            "cache_hit_token_unit_price": "0.055",
+            "cache_write_token_unit_price": "0.6875"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-haiku-5.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-haiku-5.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-haiku-5.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-haiku-5.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 100000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "0.55",
+                "output_token_unit_price": "2.75",
+                "cache_hit_token_unit_price": "0.055",
+                "cache_write_token_unit_price": "0.6875"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "d6422a06-9e68-48e1-89dd-de1226411d10",
+      "source_checksum": "sha256:2ea1aef8b2554e9fb67718497e81e0127efbfbd5ebb472efa3255fc020d668a2",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-opus-4.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "27.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.55",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.875",
+      "id": "45dfe95d-1241-4e83-8ec1-87a3e173783b",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "45dfe95d-1241-4e83-8ec1-87a3e173783b",
+      "source_checksum": "sha256:2e12aaab0df3003dec6e38271d663fc351b5c8dbf3e56cf5b199ae59027b7d57",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-opus-4.6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "27.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.55",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.875",
+      "id": "57f5b3d6-c706-4100-a9bb-1ea512d8b5d4",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "57f5b3d6-c706-4100-a9bb-1ea512d8b5d4",
+      "source_checksum": "sha256:2bab516348c6f73a77edca47c4fc8a3ca12c90460e2509e5d2fb365598ddd8f9",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-opus-4.7",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "27.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.55",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.875",
+      "id": "0c986edc-6774-4552-bd73-99ad34e8dfe2",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.7",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.7",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.7",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.7",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "0c986edc-6774-4552-bd73-99ad34e8dfe2",
+      "source_checksum": "sha256:03066a69ac473e90e8d9a34bb24eab0ab2e85739a178ef998be4eddf91e85433",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-opus-4.8",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "27.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.55",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.875",
+      "id": "6d61342b-025e-4bb5-a2e8-edf6d628af84",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.8",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.8",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.8",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-4.8",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "6d61342b-025e-4bb5-a2e8-edf6d628af84",
+      "source_checksum": "sha256:c9565a44321c09b592ba6920e71bfc0ebd9210208d3b5c0dd06ed1c11b080a30",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-opus-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "27.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.55",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.875",
+      "id": "38291381-c146-497b-8d16-881606b36cb7",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "38291381-c146-497b-8d16-881606b36cb7",
+      "source_checksum": "sha256:bda35114074dd4b1c71f7ac20a778479a580a4adad1f54bb385fb498a706df73",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-opus-5.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "4.4",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "22",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.22",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "5.5",
+      "id": "9ef3dc08-e633-4360-8019-e905562e8ac8",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-5.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-5.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-5.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-opus-5.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "9ef3dc08-e633-4360-8019-e905562e8ac8",
+      "source_checksum": "sha256:2e34cd6793caa9a3a5070ca0f601815924611d84297f10cb3285dccd0c7012a5",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-sonnet-4.6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3.3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "16.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.33",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "4.125",
+      "id": "8c12ac05-5302-4f75-a30b-ab0b0e8e9894",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-4.6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-4.6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-4.6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-4.6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "8c12ac05-5302-4f75-a30b-ab0b0e8e9894",
+      "source_checksum": "sha256:1ea00e06b246cce61242e894da72920864a670aec465e4235fa0a8929fc0b606",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-sonnet-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2.2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "11",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.22",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.75",
+      "id": "cc2f660f-7530-4d0f-939a-79ecaccf3a80",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "cc2f660f-7530-4d0f-939a-79ecaccf3a80",
+      "source_checksum": "sha256:ea0e23f660f4141ecf7522dbbeb43b2a483b61278a2b217688973e224e850c37",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/anthropic/claude-sonnet-5.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2.2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "11",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.11",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.75",
+      "id": "4836af3b-2f46-43d4-93d3-04e4dbc8ca7e",
+      "effective_from": "2026-11-14T23:09:56.614Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T23:09:56.614Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-5.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-5.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-5.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "lowrouter",
+              "model": "auto/anthropic/claude-sonnet-5.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "4836af3b-2f46-43d4-93d3-04e4dbc8ca7e",
+      "source_checksum": "sha256:f947e30103f1bb4a2bbc234d9f0a420102eb5f81fe790368ec0c1a0977353cab",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/openai/gpt-5.6-luna",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.2",
       "output_token_unit_size": 1000000,
       "output_token_unit_price": "1.2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.06",
+      "cache_hit_token_unit_price": "0.02",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "bc88e8a2-1e30-428a-84e9-351f620d2a31",
+      "cache_write_token_unit_price": "0.25",
+      "id": "dcb85079-1538-49f3-9719-9f334cbbb544",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.4",
+            "output_token_unit_price": "1.8",
+            "cache_hit_token_unit_price": "0.04",
+            "cache_write_token_unit_price": "0.5"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
@@ -100,44 +1105,59 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "minimax",
-              "model": "MiniMax-M2.7",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-luna",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "minimax",
-              "model": "MiniMax-M2.7",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-luna",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "minimax",
-              "model": "MiniMax-M2.7",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-luna",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "minimax",
-              "model": "MiniMax-M2.7",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-luna",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "0.4",
+                "output_token_unit_price": "1.8",
+                "cache_hit_token_unit_price": "0.04",
+                "cache_write_token_unit_price": "0.5"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "bc88e8a2-1e30-428a-84e9-351f620d2a31",
-      "source_checksum": "sha256:b5362b08622378f1648cd89a731f7ef5ab7d7411919f1ce0d86b8c2b455e8a2f",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "dcb85079-1538-49f3-9719-9f334cbbb544",
+      "source_checksum": "sha256:969c7e75c4f810f967662c74a821a105d3f6e18275e26ec11d1d3c0b5927fd9f",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "minimax",
-      "upstream_model_id": "MiniMax-M2.7-highspeed",
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/openai/gpt-5.6-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -147,16 +1167,31 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.6",
+      "input_token_unit_price": "4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.4",
+      "output_token_unit_price": "20",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.06",
+      "cache_hit_token_unit_price": "0.4",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "271b3ef4-cf14-4570-bc7f-bf935ec0bc32",
+      "cache_write_token_unit_price": "5",
+      "id": "1be98dfe-0775-4516-a8bd-39ea50254284",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "8",
+            "output_token_unit_price": "30",
+            "cache_hit_token_unit_price": "0.8",
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
@@ -164,44 +1199,59 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "minimax",
-              "model": "MiniMax-M2.7-highspeed",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-sol",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "minimax",
-              "model": "MiniMax-M2.7-highspeed",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-sol",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "minimax",
-              "model": "MiniMax-M2.7-highspeed",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-sol",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "minimax",
-              "model": "MiniMax-M2.7-highspeed",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-sol",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "8",
+                "output_token_unit_price": "30",
+                "cache_hit_token_unit_price": "0.8",
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "271b3ef4-cf14-4570-bc7f-bf935ec0bc32",
-      "source_checksum": "sha256:a9116c94e158055608ae184ef09efea0b989a667c0620a8a1851d0228a512825",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "1be98dfe-0775-4516-a8bd-39ea50254284",
+      "source_checksum": "sha256:53758fbf80d0bdcf7878df85ddca368de481ad8b3cef4c146be8627148b1836c",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "minimax-cn",
-      "upstream_model_id": "MiniMax-M2",
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/openai/gpt-5.6-terra",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -211,16 +1261,31 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.3137",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.2549",
+      "output_token_unit_price": "12",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0314",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.3922",
-      "id": "9d788875-1e2e-4f34-8034-e58bc024d200",
+      "cache_write_token_unit_price": "2.5",
+      "id": "4dcdeecb-ec62-4d77-95c7-8d4824473052",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "18",
+            "cache_hit_token_unit_price": "0.4",
+            "cache_write_token_unit_price": "5"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
@@ -228,44 +1293,59 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-terra",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-terra",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-terra",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-5.6-terra",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "18",
+                "cache_hit_token_unit_price": "0.4",
+                "cache_write_token_unit_price": "5"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "9d788875-1e2e-4f34-8034-e58bc024d200",
-      "source_checksum": "sha256:4e7453348eba4556caa156a1d7c482081c1e147c54755654eaf77af3052bc64e",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "4dcdeecb-ec62-4d77-95c7-8d4824473052",
+      "source_checksum": "sha256:67137f055bd354d780d02fb460d9274ade8d81f4e08054cb4e8cc9f6c20b6313",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "minimax-cn",
-      "upstream_model_id": "MiniMax-M2.1",
+      "provider_code": "lowrouter",
+      "upstream_model_id": "auto/openai/gpt-6-astra",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -275,16 +1355,31 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.3137",
+      "input_token_unit_price": "10",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.2549",
+      "output_token_unit_price": "50",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0314",
+      "cache_hit_token_unit_price": "1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.3922",
-      "id": "3086167c-b25c-4b63-a4c9-3236e290948b",
+      "cache_write_token_unit_price": "12.5",
+      "id": "852cac49-a3af-4866-9392-3b69c3af526f",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "20",
+            "output_token_unit_price": "75",
+            "cache_hit_token_unit_price": "2",
+            "cache_write_token_unit_price": "25"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
@@ -292,1000 +1387,55 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.1",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-6-astra",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.1",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-6-astra",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.1",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-6-astra",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.1",
+              "provider": "lowrouter",
+              "model": "auto/openai/gpt-6-astra",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "3086167c-b25c-4b63-a4c9-3236e290948b",
-      "source_checksum": "sha256:9d4b89952d38bc86784f7b061d50af536265722645399c3a63aeade20dc4e423",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn",
-      "upstream_model_id": "MiniMax-M2.5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.3137",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.2549",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0314",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.3922",
-      "id": "5d9f108b-bd8b-4c33-aac3-72ecc7f0df21",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "20",
+                "output_token_unit_price": "75",
+                "cache_hit_token_unit_price": "2",
+                "cache_write_token_unit_price": "25"
+              }
             }
-          },
-          "rules": []
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "5d9f108b-bd8b-4c33-aac3-72ecc7f0df21",
-      "source_checksum": "sha256:5a1a640c0220c99e94aa92dd247b1cdd2e620865663a40dd0c567695af589dd0",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn",
-      "upstream_model_id": "MiniMax-M2.5-highspeed",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.6275",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.5098",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0314",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.3922",
-      "id": "28adaa97-d540-4fd0-aca2-e0abc3bfc2b7",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "28adaa97-d540-4fd0-aca2-e0abc3bfc2b7",
-      "source_checksum": "sha256:0514b0a4dda8d8410f3fcce211196c12b85eddcbf61b681595cba947d023fbf3",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn",
-      "upstream_model_id": "MiniMax-M2.7",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.3137",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.2549",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0627",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.3922",
-      "id": "1515e15d-35e1-4656-b709-de288fb0a226",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.7",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.7",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.7",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.7",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "1515e15d-35e1-4656-b709-de288fb0a226",
-      "source_checksum": "sha256:26622c159d6f32e32437d813d462921dd00e0367b0a9d15ad7a5f760921c63ee",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn",
-      "upstream_model_id": "MiniMax-M2.7-highspeed",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.6275",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.5098",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0627",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.3922",
-      "id": "f4338ac8-7e90-4642-a412-d8e93e18b742",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.7-highspeed",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.7-highspeed",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.7-highspeed",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn",
-              "model": "MiniMax-M2.7-highspeed",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "f4338ac8-7e90-4642-a412-d8e93e18b742",
-      "source_checksum": "sha256:0edf7e2d1902d411aaff964861524e4985564ecf223ab871259e631d3239a455",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn-coding-plan",
-      "upstream_model_id": "MiniMax-M2.1",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "b667c824-5ec8-4127-91a1-2d34add46016",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "b667c824-5ec8-4127-91a1-2d34add46016",
-      "source_checksum": "sha256:4494996717aa464fb64d5aae856d0a4afc280dd6b3513caf6737eddc0c4b2e4f",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn-coding-plan",
-      "upstream_model_id": "MiniMax-M2.5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "e5a912c1-28cb-471b-bc3b-6d422db93a01",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "e5a912c1-28cb-471b-bc3b-6d422db93a01",
-      "source_checksum": "sha256:df6f350792f0673e474ea681efc6a3d4c20f6dcba13fe6bf181ad79c80e7a2e0",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn-coding-plan",
-      "upstream_model_id": "MiniMax-M2.5-highspeed",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "cd770ae8-2722-40c7-b6b8-f34646dd10e6",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "cd770ae8-2722-40c7-b6b8-f34646dd10e6",
-      "source_checksum": "sha256:c46d2ebf5bda9a6fed37f836a4736040eeb9951493bd7c2bfb5e870bc5fcee8a",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn-coding-plan",
-      "upstream_model_id": "MiniMax-M2.7",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "16778401-d7a0-442d-9ab0-e721eefbe532",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.7",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.7",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.7",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.7",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "16778401-d7a0-442d-9ab0-e721eefbe532",
-      "source_checksum": "sha256:2a0a56495b20ea34ab725bfb1ce677ed267938ff3b301c339182bdf553158778",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn-coding-plan",
-      "upstream_model_id": "MiniMax-M2.7-highspeed",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "ae588ffb-38ce-4fe8-9ff7-36cebae0463e",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.7-highspeed",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.7-highspeed",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.7-highspeed",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M2.7-highspeed",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "ae588ffb-38ce-4fe8-9ff7-36cebae0463e",
-      "source_checksum": "sha256:b91700584f082d1a78ff2a74bfa55cd269ad157c87deabb723ebadcd6332f6c3",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn-coding-plan",
-      "upstream_model_id": "MiniMax-M3",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "0f0354a6-0a65-4937-a57a-7184ca2e7809",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "0f0354a6-0a65-4937-a57a-7184ca2e7809",
-      "source_checksum": "sha256:489845c8efc33e482d435ddb0d18e4aee5b511d718772f6140c916032a19741a",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn-coding-plan",
-      "upstream_model_id": "MiniMax-M3.1-Flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "127c71e3-a5dc-4cce-974a-561550cde6bc",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3.1-Flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3.1-Flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3.1-Flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3.1-Flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "127c71e3-a5dc-4cce-974a-561550cde6bc",
-      "source_checksum": "sha256:7986709135ee74c29cab90dc89b1dd85fddac0df03a08b25c17aad1d3fe0bad4",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-cn-coding-plan",
-      "upstream_model_id": "MiniMax-M3.1-Flash-Preview",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "3c1bc5b3-09cb-4f3c-b2b2-5036cd3fae4a",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3.1-Flash-Preview",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3.1-Flash-Preview",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3.1-Flash-Preview",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-cn-coding-plan",
-              "model": "MiniMax-M3.1-Flash-Preview",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "3c1bc5b3-09cb-4f3c-b2b2-5036cd3fae4a",
-      "source_checksum": "sha256:2be863290ad91aab881495a72a90723e434cc2fa378cd021f9577fcb077dfdd5",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-coding-plan",
-      "upstream_model_id": "MiniMax-M2.1",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "91e98443-01cc-40d3-a983-d547a7758ecb",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "91e98443-01cc-40d3-a983-d547a7758ecb",
-      "source_checksum": "sha256:cd45c955ae35ea86cf74ea00d6a9315cc2eedd71582c5df3737226c72b88168a",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-coding-plan",
-      "upstream_model_id": "MiniMax-M2.5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "37274112-6688-45f5-bdbd-fb39ea87dffb",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "37274112-6688-45f5-bdbd-fb39ea87dffb",
-      "source_checksum": "sha256:fd6e23f3f64423e3a80c586abc63eecd4f3e4d6c0ee47cd0c94d34187e62d244",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "minimax-coding-plan",
-      "upstream_model_id": "MiniMax-M2.5-highspeed",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "30e9c2c9-c64c-4116-b3c5-1070e2beef5e",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "minimax-coding-plan",
-              "model": "MiniMax-M2.5-highspeed",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "30e9c2c9-c64c-4116-b3c5-1070e2beef5e",
-      "source_checksum": "sha256:a1192b50df04fe6263c64701e73ecd1fa296f5575e6937b8b070d5884f9a8676",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "852cac49-a3af-4866-9392-3b69c3af526f",
+      "source_checksum": "sha256:8dcdd4e9f314b40ac17ed583c302a95accbab25dcce6efccbdba1d265ecb3c67",
+      "source_version": "2026-12-03.1"
     }
   ]
 }

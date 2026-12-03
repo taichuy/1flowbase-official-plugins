@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-02.1",
+  "catalog_version": "2026-12-03.1",
   "currency_code": "USD",
   "page": 94,
-  "cursor": "YWZ0ZXI6Njc0Zjg2ZmMtMDU3NS00MTk0LTg1YjQtN2NiMTljMzBjZWI2",
-  "next_cursor": "YWZ0ZXI6NjI3MjczOWMtYzY4Zi00ZjAwLTljMmUtZTkxMGVjY2RkMWU3",
+  "cursor": "YWZ0ZXI6NzU4MDk3ZmItOTE2Zi00YzI4LThkZDMtM2VlY2E1OTI4ZmE2",
+  "next_cursor": "YWZ0ZXI6YmQ3OGRhNTQtZmJmNy00YmRiLTg4MTAtMjVjOTE5MjkzOTcx",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/95.json",
   "rules": [
     {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-ai-studio/gemini-3.1-flash-lite",
+      "provider_code": "llmgateway",
+      "upstream_model_id": "qwen3.6-plus",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,14 +19,492 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.25",
+      "input_token_unit_price": "0.5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.5",
+      "output_token_unit_price": "3",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.025",
+      "cache_hit_token_unit_price": "0.05",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.08333",
-      "id": "491a3a78-b6b2-4c1c-9955-a277907f61a0",
+      "cache_write_token_unit_price": "0.625",
+      "id": "e68a8dab-211c-426a-bd36-202ac5f3fa22",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 256000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "2",
+            "output_token_unit_price": "6",
+            "cache_hit_token_unit_price": "0.2",
+            "cache_write_token_unit_price": "2.5"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.6-plus",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.6-plus",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.6-plus",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.6-plus",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 256000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "2",
+                "output_token_unit_price": "6",
+                "cache_hit_token_unit_price": "0.2",
+                "cache_write_token_unit_price": "2.5"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "e68a8dab-211c-426a-bd36-202ac5f3fa22",
+      "source_checksum": "sha256:96c079846a4240d694cbd0f963f9aab5dc39388368cddb172ff6ed81e31ac702",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway",
+      "upstream_model_id": "qwen3.7-flash",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.03",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.13",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.006",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.0375",
+      "id": "bd8e94c2-2e5c-4c9a-8265-1f68cf6a1e21",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-flash",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-flash",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-flash",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-flash",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "bd8e94c2-2e5c-4c9a-8265-1f68cf6a1e21",
+      "source_checksum": "sha256:c7b95d1dbb9a6ad325101a5bcd459dc8cd63fd297b186cdd5b91dd967941cd7d",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway",
+      "upstream_model_id": "qwen3.7-max",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.25",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "3.75",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.25",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.125",
+      "id": "b421735f-c1cc-4964-9531-eb4d4547f64d",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-max",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-max",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-max",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-max",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "b421735f-c1cc-4964-9531-eb4d4547f64d",
+      "source_checksum": "sha256:a2f0ad8b0208c94aebc23a43c609f204491afddbe8c000d2ffed02e782201eda",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway",
+      "upstream_model_id": "qwen3.7-plus",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.4",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.6",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.08",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.5",
+      "id": "a41dee31-7054-4aeb-90ad-166f3949902c",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-plus",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-plus",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-plus",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.7-plus",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "a41dee31-7054-4aeb-90ad-166f3949902c",
+      "source_checksum": "sha256:b268ea2ff632d6d3373b48f60c8d7de53ffdcb099914fd20521ea810ecd1d9a0",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway",
+      "upstream_model_id": "qwen3.8-flash",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.15",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.47",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.016",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.2",
+      "id": "38ba033f-9811-4ace-b264-324238946935",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.8-flash",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.8-flash",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.8-flash",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.8-flash",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "38ba033f-9811-4ace-b264-324238946935",
+      "source_checksum": "sha256:a9a24899ad30d885740220b0ca7e49fc94244e98c94161e8e80bf26861b8f6af",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway",
+      "upstream_model_id": "qwen3.8-max",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.54",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "4.631",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.198",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "id": "6e74a73f-db84-4fa8-bc39-160d84758979",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.8-max",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.8-max",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.8-max",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen3.8-max",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "6e74a73f-db84-4fa8-bc39-160d84758979",
+      "source_checksum": "sha256:4cf927d6fe4608331c84e4de7ad496caeb0f11147b4cd6c405d57c4c858fbccd",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway",
+      "upstream_model_id": "qwen4-max",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.45",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "4.25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.072",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.875",
+      "id": "606837bf-7ae1-4e4b-aaff-5b10049fbd79",
+      "effective_from": "2026-11-18T14:13:58.551Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-18T14:13:58.551Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen4-max",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen4-max",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen4-max",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway",
+              "model": "qwen4-max",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "606837bf-7ae1-4e4b-aaff-5b10049fbd79",
+      "source_checksum": "sha256:21e12d25409d07123a3a934e9d21767885b247ace51a75b3fd010ef1af9f7493",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "alibaba/qwen-flash",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.05",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.4",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.01",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.0625",
+      "id": "bf653694-d5e1-4518-954d-06c0ff7c3a71",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -37,28 +515,28 @@
             "input": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.1-flash-lite",
+              "model": "alibaba/qwen-flash",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.1-flash-lite",
+              "model": "alibaba/qwen-flash",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.1-flash-lite",
+              "model": "alibaba/qwen-flash",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.1-flash-lite",
+              "model": "alibaba/qwen-flash",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -67,13 +545,141 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "491a3a78-b6b2-4c1c-9955-a277907f61a0",
-      "source_checksum": "sha256:97cd5170a4b9e8c5049daf8c229a785c880eb9eeccdb30400683e04054986e5a",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "bf653694-d5e1-4518-954d-06c0ff7c3a71",
+      "source_checksum": "sha256:65ca0a76bdf8034727327eb6f42f596f4ce1b812d6950b615c99d8f5f208a5ab",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-ai-studio/gemini-3.5-flash-lite",
+      "upstream_model_id": "alibaba/qwen-plus",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.4",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.2",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.08",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.5",
+      "id": "0855066a-9f54-43e8-aa1a-d505335a6517",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen-plus",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen-plus",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen-plus",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen-plus",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "0855066a-9f54-43e8-aa1a-d505335a6517",
+      "source_checksum": "sha256:9630b91d3a71a7bc70ebe3b58209739afff328c26abccef269b39abd66e9510e",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "alibaba/qwen-plus-latest",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.4",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.2",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.08",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.5",
+      "id": "b8f766dd-fc0a-4129-86e3-4a28a56c2ffa",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen-plus-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen-plus-latest",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen-plus-latest",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen-plus-latest",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "b8f766dd-fc0a-4129-86e3-4a28a56c2ffa",
+      "source_checksum": "sha256:53252adc1d4d255cb307106be8cb946ae504a009fcea06b9f3f23a21c1a38d72",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "alibaba/qwen3-coder-flash",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -85,844 +691,12 @@
       "input_token_unit_size": 1000000,
       "input_token_unit_price": "0.3",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.08333",
-      "id": "83f8fabf-bf8d-4ba6-b6cc-2ab7c75b0662",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.5-flash-lite",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.5-flash-lite",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.5-flash-lite",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.5-flash-lite",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "83f8fabf-bf8d-4ba6-b6cc-2ab7c75b0662",
-      "source_checksum": "sha256:04a349d9a1b2785646bbaad8af0751adc94608146dc9bfc4f76a7554312c3960",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-ai-studio/gemini-3.6-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3.75",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083335",
-      "id": "7ae4d39c-f08c-459c-885d-92eb333c3bb5",
-      "effective_from": "2026-11-17T04:38:29.469Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-17T04:38:29.469Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.6-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.6-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.6-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.6-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "7ae4d39c-f08c-459c-885d-92eb333c3bb5",
-      "source_checksum": "sha256:471bcb6abd04408c064296484ee0f1eec893e3cc54edcdd012abefa1adc652dd",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-ai-studio/gemini-3.8-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3.75",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083335",
-      "id": "167a8f31-9f2d-40a3-b9ef-8fc3e47baa91",
-      "effective_from": "2026-11-17T04:38:29.469Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-17T04:38:29.469Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.8-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.8-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.8-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-3.8-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "167a8f31-9f2d-40a3-b9ef-8fc3e47baa91",
-      "source_checksum": "sha256:44de49c697df9823e6611b88e9848af134f6059b89387ae79da111e4f7bf6fae",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-ai-studio/gemini-4-argon",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "33aa79c4-578d-4096-8389-a50deb00da02",
-      "effective_from": "2026-12-02T04:39:06.705Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-02T04:39:06.705Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-4-argon",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-4-argon",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-4-argon",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-4-argon",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "33aa79c4-578d-4096-8389-a50deb00da02",
-      "source_checksum": "sha256:66f3c3adba31265a4a387c0b278f92f3e4dc58f0a0b42a41c888f14345dfbdaa",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-ai-studio/gemini-4-carbon",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "9e81d73c-1436-45fb-a7ab-fdd811685545",
-      "effective_from": "2026-12-02T04:39:06.705Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-02T04:39:06.705Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-4-carbon",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-4-carbon",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-4-carbon",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-ai-studio/gemini-4-carbon",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "9e81d73c-1436-45fb-a7ab-fdd811685545",
-      "source_checksum": "sha256:def29fddbdcd0c710436878ff60a8add9f8d00afe82e4658cb3d1d3aed439300",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-vertex/gemini-3.1-flash-lite",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.25",
-      "output_token_unit_size": 1000000,
       "output_token_unit_price": "1.5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.025",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.08333",
-      "id": "88cec595-2b30-4916-94c4-e182f422d8ee",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.1-flash-lite",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.1-flash-lite",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.1-flash-lite",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.1-flash-lite",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "88cec595-2b30-4916-94c4-e182f422d8ee",
-      "source_checksum": "sha256:6d23a6fa1e57b2310bd6a3bf3995d2d878177d959b883e5c2c84782222c77ef4",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-vertex/gemini-3.5-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "9",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.15",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.08333",
-      "id": "8f2c493b-a07a-471b-adb5-9898b09dca16",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.5-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.5-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.5-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.5-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "8f2c493b-a07a-471b-adb5-9898b09dca16",
-      "source_checksum": "sha256:d8911369821453c5b4ca472a71bdde3f135a82542cab993acff99e3bf2157793",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-vertex/gemini-3.5-flash-lite",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.3",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.03",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.08333",
-      "id": "bd057be2-6dae-4e03-a8fc-2c1ae77327fd",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.5-flash-lite",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.5-flash-lite",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.5-flash-lite",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.5-flash-lite",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "bd057be2-6dae-4e03-a8fc-2c1ae77327fd",
-      "source_checksum": "sha256:bd8d129b812d29a2e871e9175fe759b77d5129436c5af93003ded6a99ce347a2",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-vertex/gemini-3.6-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3.75",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083335",
-      "id": "cb7056f7-0ea5-44cb-8286-75cd160f7a60",
-      "effective_from": "2026-11-19T13:26:45.505Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-19T13:26:45.505Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.6-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.6-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.6-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.6-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "cb7056f7-0ea5-44cb-8286-75cd160f7a60",
-      "source_checksum": "sha256:d6fbc68ab79768fe79354151ee06d8177f330b31b4945aa482ce09076c8ce71b",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-vertex/gemini-3.7-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3.75",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083335",
-      "id": "adab7e6e-d2bb-4833-9689-a6bf5e68db36",
-      "effective_from": "2026-11-17T04:38:29.469Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-17T04:38:29.469Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.7-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.7-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.7-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.7-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "adab7e6e-d2bb-4833-9689-a6bf5e68db36",
-      "source_checksum": "sha256:4e6f7d968254c7d22872a31b9fec65ff0df1051035603eb76c6466acc42f443f",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-vertex/gemini-3.8-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3.75",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.083335",
-      "id": "30bdf43d-aabd-4299-8ca0-138f43682b44",
-      "effective_from": "2026-11-17T04:38:29.469Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-17T04:38:29.469Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.8-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.8-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.8-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-3.8-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "30bdf43d-aabd-4299-8ca0-138f43682b44",
-      "source_checksum": "sha256:7fd021ba0ecb1c4ca14c5bf7522a91203f4efc5d459d468d14a7f13f9cfeb393",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-vertex/gemini-4-argon",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
+      "cache_hit_token_unit_price": "0.06",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "0.375",
-      "id": "0ed9b5b5-4c3a-4eb7-a9fe-76befb707a5e",
-      "effective_from": "2026-12-02T04:39:06.705Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-02T04:39:06.705Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-4-argon",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-4-argon",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-4-argon",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-4-argon",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "0ed9b5b5-4c3a-4eb7-a9fe-76befb707a5e",
-      "source_checksum": "sha256:d8e337ac16db9d0564c7b078f88473351193b64d3691e95c7042668d0ee1dac2",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "google-vertex/gemini-4-carbon",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "af74573e-92d1-49dc-b716-cb65e2b23c76",
-      "effective_from": "2026-12-02T04:39:06.705Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-02T04:39:06.705Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-4-carbon",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-4-carbon",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-4-carbon",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "google-vertex/gemini-4-carbon",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "af74573e-92d1-49dc-b716-cb65e2b23c76",
-      "source_checksum": "sha256:8b1c8d61c91cb37382c00be17d1d1ac45c89229dc07df515ff2f0166922080d6",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "moonshot/kimi-k3.1-pro",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "10",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2",
-      "id": "07f67afd-46c8-41b0-ac1f-21ccde6793d9",
+      "id": "ade4dd0e-2aeb-4bd0-b700-06c863ee1a8b",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -933,28 +707,28 @@
             "input": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "moonshot/kimi-k3.1-pro",
+              "model": "alibaba/qwen3-coder-flash",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "moonshot/kimi-k3.1-pro",
+              "model": "alibaba/qwen3-coder-flash",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "moonshot/kimi-k3.1-pro",
+              "model": "alibaba/qwen3-coder-flash",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "moonshot/kimi-k3.1-pro",
+              "model": "alibaba/qwen3-coder-flash",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -963,77 +737,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "07f67afd-46c8-41b0-ac1f-21ccde6793d9",
-      "source_checksum": "sha256:32ee51dcba31ade0f686b34207a3d2cc7152e209d34a4ef81cbbbf2c912497a1",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "ade4dd0e-2aeb-4bd0-b700-06c863ee1a8b",
+      "source_checksum": "sha256:3162de64b63410069e403a87ae142aff8291f0551ac2b57cffc07f694d6f9802",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "llmgateway-providers",
-      "upstream_model_id": "moonshot/kimi-k3.1-pro-highspeed",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "4",
-      "id": "d0c571d5-d88a-4e6d-8863-52279ffddc13",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "moonshot/kimi-k3.1-pro-highspeed",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "moonshot/kimi-k3.1-pro-highspeed",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "moonshot/kimi-k3.1-pro-highspeed",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "llmgateway-providers",
-              "model": "moonshot/kimi-k3.1-pro-highspeed",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "d0c571d5-d88a-4e6d-8863-52279ffddc13",
-      "source_checksum": "sha256:6cd4b1aeed9eb1e0e141c1e2e1cebf50ded204b2b7ee5a906b2dbb383469e5e8",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "llmgateway-providers",
-      "upstream_model_id": "openai/gpt-5.6-luna",
+      "upstream_model_id": "alibaba/qwen3-vl-plus",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1045,12 +755,12 @@
       "input_token_unit_size": 1000000,
       "input_token_unit_price": "0.2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.2",
+      "output_token_unit_price": "1.6",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.02",
+      "cache_hit_token_unit_price": "0.04",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "0.25",
-      "id": "cc8f7471-dade-48ca-ab5a-5dfe3db23936",
+      "id": "df07cda9-8626-49b8-b1f5-590876918797",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -1061,28 +771,28 @@
             "input": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-luna",
+              "model": "alibaba/qwen3-vl-plus",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-luna",
+              "model": "alibaba/qwen3-vl-plus",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-luna",
+              "model": "alibaba/qwen3-vl-plus",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-luna",
+              "model": "alibaba/qwen3-vl-plus",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -1091,13 +801,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "cc8f7471-dade-48ca-ab5a-5dfe3db23936",
-      "source_checksum": "sha256:dab5e6b4da37b18db487c461c7258e88b8f48e0047b6c6843f5ec7468479f361",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "df07cda9-8626-49b8-b1f5-590876918797",
+      "source_checksum": "sha256:75b42e41144364bf46eacc550b375ffa8a8adb9545c53897a27a7544d6aade14",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "llmgateway-providers",
-      "upstream_model_id": "openai/gpt-5.6-sol",
+      "upstream_model_id": "alibaba/qwen3.6-flash",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1107,46 +817,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
+      "input_token_unit_price": "0.25",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "30",
+      "output_token_unit_price": "1.5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
+      "cache_hit_token_unit_price": "0.05",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "5d87024f-5fce-422c-a281-f21290e40a66",
-      "effective_from": "2026-12-01T07:00:33.651Z",
+      "cache_write_token_unit_price": "0.3125",
+      "id": "ba18e60a-c102-42b0-95df-9fbfc662c0d4",
+      "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-12-01T07:00:33.651Z",
+          "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-sol",
+              "model": "alibaba/qwen3.6-flash",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-sol",
+              "model": "alibaba/qwen3.6-flash",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-sol",
+              "model": "alibaba/qwen3.6-flash",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-sol",
+              "model": "alibaba/qwen3.6-flash",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -1155,13 +865,299 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "5d87024f-5fce-422c-a281-f21290e40a66",
-      "source_checksum": "sha256:cf8df1d278b8019f48a8735dbb001900c0bf535118e342f255650346e40531f0",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "ba18e60a-c102-42b0-95df-9fbfc662c0d4",
+      "source_checksum": "sha256:40c164752b66daed2d40096b6e74ef44e872f90fb8381d9010f7acf2ce234157",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "llmgateway-providers",
-      "upstream_model_id": "openai/gpt-5.6-terra",
+      "upstream_model_id": "alibaba/qwen3.6-plus",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "3",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.05",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.625",
+      "id": "77cce64f-c827-404f-a7f7-3ed62f7dff1a",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 256000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "2",
+            "output_token_unit_price": "6",
+            "cache_hit_token_unit_price": "0.2",
+            "cache_write_token_unit_price": "2.5"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.6-plus",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.6-plus",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.6-plus",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.6-plus",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 256000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "2",
+                "output_token_unit_price": "6",
+                "cache_hit_token_unit_price": "0.2",
+                "cache_write_token_unit_price": "2.5"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "77cce64f-c827-404f-a7f7-3ed62f7dff1a",
+      "source_checksum": "sha256:3e1a43b330ad78f545e645a209b6fae345ca1554ac96700c5f14ae7398a578a4",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "alibaba/qwen3.7-flash",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.03",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.13",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.006",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.0375",
+      "id": "e2b9cd1d-4f07-40b6-9b25-fc57a32bb6e5",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-flash",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-flash",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-flash",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-flash",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "e2b9cd1d-4f07-40b6-9b25-fc57a32bb6e5",
+      "source_checksum": "sha256:83cab2d9ce1678b6321ec006cf4c99726486b75d7fe59d473453c46128b321c8",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "alibaba/qwen3.7-max",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "7.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.125",
+      "id": "d4017785-4821-4683-ab41-1abdd5b94aa7",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-max",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-max",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-max",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-max",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "d4017785-4821-4683-ab41-1abdd5b94aa7",
+      "source_checksum": "sha256:e5e2b89466eb0d0ff03ff78074fa72244ef73458331d0eee6bac591831733a28",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "alibaba/qwen3.7-plus",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.4",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.6",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.08",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.5",
+      "id": "7200b5cd-cb78-4022-9f91-f727935344cb",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-plus",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-plus",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-plus",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.7-plus",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "7200b5cd-cb78-4022-9f91-f727935344cb",
+      "source_checksum": "sha256:49a802e671e3928bbfaba6db842612eb1065fca559743cf928010877b6b253e2",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "alibaba/qwen3.8-2.4t-a95b",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1173,44 +1169,44 @@
       "input_token_unit_size": 1000000,
       "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "12",
+      "output_token_unit_price": "6",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
+      "cache_hit_token_unit_price": "0.25",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "2.5",
-      "id": "45d9a83e-9aeb-4289-8a2b-3c0f79342408",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "id": "d4664af7-3d16-4671-943b-1018165a622c",
+      "effective_from": "2026-11-13T17:50:47.697Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-13T17:50:47.697Z",
           "meters": {
             "input": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-terra",
+              "model": "alibaba/qwen3.8-2.4t-a95b",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-terra",
+              "model": "alibaba/qwen3.8-2.4t-a95b",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-terra",
+              "model": "alibaba/qwen3.8-2.4t-a95b",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-5.6-terra",
+              "model": "alibaba/qwen3.8-2.4t-a95b",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -1219,13 +1215,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "45d9a83e-9aeb-4289-8a2b-3c0f79342408",
-      "source_checksum": "sha256:1c4829c06c82f341a6a780a0447a0800e3a580349407494d0a7aff806e0cd9d3",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "d4664af7-3d16-4671-943b-1018165a622c",
+      "source_checksum": "sha256:413a9e65a2ba23091e9a00c80ee958dc3e53c3e7f050879697296a2d5b99569b",
+      "source_version": "2026-12-03.1"
     },
     {
       "provider_code": "llmgateway-providers",
-      "upstream_model_id": "openai/gpt-6-astra",
+      "upstream_model_id": "alibaba/qwen3.8-27b",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1235,14 +1231,78 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "10",
+      "input_token_unit_price": "0.5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "50",
+      "output_token_unit_price": "3",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1",
+      "cache_hit_token_unit_price": "0.1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "12.5",
-      "id": "6272739c-c68f-4f00-9c2e-e910eccdd1e7",
+      "cache_write_token_unit_price": "0.625",
+      "id": "dd9f1829-a6c9-48bf-9c12-0a53bbd11a26",
+      "effective_from": "2026-11-13T17:50:47.697Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-13T17:50:47.697Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.8-27b",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.8-27b",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.8-27b",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "llmgateway-providers",
+              "model": "alibaba/qwen3.8-27b",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "dd9f1829-a6c9-48bf-9c12-0a53bbd11a26",
+      "source_checksum": "sha256:d5dbe360ba21d06b5930f933019f29c703f9a1b8f452b5c2abeee7f7c7d73faf",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "llmgateway-providers",
+      "upstream_model_id": "alibaba/qwen3.8-flash",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.15",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.47",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.016",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.2",
+      "id": "bd78da54-fbf7-4bdb-8810-25c919293971",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -1253,28 +1313,28 @@
             "input": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-6-astra",
+              "model": "alibaba/qwen3.8-flash",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-6-astra",
+              "model": "alibaba/qwen3.8-flash",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-6-astra",
+              "model": "alibaba/qwen3.8-flash",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
               "provider": "llmgateway-providers",
-              "model": "openai/gpt-6-astra",
+              "model": "alibaba/qwen3.8-flash",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -1283,9 +1343,9 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "6272739c-c68f-4f00-9c2e-e910eccdd1e7",
-      "source_checksum": "sha256:21c8522d848c19b3ece857ad5df3e52f285e3a13b0784e5be1c10a3dc8e43deb",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "bd78da54-fbf7-4bdb-8810-25c919293971",
+      "source_checksum": "sha256:d955d4ba4e1fbe99259e8527ea9a8f1269aa9b296d6cdc23d9f723332d15f2d9",
+      "source_version": "2026-12-03.1"
     }
   ]
 }

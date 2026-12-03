@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-02.1",
+  "catalog_version": "2026-12-03.1",
   "currency_code": "USD",
   "page": 69,
-  "cursor": "YWZ0ZXI6ZWI4ODkzOWEtMTBhMC00YzBjLTliZDQtZmI2ZTBjMmRkZDQy",
-  "next_cursor": "YWZ0ZXI6MzRhZTAzNWItNzFhYS00MDZhLWI5YWUtNDZkOTY5ZGZiYzAy",
+  "cursor": "YWZ0ZXI6N2QzMjk1MDMtYzk4MC00ZDA4LWFhOGYtNWYxZmQ2ZGNjZDY5",
+  "next_cursor": "YWZ0ZXI6M2I5ZTgzNjctNGI2Zi00MWQyLWIxNzUtZGNjZWFjZTJjOTNi",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/70.json",
   "rules": [
     {
-      "provider_code": "github_copilot",
-      "upstream_model_id": "gpt-6.2-astra",
+      "provider_code": "edenai",
+      "upstream_model_id": "~gemini-pro-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,15 +19,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "8",
+      "input_token_unit_price": "4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "40",
+      "output_token_unit_price": "20",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "10",
-      "id": "246e112c-c308-41c8-b10b-2fd910b0b6f7",
-      "effective_from": "2026-11-18T04:32:40.791Z",
+      "cache_write_token_unit_price": "0.375",
+      "id": "8f06653f-c2c1-46fc-ae7a-1003d6a580ff",
+      "effective_from": "2026-12-01T07:00:33.651Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-01T07:00:33.651Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gemini-pro-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gemini-pro-latest",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gemini-pro-latest",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gemini-pro-latest",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "8f06653f-c2c1-46fc-ae7a-1003d6a580ff",
+      "source_checksum": "sha256:8d899748d6f7722c8c8ccf7de91a6b8950d6fd5ab5cbf72fdc19e42fd54605bd",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "edenai",
+      "upstream_model_id": "~gpt-astra-latest",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "10",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "50",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "12.5",
+      "id": "f15438ab-9435-49bd-928a-1a84e564b515",
+      "effective_from": "2026-11-25T19:24:21.781Z",
       "rules": [
         {
           "when": {
@@ -37,45 +101,45 @@
             }
           },
           "overrides": {
-            "input_token_unit_price": "16",
-            "output_token_unit_price": "60",
-            "cache_hit_token_unit_price": "0.8",
-            "cache_write_token_unit_price": "20"
+            "input_token_unit_price": "20",
+            "output_token_unit_price": "75",
+            "cache_hit_token_unit_price": "2",
+            "cache_write_token_unit_price": "25"
           }
         }
       ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-18T04:32:40.791Z",
+          "synced_at": "2026-11-25T19:24:21.781Z",
           "meters": {
             "input": {
-              "source": "litellm",
-              "provider": "github_copilot",
-              "model": "gpt-6.2-astra",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-astra-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
             },
             "output": {
-              "source": "litellm",
-              "provider": "github_copilot",
-              "model": "gpt-6.2-astra",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-astra-latest",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
             },
             "cache_hit": {
-              "source": "litellm",
-              "provider": "github_copilot",
-              "model": "gpt-6.2-astra",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-astra-latest",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
             },
             "cache_write": {
-              "source": "litellm",
-              "provider": "github_copilot",
-              "model": "gpt-6.2-astra",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-astra-latest",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
             }
           },
           "rules": [
@@ -87,23 +151,181 @@
                 }
               },
               "overrides": {
-                "input_token_unit_price": "16",
-                "output_token_unit_price": "60",
-                "cache_hit_token_unit_price": "0.8",
-                "cache_write_token_unit_price": "20"
+                "input_token_unit_price": "20",
+                "output_token_unit_price": "75",
+                "cache_hit_token_unit_price": "2",
+                "cache_write_token_unit_price": "25"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "246e112c-c308-41c8-b10b-2fd910b0b6f7",
-      "source_checksum": "sha256:4dd50a427e5426e87e76120abeeab982de741206eb2c68c1d6fc7806467aac1e",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "f15438ab-9435-49bd-928a-1a84e564b515",
+      "source_checksum": "sha256:a0e8ed5271e204887c6715d93b2649d8dab511fd42f9ae30da0218afb995fe5e",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "github_copilot",
-      "upstream_model_id": "gpt-6.2-sol",
+      "provider_code": "edenai",
+      "upstream_model_id": "~gpt-luna-latest",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.1",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.01",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.125",
+      "id": "60eaf400-23a4-4bc1-90ef-64a3f9709baf",
+      "effective_from": "2026-11-25T19:24:21.781Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.2",
+            "output_token_unit_price": "0.75",
+            "cache_hit_token_unit_price": "0.02",
+            "cache_write_token_unit_price": "0.25"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-25T19:24:21.781Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-luna-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-luna-latest",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-luna-latest",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-luna-latest",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "0.2",
+                "output_token_unit_price": "0.75",
+                "cache_hit_token_unit_price": "0.02",
+                "cache_write_token_unit_price": "0.25"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "60eaf400-23a4-4bc1-90ef-64a3f9709baf",
+      "source_checksum": "sha256:91ca9d3c5d9789376999fa0f26a06cef1021eaeb7572230e1fe2336abb958e62",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "edenai",
+      "upstream_model_id": "~gpt-mini-latest",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.75",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "4.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.075",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.75",
+      "id": "08965ff6-d91b-4574-90ad-f5942fb72f11",
+      "effective_from": "2026-11-25T19:24:21.781Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-25T19:24:21.781Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-mini-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-mini-latest",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-mini-latest",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-mini-latest",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "08965ff6-d91b-4574-90ad-f5942fb72f11",
+      "source_checksum": "sha256:edf901274f0b49101d2998f364c2f7e075a482fd9d3ddcb1e2d7210294b6291a",
+      "source_version": "2026-12-03.1"
+    },
+    {
+      "provider_code": "edenai",
+      "upstream_model_id": "~gpt-sol-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -120,8 +342,8 @@
       "cache_hit_token_unit_price": "0.1",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "2.5",
-      "id": "dd95fa80-c79b-40cf-ad2b-bcc3cf095b55",
-      "effective_from": "2026-11-18T04:32:40.791Z",
+      "id": "15ffd37f-ce45-4a55-802e-3f937516df06",
+      "effective_from": "2026-11-25T19:24:21.781Z",
       "rules": [
         {
           "when": {
@@ -141,35 +363,35 @@
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-18T04:32:40.791Z",
+          "synced_at": "2026-11-25T19:24:21.781Z",
           "meters": {
             "input": {
-              "source": "litellm",
-              "provider": "github_copilot",
-              "model": "gpt-6.2-sol",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-sol-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
             },
             "output": {
-              "source": "litellm",
-              "provider": "github_copilot",
-              "model": "gpt-6.2-sol",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-sol-latest",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
             },
             "cache_hit": {
-              "source": "litellm",
-              "provider": "github_copilot",
-              "model": "gpt-6.2-sol",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-sol-latest",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
             },
             "cache_write": {
-              "source": "litellm",
-              "provider": "github_copilot",
-              "model": "gpt-6.2-sol",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "edenai",
+              "model": "~gpt-sol-latest",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
             }
           },
           "rules": [
@@ -191,13 +413,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "dd95fa80-c79b-40cf-ad2b-bcc3cf095b55",
-      "source_checksum": "sha256:6748bf78ed99fa01bbc0b1e4ab7daf1a4bad5e573cefcfec3f77627710752be2",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "15ffd37f-ce45-4a55-802e-3f937516df06",
+      "source_checksum": "sha256:5c43d537357eebad0f52e25a5ced8a0b01558eb8824afb128eb92f086edfaec1",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-fable-5",
+      "provider_code": "edenai",
+      "upstream_model_id": "~gpt-terra-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -207,61 +429,91 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.05",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "492eb023-adc9-49d8-b577-9537f2abbb14",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "1.25",
+      "id": "31330a0b-d808-45ec-90ea-fbd8c3beae83",
+      "effective_from": "2026-11-25T19:24:21.781Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "2",
+            "output_token_unit_price": "7.5",
+            "cache_hit_token_unit_price": "0.1",
+            "cache_write_token_unit_price": "2.5"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-25T19:24:21.781Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-fable-5",
+              "provider": "edenai",
+              "model": "~gpt-terra-latest",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-fable-5",
+              "provider": "edenai",
+              "model": "~gpt-terra-latest",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-fable-5",
+              "provider": "edenai",
+              "model": "~gpt-terra-latest",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-fable-5",
+              "provider": "edenai",
+              "model": "~gpt-terra-latest",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "2",
+                "output_token_unit_price": "7.5",
+                "cache_hit_token_unit_price": "0.1",
+                "cache_write_token_unit_price": "2.5"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "492eb023-adc9-49d8-b577-9537f2abbb14",
-      "source_checksum": "sha256:af47ed9bbec11071b523a6e466093854758fc25d9c5c6bc1fa79c4b7ce089f8a",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "31330a0b-d808-45ec-90ea-fbd8c3beae83",
+      "source_checksum": "sha256:6ab7521fd042c66cd0b9508bac800be918b12cf2ebcda7033b586d96209dde65",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-fable-5-1",
+      "provider_code": "edenai",
+      "upstream_model_id": "~grok-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -271,46 +523,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "6",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "c447bcc1-fb52-48d0-bdbe-204de35f53ab",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "2.5",
+      "id": "8d0524c0-0a5b-4912-8d81-5dfd385630f2",
+      "effective_from": "2026-11-25T19:24:21.781Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-25T19:24:21.781Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-fable-5-1",
+              "provider": "edenai",
+              "model": "~grok-latest",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-fable-5-1",
+              "provider": "edenai",
+              "model": "~grok-latest",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-fable-5-1",
+              "provider": "edenai",
+              "model": "~grok-latest",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-fable-5-1",
+              "provider": "edenai",
+              "model": "~grok-latest",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -319,13 +571,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "c447bcc1-fb52-48d0-bdbe-204de35f53ab",
-      "source_checksum": "sha256:4cc698faa310301be9343d34eaa3da640a449c295cc1e210292ecec4939fc72d",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "8d0524c0-0a5b-4912-8d81-5dfd385630f2",
+      "source_checksum": "sha256:40a6635fd727cbd4c5982877e174674689b113fba7c2155619dab60fd37243ed",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-gpt-5-6-luna",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "anthropic/claude-fable-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -335,46 +587,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "10",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "50",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "e333b4d6-5f79-4967-b3be-e91ea7e509ae",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "12.5",
+      "id": "4c061c37-7fff-41fa-9870-bf77b2089b4a",
+      "effective_from": "2026-11-14T23:09:56.614Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-14T23:09:56.614Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-luna",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-fable-5",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-luna",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-fable-5",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-luna",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-fable-5",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-luna",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-fable-5",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -383,13 +635,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "e333b4d6-5f79-4967-b3be-e91ea7e509ae",
-      "source_checksum": "sha256:dcf8d8e02751143f2a03f3576bb23f97609ab54ca494363f6e2510340743b91b",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "4c061c37-7fff-41fa-9870-bf77b2089b4a",
+      "source_checksum": "sha256:d46b4d2ad4bab4632d485bb4ea4ad4c2f492bc48d292063cc2268bbdc68f00bf",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-gpt-5-6-sol",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "anthropic/claude-opus-4.1",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -399,14 +651,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "15",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "75",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "1.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "738ae8c6-2f80-4654-b0b7-bdda3ee488e8",
+      "cache_write_token_unit_price": "18.75",
+      "id": "152df1e2-283c-4bed-8997-e996a69f10b2",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -416,29 +668,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.1",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.1",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.1",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.1",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -447,13 +699,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "738ae8c6-2f80-4654-b0b7-bdda3ee488e8",
-      "source_checksum": "sha256:9f58694eb34d9c29bd4fc196bfd78d5486889671b7157beeced9f932af01121f",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "152df1e2-283c-4bed-8997-e996a69f10b2",
+      "source_checksum": "sha256:76a4222e3ab7e4738a96fb42d7abcf2d74a01ff6c933833a65b3ccabac00a4fd",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-gpt-5-6-terra",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "anthropic/claude-opus-4.7",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -463,46 +715,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "1ec44eae-b3a1-4e84-aa0a-b9b5ba69ae8c",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "6.25",
+      "id": "876a8381-39a8-4d84-83a6-1b0ec3310729",
+      "effective_from": "2026-11-17T22:58:02.891Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-17T22:58:02.891Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-terra",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.7",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-terra",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.7",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-terra",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.7",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-5-6-terra",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.7",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -511,13 +763,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "1ec44eae-b3a1-4e84-aa0a-b9b5ba69ae8c",
-      "source_checksum": "sha256:835b94e94f0a59b7b99551b68b1e865a5e53b4213265a7721d15ac8e4057f4b0",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "876a8381-39a8-4d84-83a6-1b0ec3310729",
+      "source_checksum": "sha256:abe0cbb3d13a38da7c6ddf37f75d8248ad3e5a40ea087205d4b9123b087e3d4e",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-gpt-6-1-sol",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "anthropic/claude-opus-4.8",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -527,14 +779,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "b443b59d-b11b-45e9-9cd6-b3e5db761996",
+      "cache_write_token_unit_price": "6.25",
+      "id": "8fd2a546-bde6-421b-93fc-f8b2b45c3a20",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -544,29 +796,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-1-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.8",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-1-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.8",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-1-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.8",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-1-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-4.8",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -575,13 +827,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "b443b59d-b11b-45e9-9cd6-b3e5db761996",
-      "source_checksum": "sha256:5c935e1e3e01b70bfe16921f84e31af21a2916e26e9d9b4cc796423f1ebf2688",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "8fd2a546-bde6-421b-93fc-f8b2b45c3a20",
+      "source_checksum": "sha256:de40267a6f1e9e8eea5aa6f12186efa0d4ac5621f27a70897b70d18dca983234",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-gpt-6-astra",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "anthropic/claude-opus-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -591,46 +843,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "6af58f91-c01c-4326-b296-343227ab50f8",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "6.25",
+      "id": "85ceda7d-f4a1-4e21-8105-76bf3f18edca",
+      "effective_from": "2026-11-14T23:09:56.614Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-14T23:09:56.614Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-astra",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-5",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-astra",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-5",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-astra",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-5",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-astra",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-5",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -639,13 +891,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "6af58f91-c01c-4326-b296-343227ab50f8",
-      "source_checksum": "sha256:6e9b47ddedbe588983155d32c44b06f022c202b9e325d9590afe536de6ec8ca4",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "85ceda7d-f4a1-4e21-8105-76bf3f18edca",
+      "source_checksum": "sha256:7f6626d44186af266c9bff909919d41c5f3c7ec9ae5b4cbaddc9519307f39bfc",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-gpt-6-luna",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "anthropic/claude-opus-5.5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -655,46 +907,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "20",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "50bf572b-bfd4-431f-945c-9a6c77da9806",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "5",
+      "id": "70dc6247-8779-4e5c-bc2c-d50b655efbd9",
+      "effective_from": "2026-11-14T23:09:56.614Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-14T23:09:56.614Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-luna",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-5.5",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-luna",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-5.5",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-luna",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-5.5",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-luna",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-opus-5.5",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -703,13 +955,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "50bf572b-bfd4-431f-945c-9a6c77da9806",
-      "source_checksum": "sha256:b04e387ec8f221213714e37d85fbcbd1f446c13b48af6ce753b0e7cbc6a95120",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "70dc6247-8779-4e5c-bc2c-d50b655efbd9",
+      "source_checksum": "sha256:46cf109708d6ede650bc6b7526a2bd07f51a88ee439fe77d0a6e80d4f367c39b",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-gpt-6-sol",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "anthropic/claude-sonnet-4.6",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -719,14 +971,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "3",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "15",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.3",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "228af157-7056-4056-aac6-b3845cdec559",
+      "cache_write_token_unit_price": "3.75",
+      "id": "fac68c1d-8b3c-4191-a4f1-e87e6231032c",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -736,29 +988,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-4.6",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-4.6",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-4.6",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-gpt-6-sol",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-4.6",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -767,13 +1019,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "228af157-7056-4056-aac6-b3845cdec559",
-      "source_checksum": "sha256:f71f6ec96b9ca3c5ddc16721783f24e0531f7012a88a22fdda7c58caca6052c9",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "fac68c1d-8b3c-4191-a4f1-e87e6231032c",
+      "source_checksum": "sha256:784750878d8cfece5a529b697dfddc74d313325fbf4355c0e08924f275541a66",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-haiku-4-5",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "anthropic/claude-sonnet-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -783,46 +1035,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "2b93fd71-282f-45ae-9339-415b71392aeb",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "2.5",
+      "id": "71d04931-89db-4791-ae0e-523e140011e4",
+      "effective_from": "2026-11-17T22:58:02.891Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-17T22:58:02.891Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-haiku-4-5",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-5",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-haiku-4-5",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-5",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-haiku-4-5",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-5",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-haiku-4-5",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-5",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -831,13 +1083,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "2b93fd71-282f-45ae-9339-415b71392aeb",
-      "source_checksum": "sha256:ae7d6b510927b7c9751844d34999ee6e75d113eb2f6ce5b21fe132cd215e26c6",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "71d04931-89db-4791-ae0e-523e140011e4",
+      "source_checksum": "sha256:33e43ac5123440a306f155846a6090a0bfeba5d92718fe383e67a0f23d441e54",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-haiku-5-5",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "anthropic/claude-sonnet-5.5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -847,46 +1099,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "9721d525-21b1-463f-8a3c-867282d41fd7",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "2.5",
+      "id": "30673327-8acc-49c3-9777-bd5d8c6cdff6",
+      "effective_from": "2026-11-17T22:58:02.891Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-17T22:58:02.891Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-haiku-5-5",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-5.5",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-haiku-5-5",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-5.5",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-haiku-5-5",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-5.5",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-haiku-5-5",
+              "provider": "fastrouter",
+              "model": "anthropic/claude-sonnet-5.5",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -895,13 +1147,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "9721d525-21b1-463f-8a3c-867282d41fd7",
-      "source_checksum": "sha256:2c94341f185c6bbe8f7acdd7b5bd1673e3c7e9a42832d60f7590b1432a68eba2",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "30673327-8acc-49c3-9777-bd5d8c6cdff6",
+      "source_checksum": "sha256:7832d70bd27e827532ed38d5972a5f7a146d8b7c0e2d4063e1c33758547e6736",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-opus-4-5",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "minimax/minimax-m2.7",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -911,14 +1163,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "0.3",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "1.2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.06",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "aaccf404-0f8c-4e0c-bebe-23f352712dc8",
+      "cache_write_token_unit_price": "0.375",
+      "id": "93a82809-e7b6-4ff4-968c-7d26ee879e6e",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -928,29 +1180,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-5",
+              "provider": "fastrouter",
+              "model": "minimax/minimax-m2.7",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-5",
+              "provider": "fastrouter",
+              "model": "minimax/minimax-m2.7",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-5",
+              "provider": "fastrouter",
+              "model": "minimax/minimax-m2.7",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-5",
+              "provider": "fastrouter",
+              "model": "minimax/minimax-m2.7",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -959,13 +1211,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "aaccf404-0f8c-4e0c-bebe-23f352712dc8",
-      "source_checksum": "sha256:fecab1ae7e8f10b5b67cf1e54d6e1e487ced7ea05bc5f7679063bcf124234571",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "93a82809-e7b6-4ff4-968c-7d26ee879e6e",
+      "source_checksum": "sha256:4e28e618e10f670c334169f3d7d62f770685808021ad7a47dc9c33af4d03d97a",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-opus-4-6",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "minimax/minimax-m2.7-highspeed",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -975,14 +1227,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "0.6",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "2.4",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.06",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "ff2f5d30-2bc8-4424-b864-6439a89f5ceb",
+      "cache_write_token_unit_price": "0.375",
+      "id": "45e2da06-a8df-42fc-9f04-5dc6f4f57e9a",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -992,29 +1244,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-6",
+              "provider": "fastrouter",
+              "model": "minimax/minimax-m2.7-highspeed",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-6",
+              "provider": "fastrouter",
+              "model": "minimax/minimax-m2.7-highspeed",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-6",
+              "provider": "fastrouter",
+              "model": "minimax/minimax-m2.7-highspeed",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-6",
+              "provider": "fastrouter",
+              "model": "minimax/minimax-m2.7-highspeed",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -1023,13 +1275,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "ff2f5d30-2bc8-4424-b864-6439a89f5ceb",
-      "source_checksum": "sha256:888832e463e24f7a3ec36f90444cb3600c130520a881dbf4ec8b25dae81be857",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "45e2da06-a8df-42fc-9f04-5dc6f4f57e9a",
+      "source_checksum": "sha256:99fde13f49b8b0428ec9fdbad846427a611ae83f05978f6619347faa1a00c269",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-opus-4-7",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "openai/gpt-5.6-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1039,61 +1291,91 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "20",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "0.4",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "12f65a93-1b9f-4319-b565-9028ed407e27",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "5",
+      "id": "7677e71c-2787-4712-a991-f6df413e127b",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "8",
+            "output_token_unit_price": "30",
+            "cache_hit_token_unit_price": "0.8",
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-17T22:58:02.891Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-7",
+              "provider": "fastrouter",
+              "model": "openai/gpt-5.6-sol",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-7",
+              "provider": "fastrouter",
+              "model": "openai/gpt-5.6-sol",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-7",
+              "provider": "fastrouter",
+              "model": "openai/gpt-5.6-sol",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-7",
+              "provider": "fastrouter",
+              "model": "openai/gpt-5.6-sol",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "8",
+                "output_token_unit_price": "30",
+                "cache_hit_token_unit_price": "0.8",
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "12f65a93-1b9f-4319-b565-9028ed407e27",
-      "source_checksum": "sha256:f44c8bca7112e6fdf4a4b481a1b6e8032346dd47a86b971868a001aeb575701a",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "7677e71c-2787-4712-a991-f6df413e127b",
+      "source_checksum": "sha256:6ef66d5a2d5e263ebee770e1e272ed589f2ae55a5b1f79d4c938af3b5275d6ef",
+      "source_version": "2026-12-03.1"
     },
     {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-opus-4-8",
+      "provider_code": "fastrouter",
+      "upstream_model_id": "openai/gpt-6-astra",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1103,249 +1385,87 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
+      "input_token_unit_price": "10",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
+      "output_token_unit_price": "50",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
+      "cache_hit_token_unit_price": "1",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "6874a34f-983f-4e29-88a8-5f023c896a7b",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "cache_write_token_unit_price": "12.5",
+      "id": "3b9e8367-4b6f-41d2-b175-dcceace2c93b",
+      "effective_from": "2026-11-17T22:58:02.891Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "20",
+            "output_token_unit_price": "75",
+            "cache_hit_token_unit_price": "2",
+            "cache_write_token_unit_price": "25"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-17T22:58:02.891Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-8",
+              "provider": "fastrouter",
+              "model": "openai/gpt-6-astra",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-8",
+              "provider": "fastrouter",
+              "model": "openai/gpt-6-astra",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-8",
+              "provider": "fastrouter",
+              "model": "openai/gpt-6-astra",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-4-8",
+              "provider": "fastrouter",
+              "model": "openai/gpt-6-astra",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "6874a34f-983f-4e29-88a8-5f023c896a7b",
-      "source_checksum": "sha256:2756a30b19ce48a0790b15405d2d29e8ce86a348cb94d0cdfc9a9b389cffe4a6",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-opus-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "59c63ac3-f495-45ed-b00d-56fba66e7c14",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "20",
+                "output_token_unit_price": "75",
+                "cache_hit_token_unit_price": "2",
+                "cache_write_token_unit_price": "25"
+              }
             }
-          },
-          "rules": []
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "59c63ac3-f495-45ed-b00d-56fba66e7c14",
-      "source_checksum": "sha256:384b961e04406cdec195c4f37ebe4f2be7b1b98467645fb07daab6a9c7e0da91",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-opus-5-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "95606aba-9c3d-4a28-878a-c9db5355bbb8",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-5-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-5-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-5-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-opus-5-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "95606aba-9c3d-4a28-878a-c9db5355bbb8",
-      "source_checksum": "sha256:2ba1ab0c0104d460eb46bf17010b84b0839a79668dc06c756692680f4ed52ac0",
-      "source_version": "2026-12-02.1"
-    },
-    {
-      "provider_code": "gitlab",
-      "upstream_model_id": "duo-chat-sonnet-4-6",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "34ae035b-71aa-406a-b9ae-46d969dfbc02",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-sonnet-4-6",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-sonnet-4-6",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-sonnet-4-6",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "gitlab",
-              "model": "duo-chat-sonnet-4-6",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "34ae035b-71aa-406a-b9ae-46d969dfbc02",
-      "source_checksum": "sha256:9269e1af6f410cc0394aafc7b4d183906f2563f9b95bed90eeae2e41c5e0926f",
-      "source_version": "2026-12-02.1"
+      "source_catalog_id": "3b9e8367-4b6f-41d2-b175-dcceace2c93b",
+      "source_checksum": "sha256:279457ab3a3e0e056bb924926f20c75f1b9d7922337e1287b310cafa148bf8ce",
+      "source_version": "2026-12-03.1"
     }
   ]
 }
