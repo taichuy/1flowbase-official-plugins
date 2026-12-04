@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-03.1",
+  "catalog_version": "2026-12-04.1",
   "currency_code": "USD",
   "page": 111,
-  "cursor": "YWZ0ZXI6MDJiMWU5MzItZDQxNS00MjRhLTk4ZjYtZjg3MmY2NTRlNjdi",
-  "next_cursor": "YWZ0ZXI6NGEyNDVhODgtZjg3ZS00YjAzLWFkMTAtOGI2Y2NlOTIyZWJh",
+  "cursor": "YWZ0ZXI6ZjdjN2EwNDItMGUwNC00YzQ1LWJiNjMtMmVjMDQ2NzA2ZjY3",
+  "next_cursor": "YWZ0ZXI6NTU3MmRhNTQtYTQxMy00ODcyLWE0OWQtNTg4MTkwODRhODli",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/112.json",
   "rules": [
     {
-      "provider_code": "nano-gpt",
-      "upstream_model_id": "xiaomi/mimo-v2.6-pro",
+      "provider_code": "mistral",
+      "upstream_model_id": "devstral-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,61 +19,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.435",
+      "input_token_unit_price": "0.4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.87",
+      "output_token_unit_price": "2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0036",
+      "cache_hit_token_unit_price": "0.04",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "a256f8ee-b058-4af4-8220-4fe84b649fe2",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.4",
+      "id": "ded11733-f305-4c6a-9aea-1b5e7891fd50",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "nano-gpt",
-              "model": "xiaomi/mimo-v2.6-pro",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "nano-gpt",
-              "model": "xiaomi/mimo-v2.6-pro",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-latest",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "nano-gpt",
-              "model": "xiaomi/mimo-v2.6-pro",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-latest",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "nano-gpt",
-              "model": "xiaomi/mimo-v2.6-pro",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "a256f8ee-b058-4af4-8220-4fe84b649fe2",
-      "source_checksum": "sha256:db2330e5884456157c3ffe87924ba75071c26daecdcc5502e02867d290338c51",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "ded11733-f305-4c6a-9aea-1b5e7891fd50",
+      "source_checksum": "sha256:f47402cd46c877ec6390e1a107dffa6143a89fa42097df2cb013b214ce77f1ae",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "nano-gpt",
-      "upstream_model_id": "xiaomi/mimo-v2.6-pro-ultraspeed",
+      "provider_code": "mistral",
+      "upstream_model_id": "devstral-medium-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -83,125 +84,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.35",
+      "input_token_unit_price": "0.4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "8.7",
+      "output_token_unit_price": "2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.036",
+      "cache_hit_token_unit_price": "0.04",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "01e4ba50-e3c2-4d73-8da8-04b29418d2c0",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.4",
+      "id": "31c0ba7c-50b4-48b6-b0bc-f202f5e34b63",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "nano-gpt",
-              "model": "xiaomi/mimo-v2.6-pro-ultraspeed",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-medium-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "nano-gpt",
-              "model": "xiaomi/mimo-v2.6-pro-ultraspeed",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-medium-latest",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "nano-gpt",
-              "model": "xiaomi/mimo-v2.6-pro-ultraspeed",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-medium-latest",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "nano-gpt",
-              "model": "xiaomi/mimo-v2.6-pro-ultraspeed",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-medium-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "01e4ba50-e3c2-4d73-8da8-04b29418d2c0",
-      "source_checksum": "sha256:89bc2e6119b5f4deef11d8d0fd2e536a27c122eaeee7ce16738a74f3c01bb0e2",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "31c0ba7c-50b4-48b6-b0bc-f202f5e34b63",
+      "source_checksum": "sha256:50a0c7386e44ffb484e396036adb3a347e7f61285801096443ea7a479a01cf65",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "nearai",
-      "upstream_model_id": "anthropic/claude-haiku-4-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.1",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.25",
-      "id": "aa690998-2862-489d-ab56-d0459f4ad80d",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-haiku-4-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-haiku-4-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-haiku-4-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-haiku-4-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "aa690998-2862-489d-ab56-d0459f4ad80d",
-      "source_checksum": "sha256:e7672902c8a840e4a3a2555d00be8cb48429e2a98b0ce5b80111d276c7356862",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "nearai",
-      "upstream_model_id": "anthropic/claude-haiku-5-5",
+      "provider_code": "mistral",
+      "upstream_model_id": "devstral-small-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -213,89 +151,60 @@
       "input_token_unit_size": 1000000,
       "input_token_unit_price": "0.1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.5",
+      "output_token_unit_price": "0.3",
       "cache_hit_token_unit_size": 1000000,
       "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.125",
-      "id": "eac16378-de7b-4dae-a8c1-0156ae40b79a",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 100000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.5",
-            "output_token_unit_price": "2.5",
-            "cache_hit_token_unit_price": "0.05",
-            "cache_write_token_unit_price": "0.625"
-          }
-        }
-      ],
+      "cache_write_token_unit_price": "0.1",
+      "id": "39995c7b-27d6-4c98-9263-52eeb8589f2c",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-haiku-5-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-small-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-haiku-5-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-small-latest",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-haiku-5-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-small-latest",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-haiku-5-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "devstral-small-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 100000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.5",
-                "output_token_unit_price": "2.5",
-                "cache_hit_token_unit_price": "0.05",
-                "cache_write_token_unit_price": "0.625"
-              }
-            }
-          ]
+          "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "eac16378-de7b-4dae-a8c1-0156ae40b79a",
-      "source_checksum": "sha256:d771b62e9eedc5e565da919a3763b11207366ceb652e2e881046949694bd49e7",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "39995c7b-27d6-4c98-9263-52eeb8589f2c",
+      "source_checksum": "sha256:1e8539fc746436ee94f6f813d8a89d66e85ef2f71d09466594901a084210a67e",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "nearai",
-      "upstream_model_id": "anthropic/claude-opus-4-6",
+      "provider_code": "mistral",
+      "upstream_model_id": "labs-leanstral-1-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -305,61 +214,63 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
+      "input_token_unit_price": "0",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
+      "output_token_unit_price": "0",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
+      "cache_hit_token_unit_price": "0",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "1b00548f-0000-466b-ab3b-20a0cdf0aa26",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0",
+      "id": "22c18477-7782-432f-abdf-837cc659dbc1",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-opus-4-6",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "labs-leanstral-1-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-opus-4-6",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "labs-leanstral-1-5",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-opus-4-6",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "labs-leanstral-1-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-opus-4-6",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "labs-leanstral-1-5",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "1b00548f-0000-466b-ab3b-20a0cdf0aa26",
-      "source_checksum": "sha256:e05e37a803c73608d2a8614990cfc18696079b4a82f72040f4dae6d6f3078120",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "22c18477-7782-432f-abdf-837cc659dbc1",
+      "source_checksum": "sha256:eaedb00db381ab951b279d5bb6ce072373ff26878bc7583504b29596e6553cd7",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "nearai",
-      "upstream_model_id": "anthropic/claude-opus-4-7",
+      "provider_code": "mistral",
+      "upstream_model_id": "labs-leanstral-1-5-1",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -369,61 +280,63 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
+      "input_token_unit_price": "0",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
+      "output_token_unit_price": "0",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
+      "cache_hit_token_unit_price": "0",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "7485d227-d211-44cf-9ed7-96ae3297305a",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0",
+      "id": "143591a9-16d9-4d7c-9a00-9cad5d23735e",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-opus-4-7",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "labs-leanstral-1-5-1",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-opus-4-7",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "labs-leanstral-1-5-1",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-opus-4-7",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "labs-leanstral-1-5-1",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-opus-4-7",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "labs-leanstral-1-5-1",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "7485d227-d211-44cf-9ed7-96ae3297305a",
-      "source_checksum": "sha256:82358d37ae0d990c12f8dd3bbeb1ddb643d5dfe3fec18371aa0de8a49657ac8e",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "143591a9-16d9-4d7c-9a00-9cad5d23735e",
+      "source_checksum": "sha256:40f15601086356f5da3b525ce338309c1e423c5ed1c65b71ebf06c8001db6440",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "nearai",
-      "upstream_model_id": "anthropic/claude-sonnet-4-5",
+      "provider_code": "mistral",
+      "upstream_model_id": "magistral-medium-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -433,61 +346,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "3",
+      "input_token_unit_price": "1.5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "15",
+      "output_token_unit_price": "7.5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.3",
+      "cache_hit_token_unit_price": "0.15",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3.75",
-      "id": "187199b0-e189-43e2-8821-f7f4349cf7a5",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "1.5",
+      "id": "57e25ab1-fa6f-4935-9a54-04eca9215dc7",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-sonnet-4-5",
+              "provider": "mistral",
+              "model": "magistral-medium-latest",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-sonnet-4-5",
+              "provider": "mistral",
+              "model": "magistral-medium-latest",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-sonnet-4-5",
+              "provider": "mistral",
+              "model": "magistral-medium-latest",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-sonnet-4-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "provider": "mistral",
+              "model": "magistral-medium-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "187199b0-e189-43e2-8821-f7f4349cf7a5",
-      "source_checksum": "sha256:ab4f758be490c0c8f6ade7ef9f393b3239e75cb04a687100f02bd1529cdcec2e",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "57e25ab1-fa6f-4935-9a54-04eca9215dc7",
+      "source_checksum": "sha256:04f62acbb80c751d08c101b29c035da18a868c8bf2c3c958de2afd5a894c563d",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "nearai",
-      "upstream_model_id": "anthropic/claude-sonnet-4-6",
+      "provider_code": "mistral",
+      "upstream_model_id": "magistral-small-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -497,61 +411,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "3",
+      "input_token_unit_price": "0.15",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "15",
+      "output_token_unit_price": "0.6",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.3",
+      "cache_hit_token_unit_price": "0.015",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3.75",
-      "id": "1e5ecfb5-a51a-41d1-8dec-88e3dce32782",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.15",
+      "id": "ba573d47-2b70-4f52-9573-26b5afb3c005",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-sonnet-4-6",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "magistral-small-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-sonnet-4-6",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "magistral-small-latest",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-sonnet-4-6",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "magistral-small-latest",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "nearai",
-              "model": "anthropic/claude-sonnet-4-6",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "magistral-small-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "1e5ecfb5-a51a-41d1-8dec-88e3dce32782",
-      "source_checksum": "sha256:463787df7e02b4c000b17db9ec36c4eebc461ca4981c50971207bb7cc5b213a1",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "ba573d47-2b70-4f52-9573-26b5afb3c005",
+      "source_checksum": "sha256:c0390ee78ae679826dbe5274063d6ffdc3d0c920e84ba5db3610578eb36f798f",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-fable-5",
+      "provider_code": "mistral",
+      "upstream_model_id": "ministral-14b-2512",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -561,61 +476,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "10",
+      "input_token_unit_price": "0.2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "50",
+      "output_token_unit_price": "0.2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1",
+      "cache_hit_token_unit_price": "0.02",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "12.5",
-      "id": "79c8b01f-5478-41fd-8129-66c6e205a90a",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.2",
+      "id": "9f8fc949-e750-443d-90dd-666e63750dc2",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-fable-5",
+              "provider": "mistral",
+              "model": "ministral-14b-2512",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-fable-5",
+              "provider": "mistral",
+              "model": "ministral-14b-2512",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-fable-5",
+              "provider": "mistral",
+              "model": "ministral-14b-2512",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-fable-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "provider": "mistral",
+              "model": "ministral-14b-2512",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "79c8b01f-5478-41fd-8129-66c6e205a90a",
-      "source_checksum": "sha256:15d140c3c644d72f8179bce70af2eb1d50c3d8c3e049c617802d7c35a384e0a6",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "9f8fc949-e750-443d-90dd-666e63750dc2",
+      "source_checksum": "sha256:92776541243e589017535cc2b64790109e4e309b12d1654720b3dd1ebb1b3978",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-fable-5-1",
+      "provider_code": "mistral",
+      "upstream_model_id": "ministral-14b-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -625,61 +541,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "10",
+      "input_token_unit_price": "0.2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "50",
+      "output_token_unit_price": "0.2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.25",
+      "cache_hit_token_unit_price": "0.02",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "12.5",
-      "id": "8c733717-4f8d-4e27-998d-38df0c927c82",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.2",
+      "id": "44e92e26-0fe6-4426-9286-f4122ef80969",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-fable-5-1",
+              "provider": "mistral",
+              "model": "ministral-14b-latest",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-fable-5-1",
+              "provider": "mistral",
+              "model": "ministral-14b-latest",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-fable-5-1",
+              "provider": "mistral",
+              "model": "ministral-14b-latest",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-fable-5-1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "provider": "mistral",
+              "model": "ministral-14b-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "8c733717-4f8d-4e27-998d-38df0c927c82",
-      "source_checksum": "sha256:c080d371c54a5f10be0082af973556bf2bedb7cf12bf33c41d48efb5e406de3b",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "44e92e26-0fe6-4426-9286-f4122ef80969",
+      "source_checksum": "sha256:73be4f660af94e628bb043bd2e18ac883dc186841c2b9a20e3f0654345bebf7a",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-haiku-4-5",
+      "provider_code": "mistral",
+      "upstream_model_id": "ministral-3-14b-2512",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -689,61 +606,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1",
+      "input_token_unit_price": "0.2",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5",
+      "output_token_unit_price": "0.2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.1",
+      "cache_hit_token_unit_price": "0.02",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.25",
-      "id": "f5ad51dc-0399-4816-9b2f-cb9b483a2d3a",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.2",
+      "id": "1da2d49e-0138-4a8a-83cc-b58435d64582",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-haiku-4-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-14b-2512",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-haiku-4-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-14b-2512",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-haiku-4-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-14b-2512",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-haiku-4-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-14b-2512",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "f5ad51dc-0399-4816-9b2f-cb9b483a2d3a",
-      "source_checksum": "sha256:fa3e4ca1097688fdc44b4d5c6311ad10a8b6d87bcb62f52552efc4edf09a85ad",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "1da2d49e-0138-4a8a-83cc-b58435d64582",
+      "source_checksum": "sha256:2212e5a6dd77d881e89ddeb693a3a145b492e073713e51b914d3c904da00a2a9",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-haiku-5-5",
+      "provider_code": "mistral",
+      "upstream_model_id": "ministral-3-3b-2512",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -755,89 +673,60 @@
       "input_token_unit_size": 1000000,
       "input_token_unit_price": "0.1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.5",
+      "output_token_unit_price": "0.1",
       "cache_hit_token_unit_size": 1000000,
       "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.125",
-      "id": "11fff74a-1302-453e-95be-fbb9e13e46f9",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 100000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.5",
-            "output_token_unit_price": "2.5",
-            "cache_hit_token_unit_price": "0.05",
-            "cache_write_token_unit_price": "0.625"
-          }
-        }
-      ],
+      "cache_write_token_unit_price": "0.1",
+      "id": "b53d96d1-16d5-437d-8d29-6f1391f5afdd",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-haiku-5-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-3b-2512",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-haiku-5-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-3b-2512",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-haiku-5-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-3b-2512",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-haiku-5-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-3b-2512",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 100000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.5",
-                "output_token_unit_price": "2.5",
-                "cache_hit_token_unit_price": "0.05",
-                "cache_write_token_unit_price": "0.625"
-              }
-            }
-          ]
+          "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "11fff74a-1302-453e-95be-fbb9e13e46f9",
-      "source_checksum": "sha256:0cc31b3624aebb8f3912eeadb37982a7cc85c392aab95c22682d4f1d62df0f7b",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "b53d96d1-16d5-437d-8d29-6f1391f5afdd",
+      "source_checksum": "sha256:0efce06251353c64661bb9181e7f1b78c60bbf2ded94c77c76f149c1aca39ea3",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-opus-4-1",
+      "provider_code": "mistral",
+      "upstream_model_id": "ministral-3-8b-2512",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -847,61 +736,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "15",
+      "input_token_unit_price": "0.15",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "75",
+      "output_token_unit_price": "0.15",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1.5",
+      "cache_hit_token_unit_price": "0.015",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "18.75",
-      "id": "fcdfeb8a-8ea8-4366-bc95-a0a841f558cf",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.15",
+      "id": "20603543-f833-40ef-8b8f-222460e84b21",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-8b-2512",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-8b-2512",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-8b-2512",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "ministral-3-8b-2512",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "fcdfeb8a-8ea8-4366-bc95-a0a841f558cf",
-      "source_checksum": "sha256:db97acb570949973e5f87dbf933fc6e776fd6e0fd23570422c17fb241ded38e5",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "20603543-f833-40ef-8b8f-222460e84b21",
+      "source_checksum": "sha256:42b75bf23564d2826cf45af1262ae0c1116940d637e54a068a084ea2c8fef24c",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-opus-4-5",
+      "provider_code": "mistral",
+      "upstream_model_id": "ministral-3b-2512",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -911,61 +801,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
+      "input_token_unit_price": "0.1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
+      "output_token_unit_price": "0.1",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
+      "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "5c5d496c-31a2-473f-8ae6-defd1f29600d",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.1",
+      "id": "4574e763-1710-40da-8554-2f1a40b7689b",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-5",
+              "provider": "mistral",
+              "model": "ministral-3b-2512",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-5",
+              "provider": "mistral",
+              "model": "ministral-3b-2512",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-5",
+              "provider": "mistral",
+              "model": "ministral-3b-2512",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "provider": "mistral",
+              "model": "ministral-3b-2512",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "5c5d496c-31a2-473f-8ae6-defd1f29600d",
-      "source_checksum": "sha256:d0e04abf3105ba3bf365e1c91c2fafc16868e9db2dfc79271674112dd795efeb",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "4574e763-1710-40da-8554-2f1a40b7689b",
+      "source_checksum": "sha256:23ea5b681d849222a86cce3f8092820cbfa2accbad623f68d4f75cfc68ea3176",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-opus-4-6",
+      "provider_code": "mistral",
+      "upstream_model_id": "ministral-3b-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -975,61 +866,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
+      "input_token_unit_price": "0.1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
+      "output_token_unit_price": "0.1",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
+      "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "bbb6f4f2-8d32-412f-823f-6196a60ecd27",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.1",
+      "id": "a91866d6-2409-41ba-839b-5cf51a64106f",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-6",
+              "provider": "mistral",
+              "model": "ministral-3b-latest",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-6",
+              "provider": "mistral",
+              "model": "ministral-3b-latest",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-6",
+              "provider": "mistral",
+              "model": "ministral-3b-latest",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-6",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "provider": "mistral",
+              "model": "ministral-3b-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "bbb6f4f2-8d32-412f-823f-6196a60ecd27",
-      "source_checksum": "sha256:3a5847d62e46b3d98f138b1cd4f642af20727d7968b7d821e1d92ddc311449ff",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "a91866d6-2409-41ba-839b-5cf51a64106f",
+      "source_checksum": "sha256:b4cbee950ed8a0978fce093f26899771c9cc8dfd001798c509b7511504a431d9",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-opus-4-7",
+      "provider_code": "mistral",
+      "upstream_model_id": "ministral-8b-2512",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1039,61 +931,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
+      "input_token_unit_price": "0.15",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
+      "output_token_unit_price": "0.15",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
+      "cache_hit_token_unit_price": "0.015",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "d98b748e-97e7-4033-97d4-715f8e221912",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.15",
+      "id": "3602719a-56d5-4f92-9749-7e7ea6d04de5",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-7",
+              "provider": "mistral",
+              "model": "ministral-8b-2512",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-7",
+              "provider": "mistral",
+              "model": "ministral-8b-2512",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-7",
+              "provider": "mistral",
+              "model": "ministral-8b-2512",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-7",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "provider": "mistral",
+              "model": "ministral-8b-2512",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "d98b748e-97e7-4033-97d4-715f8e221912",
-      "source_checksum": "sha256:24f926314457c9877a8e2e6bb373a21db6622201c6a88f41b355b696cdbfa260",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "3602719a-56d5-4f92-9749-7e7ea6d04de5",
+      "source_checksum": "sha256:0df0332564d3834b8f288bb1d5d9ba2ce4981957ad25e42ffafe7107ad6e0c96",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-opus-4-8",
+      "provider_code": "mistral",
+      "upstream_model_id": "ministral-8b-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1103,61 +996,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
+      "input_token_unit_price": "0.15",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
+      "output_token_unit_price": "0.15",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
+      "cache_hit_token_unit_price": "0.015",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "dfb82767-3b98-445d-8f56-74efd2239255",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.15",
+      "id": "c9076dc2-be47-4555-a2ae-0c50f566bde8",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-8",
+              "provider": "mistral",
+              "model": "ministral-8b-latest",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-8",
+              "provider": "mistral",
+              "model": "ministral-8b-latest",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-8",
+              "provider": "mistral",
+              "model": "ministral-8b-latest",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-4-8",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "provider": "mistral",
+              "model": "ministral-8b-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "dfb82767-3b98-445d-8f56-74efd2239255",
-      "source_checksum": "sha256:412318a3a08545859316917f6314aa4b89d62822d7aeabab9a78cce1e76e7844",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "c9076dc2-be47-4555-a2ae-0c50f566bde8",
+      "source_checksum": "sha256:9bb683bff42399911f55158877367882447192bc02c329952bf9c822055c7aa1",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-opus-5",
+      "provider_code": "mistral",
+      "upstream_model_id": "mistral-code-agent-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1167,61 +1061,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
+      "input_token_unit_price": "0.4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
+      "output_token_unit_price": "2",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
+      "cache_hit_token_unit_price": "0.04",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "182783b5-5f7a-4c19-b1fa-9c87a60be96f",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.4",
+      "id": "9da326dc-994f-4827-b208-d69451bb8d86",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-agent-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-agent-latest",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-agent-latest",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-agent-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "182783b5-5f7a-4c19-b1fa-9c87a60be96f",
-      "source_checksum": "sha256:ed65a783483afbc373d5b280c74c7872b5da00621cb4d9a841935c38ae6b836f",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "9da326dc-994f-4827-b208-d69451bb8d86",
+      "source_checksum": "sha256:d86222f7e4a665ea7696a168035800a508d5338175e4ad64637460d76d86bb20",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-opus-5-5",
+      "provider_code": "mistral",
+      "upstream_model_id": "mistral-code-fim-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1231,61 +1126,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
+      "input_token_unit_price": "0.3",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
+      "output_token_unit_price": "0.9",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
+      "cache_hit_token_unit_price": "0.03",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5",
-      "id": "e739db0e-eb75-4ba1-99cb-b16b12da2793",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.3",
+      "id": "12bf2091-43a6-4a29-a8d0-01da108b21c3",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-5-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-fim-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-5-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-fim-latest",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-5-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-fim-latest",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-opus-5-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-fim-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "e739db0e-eb75-4ba1-99cb-b16b12da2793",
-      "source_checksum": "sha256:936fd2f3a7db1d1645e37f0d4e2041d7511a62ddb1abab2395c948be2aea9c83",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "12bf2091-43a6-4a29-a8d0-01da108b21c3",
+      "source_checksum": "sha256:13080ef246a19bab9ef110486e37a0bf9ef1d06fe9db9c71573d72d39a2e3759",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "neon",
-      "upstream_model_id": "claude-sonnet-4-5",
+      "provider_code": "mistral",
+      "upstream_model_id": "mistral-code-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1295,57 +1191,123 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "3",
+      "input_token_unit_price": "0.3",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "15",
+      "output_token_unit_price": "0.9",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.3",
+      "cache_hit_token_unit_price": "0.03",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3.75",
-      "id": "4a245a88-f87e-4b03-ad10-8b6cce922eba",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.3",
+      "id": "e5adb573-b0ce-4475-bcda-e57e52004bc3",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-sonnet-4-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-sonnet-4-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-latest",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-sonnet-4-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-latest",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "neon",
-              "model": "claude-sonnet-4-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "mistral-code-latest",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "4a245a88-f87e-4b03-ad10-8b6cce922eba",
-      "source_checksum": "sha256:8085fc986ad04dfa8314def0a034b5e16bd57b7e0a46e6da984da79cf37a8b82",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "e5adb573-b0ce-4475-bcda-e57e52004bc3",
+      "source_checksum": "sha256:d79db379f6ba2a8fd4b79161144ba075493baf8cd95b955fd82a4aaa6bbbbd1b",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "mistral",
+      "upstream_model_id": "mistral-large-2512",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.05",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.5",
+      "id": "5572da54-a413-4872-a49d-58819084a89b",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "mistral",
+              "model": "mistral-large-2512",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "mistral",
+              "model": "mistral-large-2512",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "mistral",
+              "model": "mistral-large-2512",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "mistral",
+              "model": "mistral-large-2512",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "5572da54-a413-4872-a49d-58819084a89b",
+      "source_checksum": "sha256:dd95b07828584830fe85aa34a03991c5933865680666ab68b4eb99c6f5a1310a",
+      "source_version": "2026-12-04.1"
     }
   ]
 }

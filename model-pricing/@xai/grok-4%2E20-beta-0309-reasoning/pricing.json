@@ -1,0 +1,92 @@
+{
+  "schema_version": "1flowbase.model-pricing-source/v2",
+  "provider_code": "xai",
+  "upstream_model_id": "grok-4.20-beta-0309-reasoning",
+  "currency_code": "USD",
+  "effective_to": null,
+  "timezone": "UTC",
+  "weekday_mask": 127,
+  "local_time_start": null,
+  "local_time_end": null,
+  "priority": 0,
+  "enabled": true,
+  "input_token_unit_size": 1000000,
+  "input_token_unit_price": "1.25",
+  "output_token_unit_size": 1000000,
+  "output_token_unit_price": "2.5",
+  "cache_hit_token_unit_size": 1000000,
+  "cache_hit_token_unit_price": "0.2",
+  "cache_write_token_unit_size": 1000000,
+  "cache_write_token_unit_price": "1.25",
+  "id": "197fb8a0-22fb-440a-abeb-7ddd53e1a837",
+  "effective_from": "2026-12-04T05:17:38.755Z",
+  "rules": [
+    {
+      "when": {
+        "input_tokens": {
+          "operator": "gt",
+          "value": 200000
+        }
+      },
+      "overrides": {
+        "input_token_unit_price": "2.5",
+        "output_token_unit_price": "5",
+        "cache_hit_token_unit_price": "0.4",
+        "cache_write_token_unit_price": "2.5"
+      }
+    }
+  ],
+  "extensions": {
+    "source": "community_pricing",
+    "price_sync": {
+      "synced_at": "2026-12-04T05:17:38.755Z",
+      "meters": {
+        "input": {
+          "source": "litellm",
+          "provider": "xai",
+          "model": "grok-4.20-beta-0309-reasoning",
+          "field": "input_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+        },
+        "output": {
+          "source": "litellm",
+          "provider": "xai",
+          "model": "grok-4.20-beta-0309-reasoning",
+          "field": "output_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+        },
+        "cache_hit": {
+          "source": "litellm",
+          "provider": "xai",
+          "model": "grok-4.20-beta-0309-reasoning",
+          "field": "cache_read_input_token_cost",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+        },
+        "cache_write": {
+          "source": "litellm",
+          "provider": "xai",
+          "model": "grok-4.20-beta-0309-reasoning",
+          "field": "input_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+          "fallback_from": "input"
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "2.5",
+            "output_token_unit_price": "5",
+            "cache_hit_token_unit_price": "0.4",
+            "cache_write_token_unit_price": "2.5"
+          }
+        }
+      ]
+    }
+  }
+}

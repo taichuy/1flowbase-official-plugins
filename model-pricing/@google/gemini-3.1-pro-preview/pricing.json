@@ -3,14 +3,6 @@
   "provider_code": "google",
   "upstream_model_id": "gemini-3.1-pro-preview",
   "currency_code": "USD",
-  "id": "27000000-0000-4000-8000-000000000003",
-  "input_token_unit_size": 1000000,
-  "input_token_unit_price": "2",
-  "output_token_unit_size": 1000000,
-  "output_token_unit_price": "12",
-  "cache_hit_token_unit_size": 1000000,
-  "cache_hit_token_unit_price": "0.2",
-  "effective_from": "2026-08-18T00:00:00Z",
   "effective_to": null,
   "timezone": "UTC",
   "weekday_mask": 127,
@@ -18,9 +10,67 @@
   "local_time_end": null,
   "priority": 0,
   "enabled": true,
+  "id": "384d20a6-8749-4b9c-a6f9-01b2689e2a3c",
+  "input_token_unit_size": 1000000,
+  "input_token_unit_price": "2",
+  "output_token_unit_size": 1000000,
+  "output_token_unit_price": "12",
+  "cache_hit_token_unit_size": 1000000,
+  "cache_hit_token_unit_price": "0.2",
+  "effective_from": "2026-12-04T05:17:38.755Z",
   "extensions": {
     "price_type": "standard_api",
-    "source": "vendor_published"
+    "source": "community_pricing",
+    "price_sync": {
+      "synced_at": "2026-12-04T05:17:38.755Z",
+      "meters": {
+        "input": {
+          "source": "models.dev",
+          "provider": "google",
+          "model": "gemini-3.1-pro-preview",
+          "field": "cost.input",
+          "url": "https://models.dev/api.json"
+        },
+        "output": {
+          "source": "models.dev",
+          "provider": "google",
+          "model": "gemini-3.1-pro-preview",
+          "field": "cost.output",
+          "url": "https://models.dev/api.json"
+        },
+        "cache_hit": {
+          "source": "models.dev",
+          "provider": "google",
+          "model": "gemini-3.1-pro-preview",
+          "field": "cost.cache_read",
+          "url": "https://models.dev/api.json"
+        },
+        "cache_write": {
+          "source": "models.dev",
+          "provider": "google",
+          "model": "gemini-3.1-pro-preview",
+          "field": "cost.input",
+          "url": "https://models.dev/api.json",
+          "fallback_from": "input"
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "18",
+            "cache_hit_token_unit_price": "0.4",
+            "cache_write_token_unit_price": "4"
+          }
+        }
+      ]
+    }
   },
   "cache_write_token_unit_size": 1000000,
   "cache_write_token_unit_price": "2",

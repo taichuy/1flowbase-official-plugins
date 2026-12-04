@@ -1,0 +1,93 @@
+{
+  "schema_version": "1flowbase.model-pricing-source/v2",
+  "provider_code": "google",
+  "upstream_model_id": "gemini-exp-1114",
+  "currency_code": "USD",
+  "effective_to": null,
+  "timezone": "UTC",
+  "weekday_mask": 127,
+  "local_time_start": null,
+  "local_time_end": null,
+  "priority": 0,
+  "enabled": true,
+  "input_token_unit_size": 1000000,
+  "input_token_unit_price": "0",
+  "output_token_unit_size": 1000000,
+  "output_token_unit_price": "0",
+  "cache_hit_token_unit_size": 1000000,
+  "cache_hit_token_unit_price": "0",
+  "cache_write_token_unit_size": 1000000,
+  "cache_write_token_unit_price": "0",
+  "id": "776fc9b8-103a-4034-a7bc-5521031cc000",
+  "effective_from": "2026-12-04T05:17:38.755Z",
+  "rules": [
+    {
+      "when": {
+        "input_tokens": {
+          "operator": "gt",
+          "value": 128000
+        }
+      },
+      "overrides": {
+        "input_token_unit_price": "0",
+        "output_token_unit_price": "0",
+        "cache_hit_token_unit_price": "0",
+        "cache_write_token_unit_price": "0"
+      }
+    }
+  ],
+  "extensions": {
+    "source": "community_pricing",
+    "price_sync": {
+      "synced_at": "2026-12-04T05:17:38.755Z",
+      "meters": {
+        "input": {
+          "source": "litellm",
+          "provider": "gemini",
+          "model": "gemini-exp-1114",
+          "field": "input_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+        },
+        "output": {
+          "source": "litellm",
+          "provider": "gemini",
+          "model": "gemini-exp-1114",
+          "field": "output_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+        },
+        "cache_hit": {
+          "source": "litellm",
+          "provider": "gemini",
+          "model": "gemini-exp-1114",
+          "field": "input_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+          "fallback_from": "input"
+        },
+        "cache_write": {
+          "source": "litellm",
+          "provider": "gemini",
+          "model": "gemini-exp-1114",
+          "field": "input_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+          "fallback_from": "input"
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 128000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0",
+            "output_token_unit_price": "0",
+            "cache_hit_token_unit_price": "0",
+            "cache_write_token_unit_price": "0"
+          }
+        }
+      ]
+    }
+  }
+}

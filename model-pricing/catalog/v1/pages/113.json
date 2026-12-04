@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-03.1",
+  "catalog_version": "2026-12-04.1",
   "currency_code": "USD",
   "page": 113,
-  "cursor": "YWZ0ZXI6NTE3MGIxYWEtZThlNy00OGU3LThjNzYtYTZhM2VlN2JiNjJm",
-  "next_cursor": "YWZ0ZXI6NjM5NmYxNGItYTA3ZC00MGI2LTk1Y2UtNzA1Mzc3NjQ0NDRi",
+  "cursor": "YWZ0ZXI6NWI1NDkxZTYtZGU0Ny00MzYwLTg5NDUtMWY0ZjZlZDNkZWYw",
+  "next_cursor": "YWZ0ZXI6YmMzMmM3YjYtZmVlZC00YWRkLTk1MTUtZjNjOWJhZGRkNTRh",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/114.json",
   "rules": [
     {
-      "provider_code": "novita-ai",
-      "upstream_model_id": "qwen/qwen3.8-flash",
+      "provider_code": "mistral",
+      "upstream_model_id": "voxtral-small-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,61 +19,62 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.15",
+      "input_token_unit_price": "0.1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.47",
+      "output_token_unit_price": "0.3",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.016",
+      "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.2",
-      "id": "643cdf3b-fb86-4d39-9ee6-815270b9ca62",
-      "effective_from": "2026-11-02T06:22:40.564Z",
+      "cache_write_token_unit_price": "0.1",
+      "id": "e5e1ab56-cab8-4866-963b-0f357a11b35d",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-02T06:22:40.564Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen3.8-flash",
+              "provider": "mistral",
+              "model": "voxtral-small-latest",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen3.8-flash",
+              "provider": "mistral",
+              "model": "voxtral-small-latest",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen3.8-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "mistral",
+              "model": "voxtral-small-latest",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen3.8-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "provider": "mistral",
+              "model": "voxtral-small-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "643cdf3b-fb86-4d39-9ee6-815270b9ca62",
-      "source_checksum": "sha256:d914c16ef6cd55ae91e8d8cf50acfc54f2b9d637e4017d233a5e324242cdea89",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "e5e1ab56-cab8-4866-963b-0f357a11b35d",
+      "source_checksum": "sha256:34d2462e2b7331597e44849236a53e44929a5a8f622ba37d5b2e4f8e36367fc9",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "novita-ai",
-      "upstream_model_id": "qwen/qwen3.8-max",
+      "provider_code": "moonshotai-cn",
+      "upstream_model_id": "kimi-k3",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -83,14 +84,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
+      "input_token_unit_price": "2.9879",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "6",
+      "output_token_unit_price": "14.9395",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.25",
+      "cache_hit_token_unit_price": "0.2988",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "ed6bfb5b-fa08-423f-ba13-8a7e047ba7a0",
+      "cache_write_token_unit_price": "2.9879",
+      "id": "e90c0af9-9a8e-49ca-8a26-0e287f094702",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -100,29 +101,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen3.8-max",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen3.8-max",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen3.8-max",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen3.8-max",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -131,13 +132,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "ed6bfb5b-fa08-423f-ba13-8a7e047ba7a0",
-      "source_checksum": "sha256:d2fbfaa173bdd39ef11241794f48956e66a6db84bf4f807a57b595630ea00d8d",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "e90c0af9-9a8e-49ca-8a26-0e287f094702",
+      "source_checksum": "sha256:1c074e3797671684c4b2917703e75e4697d6ca85143b0dc7bcb98b2a24c0465a",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "novita-ai",
-      "upstream_model_id": "qwen/qwen4-max",
+      "provider_code": "moonshotai-cn",
+      "upstream_model_id": "kimi-k3.1-pro",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -147,46 +148,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.413",
+      "input_token_unit_price": "1.9437",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "4.24",
+      "output_token_unit_price": "10.1671",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.071",
+      "cache_hit_token_unit_price": "0.1944",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.767",
-      "id": "64b48daa-535f-4d1e-a181-0fa2a3564a8e",
-      "effective_from": "2026-11-16T22:16:55.203Z",
+      "cache_write_token_unit_price": "1.9437",
+      "id": "11225b7b-8e0a-4ced-8e29-faa39ae298ab",
+      "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-16T22:16:55.203Z",
+          "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen4-max",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3.1-pro",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen4-max",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3.1-pro",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen4-max",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3.1-pro",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "novita-ai",
-              "model": "qwen/qwen4-max",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3.1-pro",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -195,13 +196,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "64b48daa-535f-4d1e-a181-0fa2a3564a8e",
-      "source_checksum": "sha256:2769536f6a4379556250dc67f87b6c55e36c808e0c5341eca09dfa7b3c720df7",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "11225b7b-8e0a-4ced-8e29-faa39ae298ab",
+      "source_checksum": "sha256:ddd1e9e448af59131a5dfc1e1902c8166fd94430456c75e46a458cb7f40cbcfb",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "obscurify",
-      "upstream_model_id": "anthropic/claude-haiku-5.5",
+      "provider_code": "moonshotai-cn",
+      "upstream_model_id": "kimi-k3.1-pro-highspeed",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -211,46 +212,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.13",
+      "input_token_unit_price": "3.8874",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.65",
+      "output_token_unit_price": "20.3342",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.013",
+      "cache_hit_token_unit_price": "0.1944",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.1625",
-      "id": "54ed5825-4744-44c3-8b58-249953164cae",
-      "effective_from": "2026-12-02T04:39:06.705Z",
+      "cache_write_token_unit_price": "3.8874",
+      "id": "bf760ed6-e3cb-4fb1-9a6b-078ffec34974",
+      "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-12-02T04:39:06.705Z",
+          "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "obscurify",
-              "model": "anthropic/claude-haiku-5.5",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3.1-pro-highspeed",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "obscurify",
-              "model": "anthropic/claude-haiku-5.5",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3.1-pro-highspeed",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "obscurify",
-              "model": "anthropic/claude-haiku-5.5",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3.1-pro-highspeed",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "obscurify",
-              "model": "anthropic/claude-haiku-5.5",
+              "provider": "moonshotai-cn",
+              "model": "kimi-k3.1-pro-highspeed",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -259,13 +260,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "54ed5825-4744-44c3-8b58-249953164cae",
-      "source_checksum": "sha256:a519be3ff31de828df4d545b69d6b544cc814b5f4d7bcba7ed3f1c3f6aef63d7",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "bf760ed6-e3cb-4fb1-9a6b-078ffec34974",
+      "source_checksum": "sha256:47e21291853a99b41dd840d3fda6a6136a85ac4a62065e62019320b8b3872905",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "obscurify",
-      "upstream_model_id": "anthropic/claude-sonnet-5.5",
+      "provider_code": "nan",
+      "upstream_model_id": "kimi-k3.1-pro",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -275,78 +276,14 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.6",
+      "input_token_unit_price": "2.808",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "13",
+      "output_token_unit_price": "14.04",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.13",
+      "cache_hit_token_unit_price": "0.2808",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3.25",
-      "id": "65d7add1-16d0-48ff-9407-4f1c4f2ce4c5",
-      "effective_from": "2026-12-02T04:39:06.705Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-02T04:39:06.705Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "obscurify",
-              "model": "anthropic/claude-sonnet-5.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "obscurify",
-              "model": "anthropic/claude-sonnet-5.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "obscurify",
-              "model": "anthropic/claude-sonnet-5.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "obscurify",
-              "model": "anthropic/claude-sonnet-5.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "65d7add1-16d0-48ff-9407-4f1c4f2ce4c5",
-      "source_checksum": "sha256:1820e3d326116f9ba0e944843947da50352731a38b6057b911474f843ef24cf8",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "obscurify",
-      "upstream_model_id": "openai/gpt-6-luna",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.1105",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.5525",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.01105",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.138125",
-      "id": "4200e46d-7ba1-4891-9a5b-3ebc1a04a625",
+      "cache_write_token_unit_price": "2.808",
+      "id": "d91a4a20-7a45-4790-b4d6-4b63e79c1508",
       "effective_from": "2026-11-14T23:09:56.614Z",
       "rules": [],
       "extensions": {
@@ -356,29 +293,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "obscurify",
-              "model": "openai/gpt-6-luna",
+              "provider": "nan",
+              "model": "kimi-k3.1-pro",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "obscurify",
-              "model": "openai/gpt-6-luna",
+              "provider": "nan",
+              "model": "kimi-k3.1-pro",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "obscurify",
-              "model": "openai/gpt-6-luna",
+              "provider": "nan",
+              "model": "kimi-k3.1-pro",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "obscurify",
-              "model": "openai/gpt-6-luna",
+              "provider": "nan",
+              "model": "kimi-k3.1-pro",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -387,12 +324,204 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "4200e46d-7ba1-4891-9a5b-3ebc1a04a625",
-      "source_checksum": "sha256:f8f6306c1b4812ab96162b71702486c4c9e9b9e8393f6100a7a96d4bddae3958",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "d91a4a20-7a45-4790-b4d6-4b63e79c1508",
+      "source_checksum": "sha256:455c17348d8775933e206881793fd3fafac37f525e03e492499e784d7d17481a",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "ofox",
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "Gemma-4-31B-Claude-4.6-Opus-Reasoning-Distilled",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.306",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.306",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.0306",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.3825",
+      "id": "ecee4fa3-5a97-4ee1-9cb0-9498f6387d32",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Gemma-4-31B-Claude-4.6-Opus-Reasoning-Distilled",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Gemma-4-31B-Claude-4.6-Opus-Reasoning-Distilled",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Gemma-4-31B-Claude-4.6-Opus-Reasoning-Distilled",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Gemma-4-31B-Claude-4.6-Opus-Reasoning-Distilled",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "ecee4fa3-5a97-4ee1-9cb0-9498f6387d32",
+      "source_checksum": "sha256:507df5f1fb5bbc630e86721a0ef1b6557433cf38f300051dac755e97c59b2994",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.306",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.306",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.0306",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.3825",
+      "id": "54743ba8-6313-49ec-9b0e-19b41b745a19",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "54743ba8-6313-49ec-9b0e-19b41b745a19",
+      "source_checksum": "sha256:beaf24f1ba241e93cc20f89d71039afac65e45c79940afacf12b3048bf5495b5",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted-Lite",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.306",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.306",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.0306",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.3825",
+      "id": "8a2a5cf1-e51d-421c-aee8-8e1cb20ffa97",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted-Lite",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted-Lite",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted-Lite",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted-Lite",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "8a2a5cf1-e51d-421c-aee8-8e1cb20ffa97",
+      "source_checksum": "sha256:cb5da904225df567da5a192664f9b9ed1e904d60f08f37a3e786a99dcf7d2c82",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "nano-gpt",
       "upstream_model_id": "anthropic/claude-fable-5",
       "currency_code": "USD",
       "effective_to": null,
@@ -410,7 +539,7 @@
       "cache_hit_token_unit_price": "1",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "12.5",
-      "id": "cdeae409-c5d1-41bf-86c7-f2169f2a8045",
+      "id": "ed965aca-1909-4c5d-a6a3-6c795f43d02a",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -420,28 +549,28 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
@@ -451,12 +580,12 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "cdeae409-c5d1-41bf-86c7-f2169f2a8045",
-      "source_checksum": "sha256:f0c1066ad910483be118aba2c4f53cbed4234ef37e9b76c87d6e98e3b9559115",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "ed965aca-1909-4c5d-a6a3-6c795f43d02a",
+      "source_checksum": "sha256:1e3014174d676ceea4b55f49b9875543798aa8f1a01b13617fe4c5dd1fee3110",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "ofox",
+      "provider_code": "nano-gpt",
       "upstream_model_id": "anthropic/claude-fable-5.1",
       "currency_code": "USD",
       "effective_to": null,
@@ -474,7 +603,7 @@
       "cache_hit_token_unit_price": "0.25",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "12.5",
-      "id": "7e153738-23b9-40c7-94ea-a732686ac3c2",
+      "id": "49efcd0a-82e3-4b4c-9708-0c6e50ea2e5c",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -484,28 +613,28 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5.1",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5.1",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5.1",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5.1",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
@@ -515,12 +644,12 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "7e153738-23b9-40c7-94ea-a732686ac3c2",
-      "source_checksum": "sha256:d7dae4b5704758beaa70f988247b1fd7b2c492fd7a4f90099df1d916bf02a183",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "49efcd0a-82e3-4b4c-9708-0c6e50ea2e5c",
+      "source_checksum": "sha256:2cb654dba01be909d2c10c895c397d4c5c41f304611d9b8fea2081cef0804463",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "ofox",
+      "provider_code": "nano-gpt",
       "upstream_model_id": "anthropic/claude-fable-5.2",
       "currency_code": "USD",
       "effective_to": null,
@@ -538,38 +667,38 @@
       "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "10",
-      "id": "2a10a8e5-e069-4429-ac84-e40811f1413b",
-      "effective_from": "2026-11-11T06:41:25.017Z",
+      "id": "948d0f70-3072-42c8-86df-bdb72acf8bbc",
+      "effective_from": "2026-11-14T06:40:30.933Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-11T06:41:25.017Z",
+          "synced_at": "2026-11-14T06:40:30.933Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5.2",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5.2",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5.2",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-fable-5.2",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
@@ -579,12 +708,204 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "2a10a8e5-e069-4429-ac84-e40811f1413b",
-      "source_checksum": "sha256:faac6031eec738ae2c4cbb8587e31f56265688870f35a9a76b55fd7d947e3ecc",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "948d0f70-3072-42c8-86df-bdb72acf8bbc",
+      "source_checksum": "sha256:ba3aa31b9dbe44b6fa28fb746166305a1b56badc7f74546ed58670a0291a1917",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "ofox",
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "anthropic/claude-fable-latest",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "8",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "40",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "10",
+      "id": "19eb8d4a-27a8-4c85-8677-eb755daa7cd9",
+      "effective_from": "2026-11-14T06:40:30.933Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-14T06:40:30.933Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-fable-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-fable-latest",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-fable-latest",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-fable-latest",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "19eb8d4a-27a8-4c85-8677-eb755daa7cd9",
+      "source_checksum": "sha256:fa95e1b2b5441f667a49b07fb23c36285191d4942bb3463f82867be480658f24",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "anthropic/claude-haiku-4.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.25",
+      "id": "855adabe-29d6-40d9-8690-9df26ca2dcd8",
+      "effective_from": "2026-11-10T10:02:08.968Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-10T10:02:08.968Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-4.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-4.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-4.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-4.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "855adabe-29d6-40d9-8690-9df26ca2dcd8",
+      "source_checksum": "sha256:1640c4174a35b6d806e59fb774da4827af5e04a4c13ed462542e99354f1ca16d",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "anthropic/claude-haiku-4.5:thinking",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.25",
+      "id": "714e0c21-d94e-4d1a-abae-b56ac52fd98c",
+      "effective_from": "2026-11-10T10:02:08.968Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-10T10:02:08.968Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-4.5:thinking",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-4.5:thinking",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-4.5:thinking",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-4.5:thinking",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "714e0c21-d94e-4d1a-abae-b56ac52fd98c",
+      "source_checksum": "sha256:98d28d3f785fb47df540f88f235c1b9ebc576f7c4aedd477b820c1d4d1c1878d",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "nano-gpt",
       "upstream_model_id": "anthropic/claude-haiku-5.5",
       "currency_code": "USD",
       "effective_to": null,
@@ -602,7 +923,7 @@
       "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "0.125",
-      "id": "69035ae6-7c2b-49fc-aec0-1478a0c8fe68",
+      "id": "17e1cf39-0954-4e6d-a4ef-766eb0cf6bc9",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -627,28 +948,28 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-haiku-5.5",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-haiku-5.5",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-haiku-5.5",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "ofox",
+              "provider": "nano-gpt",
               "model": "anthropic/claude-haiku-5.5",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
@@ -673,525 +994,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "69035ae6-7c2b-49fc-aec0-1478a0c8fe68",
-      "source_checksum": "sha256:ea084986623b66a37829cb2a140d33c193642c3bb84e2cfce5072d9fcb54280e",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "17e1cf39-0954-4e6d-a4ef-766eb0cf6bc9",
+      "source_checksum": "sha256:e4ac2bb8c0d3dc8801fc07fc994e204bc847f20b750bcbbbf0d9306d6e681a44",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "ofox",
-      "upstream_model_id": "anthropic/claude-opus-4.7",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "94c861f5-024f-48a6-9cd3-87c071ff471c",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-4.7",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-4.7",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-4.7",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-4.7",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "94c861f5-024f-48a6-9cd3-87c071ff471c",
-      "source_checksum": "sha256:9ab9477ec31e8b5c81bfc497b56f2577695463d51e3ee24355d93cf88f7a20f5",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "ofox",
-      "upstream_model_id": "anthropic/claude-opus-4.8",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "f2d86229-ed7b-41bd-ae54-ad99e39f9809",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-4.8",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-4.8",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-4.8",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-4.8",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "f2d86229-ed7b-41bd-ae54-ad99e39f9809",
-      "source_checksum": "sha256:c06ddb7f7419e12050d09348378c123ab64598bab2c3a29085c7c22081ce792f",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "ofox",
-      "upstream_model_id": "anthropic/claude-opus-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "159331db-8fcc-4ca6-98f1-dd42b0be8f9f",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "159331db-8fcc-4ca6-98f1-dd42b0be8f9f",
-      "source_checksum": "sha256:94dee27f9979e239ed72f0b67a21e1537a21e4863675b0888ca7b22ded9137e1",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "ofox",
-      "upstream_model_id": "anthropic/claude-opus-5.5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5",
-      "id": "176b2f6e-99f0-480b-a233-84070d3528d1",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-5.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-5.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-5.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-opus-5.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "176b2f6e-99f0-480b-a233-84070d3528d1",
-      "source_checksum": "sha256:f1d95b3c390c801016702d00a70d1828dba579724d0fa2d4ce7324e50421c245",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "ofox",
-      "upstream_model_id": "anthropic/claude-sonnet-4.6",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "3",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "15",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.3",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3.75",
-      "id": "27ea00fe-288d-4493-9171-f9b276d7b148",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-4.6",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-4.6",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-4.6",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-4.6",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "27ea00fe-288d-4493-9171-f9b276d7b148",
-      "source_checksum": "sha256:d25bd4eb26eb3a1aad5aa085ad106a6266a14df8dc1f8d31d7a8015054d91753",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "ofox",
-      "upstream_model_id": "anthropic/claude-sonnet-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "10",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "024d1f03-46b7-4ddc-8d3a-d7e0e2b6f686",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "024d1f03-46b7-4ddc-8d3a-d7e0e2b6f686",
-      "source_checksum": "sha256:5e0dcaf078c6f0949bb70e5b5b63d05079615a1ab19aba8392a5a2e4a78143d0",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "ofox",
-      "upstream_model_id": "anthropic/claude-sonnet-5.5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "10",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "bb787103-331f-4455-b2fe-01fd525befe7",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-5.5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-5.5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-5.5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "anthropic/claude-sonnet-5.5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "bb787103-331f-4455-b2fe-01fd525befe7",
-      "source_checksum": "sha256:4303db4e06b21dbfca3a09a8225efff1cf1601e344e04f0c6b279f15065d5063",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "ofox",
-      "upstream_model_id": "bailian/qwen-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.022",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.22",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0043",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.027",
-      "id": "75372e23-90ff-4ffe-821d-296a9226954b",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "75372e23-90ff-4ffe-821d-296a9226954b",
-      "source_checksum": "sha256:f551c4f2aceb10b4e4d6a19790f063489760089cd5df7c39003f33f64499515e",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "ofox",
-      "upstream_model_id": "bailian/qwen3.5-flash",
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "anthropic/claude-haiku-latest",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1203,14 +1012,29 @@
       "input_token_unit_size": 1000000,
       "input_token_unit_price": "0.1",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.4",
+      "output_token_unit_price": "0.5",
       "cache_hit_token_unit_size": 1000000,
       "cache_hit_token_unit_price": "0.01",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "0.125",
-      "id": "92aff942-7548-48cc-88e5-a3d1085115ec",
+      "id": "52ca5767-2dfe-48a9-8b29-1fc8394d4051",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 100000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.5",
+            "output_token_unit_price": "2.5",
+            "cache_hit_token_unit_price": "0.05",
+            "cache_write_token_unit_price": "0.625"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
@@ -1218,44 +1042,59 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen3.5-flash",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-latest",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen3.5-flash",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-latest",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen3.5-flash",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-latest",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen3.5-flash",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-haiku-latest",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 100000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "0.5",
+                "output_token_unit_price": "2.5",
+                "cache_hit_token_unit_price": "0.05",
+                "cache_write_token_unit_price": "0.625"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "92aff942-7548-48cc-88e5-a3d1085115ec",
-      "source_checksum": "sha256:8b3ba4f92dc6997234ed4f8579b95ceb608f57b871d587332b674a12dd73047b",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "52ca5767-2dfe-48a9-8b29-1fc8394d4051",
+      "source_checksum": "sha256:365e7248198fb4ca5b106f076cdae3bb6a8e93eb96d7822527685ec44e15744a",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "ofox",
-      "upstream_model_id": "bailian/qwen3.6-flash",
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "anthropic/claude-opus-4.1",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1265,46 +1104,46 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.25",
+      "input_token_unit_price": "15",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.5",
+      "output_token_unit_price": "75",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.025",
+      "cache_hit_token_unit_price": "1.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.31",
-      "id": "6396f14b-a07d-40b6-95ce-70537764444b",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "18.75",
+      "id": "b7a85b03-4b3f-48c1-9975-351d071d20df",
+      "effective_from": "2026-12-02T04:39:06.705Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-02T04:39:06.705Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen3.6-flash",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.1",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen3.6-flash",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.1",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen3.6-flash",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.1",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "ofox",
-              "model": "bailian/qwen3.6-flash",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.1",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -1313,9 +1152,201 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "6396f14b-a07d-40b6-95ce-70537764444b",
-      "source_checksum": "sha256:3ed32106f8f1860524a3269d87f7609acce3c4df70b13b261910115f8ca5f043",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "b7a85b03-4b3f-48c1-9975-351d071d20df",
+      "source_checksum": "sha256:c0c96bd9ad686c20431654a589d046f2688b4e856e6a171fe6282889fcd0805d",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "anthropic/claude-opus-4.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "6a99dddb-f7d9-4450-ac97-27c71ed1d550",
+      "effective_from": "2026-11-10T10:02:08.968Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-10T10:02:08.968Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "6a99dddb-f7d9-4450-ac97-27c71ed1d550",
+      "source_checksum": "sha256:4803fe72d8f72608555104550ec54f323c6ce72b9f7849ed80f3788f6d59dadb",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "anthropic/claude-opus-4.5:thinking",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "0876a358-adf2-4684-bd23-fbb6ccbceb21",
+      "effective_from": "2026-11-10T10:02:08.968Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-10T10:02:08.968Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.5:thinking",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.5:thinking",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.5:thinking",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.5:thinking",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "0876a358-adf2-4684-bd23-fbb6ccbceb21",
+      "source_checksum": "sha256:bed21235fcd835b4cb822733f080e25690fac27f72927251f0b539fdb4b399ee",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "nano-gpt",
+      "upstream_model_id": "anthropic/claude-opus-4.6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "bc32c7b6-feed-4add-9515-f3c9baddd54a",
+      "effective_from": "2026-11-10T10:02:08.968Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-10T10:02:08.968Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "nano-gpt",
+              "model": "anthropic/claude-opus-4.6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "bc32c7b6-feed-4add-9515-f3c9baddd54a",
+      "source_checksum": "sha256:35866b588cf47bbdfd825d448acd0bcce8775e82066ac0289dfd471c7307cf4c",
+      "source_version": "2026-12-04.1"
     }
   ]
 }

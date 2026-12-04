@@ -1,0 +1,93 @@
+{
+  "schema_version": "1flowbase.model-pricing-source/v2",
+  "provider_code": "google",
+  "upstream_model_id": "gemini-2.5-computer-use-preview-10-2025",
+  "currency_code": "USD",
+  "effective_to": null,
+  "timezone": "UTC",
+  "weekday_mask": 127,
+  "local_time_start": null,
+  "local_time_end": null,
+  "priority": 0,
+  "enabled": true,
+  "input_token_unit_size": 1000000,
+  "input_token_unit_price": "1.25",
+  "output_token_unit_size": 1000000,
+  "output_token_unit_price": "10",
+  "cache_hit_token_unit_size": 1000000,
+  "cache_hit_token_unit_price": "1.25",
+  "cache_write_token_unit_size": 1000000,
+  "cache_write_token_unit_price": "1.25",
+  "id": "c726ef3f-4316-4633-bbbc-f3ddcb54b69a",
+  "effective_from": "2026-12-04T05:17:38.755Z",
+  "rules": [
+    {
+      "when": {
+        "input_tokens": {
+          "operator": "gt",
+          "value": 200000
+        }
+      },
+      "overrides": {
+        "input_token_unit_price": "2.5",
+        "output_token_unit_price": "15",
+        "cache_hit_token_unit_price": "2.5",
+        "cache_write_token_unit_price": "2.5"
+      }
+    }
+  ],
+  "extensions": {
+    "source": "community_pricing",
+    "price_sync": {
+      "synced_at": "2026-12-04T05:17:38.755Z",
+      "meters": {
+        "input": {
+          "source": "litellm",
+          "provider": "gemini",
+          "model": "gemini-2.5-computer-use-preview-10-2025",
+          "field": "input_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+        },
+        "output": {
+          "source": "litellm",
+          "provider": "gemini",
+          "model": "gemini-2.5-computer-use-preview-10-2025",
+          "field": "output_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+        },
+        "cache_hit": {
+          "source": "litellm",
+          "provider": "gemini",
+          "model": "gemini-2.5-computer-use-preview-10-2025",
+          "field": "input_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+          "fallback_from": "input"
+        },
+        "cache_write": {
+          "source": "litellm",
+          "provider": "gemini",
+          "model": "gemini-2.5-computer-use-preview-10-2025",
+          "field": "input_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+          "fallback_from": "input"
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "2.5",
+            "output_token_unit_price": "15",
+            "cache_hit_token_unit_price": "2.5",
+            "cache_write_token_unit_price": "2.5"
+          }
+        }
+      ]
+    }
+  }
+}

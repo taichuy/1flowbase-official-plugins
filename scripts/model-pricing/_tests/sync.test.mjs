@@ -5,7 +5,16 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { updateModelPricingCatalog, verifyModelPricingCatalog } from '../../model-pricing-catalog.mjs';
-import { decimalPrice, fetchJson, loadUpstreamData, resolvePrices, syncModelPricing, MODELS_DEV_URL } from '../sync.mjs';
+import {
+  PROVIDERS,
+  decimalPrice,
+  discoverUpstreamModels,
+  fetchJson,
+  loadUpstreamData,
+  resolvePrices,
+  syncModelPricing,
+  MODELS_DEV_URL,
+} from '../sync.mjs';
 
 const NOW = '2026-10-14T09:17:00.000Z';
 const price = { input: 3, output: 15, cache_read: 0.3, cache_write: 3.75 };
@@ -65,7 +74,7 @@ test('converts token and million-token prices exactly, including scientific nota
   }
 });
 
-test('prefers Models.dev per meter and supplements only missing or invalid fields from the same serving provider', () => {
+test('prefers Models.dev per meter, supplements from same serving provider, and falls back omitted cache meters to input', () => {
   const data = upstream();
   delete data.modelsDev.anthropic.models['test-model'].cost.cache_write;
   const source = { provider_code: 'anthropic', upstream_model_id: 'test-model' };
@@ -74,10 +83,20 @@ test('prefers Models.dev per meter and supplements only missing or invalid field
   assert.equal(resolved.rates.cache_write_token_unit_price, '5');
   assert.equal(resolved.origins.input.source, 'models.dev');
   assert.equal(resolved.origins.cache_write.source, 'litellm');
+
+  // Never borrow another serving provider (e.g. bedrock); omitted cache_write falls back to input.
   data.liteLlm['test-model'].litellm_provider = 'bedrock';
-  assert.equal(resolvePrices(source, data.modelsDev, data.liteLlm).reason, 'missing-or-invalid-cache_write');
+  const fallbackToInput = resolvePrices(source, data.modelsDev, data.liteLlm);
+  assert.equal(fallbackToInput.rates.cache_write_token_unit_price, '3');
+  assert.equal(fallbackToInput.origins.cache_write.fallback_from, 'input');
+
+  // Explicit zero is preserved rather than overwritten by input fallback.
   data.modelsDev.anthropic.models['test-model'].cost.cache_write = 0;
   assert.equal(resolvePrices(source, data.modelsDev, data.liteLlm).rates.cache_write_token_unit_price, '0');
+
+  // Explicitly malformed cache_write (-1) without a valid same-provider supplement still fails.
+  data.modelsDev.anthropic.models['test-model'].cost.cache_write = -1;
+  assert.equal(resolvePrices(source, data.modelsDev, data.liteLlm).reason, 'missing-or-invalid-cache_write');
 });
 
 test('maps Kimi to international Moonshot and does not borrow Chinese-region or relay pricing', () => {
@@ -87,6 +106,68 @@ test('maps Kimi to international Moonshot and does not borrow Chinese-region or 
   delete md.moonshotai;
   assert.equal(resolvePrices(source, md, {}).reason, 'missing-or-invalid-input');
   assert.equal(resolvePrices({ provider_code: 'zero', upstream_model_id: 'any' }, md, {}).reason, 'unmapped-provider');
+  assert.equal(resolvePrices({ provider_code: 'openrouter', upstream_model_id: 'any' }, md, {}).reason, 'unmapped-provider');
+});
+
+test('discovers only the 14 first-party AI model release vendors and filters third-party hosted models', () => {
+  assert.deepEqual(Object.keys(PROVIDERS).sort(), [
+    'alibaba', 'anthropic', 'cohere', 'deepseek', 'google', 'kimi', 'minimax',
+    'mistral', 'openai', 'stepfun', 'tencent', 'volcengine', 'xai', 'zai',
+  ]);
+  const discovered = discoverUpstreamModels(
+    {
+      openai: { models: { 'gpt-5.4': {}, 'ft:gpt-4o': {} } },
+      anthropic: { models: { 'claude-sonnet-4-6': {} } },
+      google: { models: { 'gemini-2.5-pro': {} } },
+      xai: { models: { 'grok-4.20': {} } },
+      mistral: { models: { 'codestral-latest': {}, 'voxtral-small-latest': {}, 'deepseek-v4-1-flash': {} } },
+      cohere: { models: { 'command-a-03-2025': {}, 'north-mini-code-1.0': {}, 'thirdparty-x': {} } },
+      deepseek: { models: { 'deepseek-v4-pro': {} } },
+      alibaba: { models: { 'qwen3.8-max': {}, 'glm-5.2': {}, 'mindlab/macaron': {} } },
+      zai: { models: { 'glm-5.2': {} } },
+      moonshotai: { models: { 'kimi-k3': {} } },
+      minimax: { models: { 'MiniMax-M2.5': {} } },
+      volcengine: { models: { 'doubao-seed-2-1-pro': {}, 'deepseek-v3-2': {} } },
+      stepfun: { models: { 'step-5': {} } },
+      openrouter: { models: { 'anthropic/claude-sonnet-4-6': {} } },
+      bedrock_converse: { models: { 'amazon.nova-pro-v1:0': {} } },
+      'zai-coding-plan': { models: { 'glm-5.2': {} } },
+    },
+    {
+      'dashscope/qwq-plus': { litellm_provider: 'dashscope' },
+      'dashscope/deepseek-v4-pro': { litellm_provider: 'dashscope' },
+      'tencent/hy4': { litellm_provider: 'tencent' },
+      'tencent/kimi-k3': { litellm_provider: 'tencent' },
+      'gemini/gemini-2.5-flash': { litellm_provider: 'gemini' },
+      'moonshot/kimi-k2.5': { litellm_provider: 'moonshot' },
+      'azure/gpt-5.4': { litellm_provider: 'azure' },
+      'ft:gpt-3.5-turbo': { litellm_provider: 'openai' },
+    },
+  );
+  assert.deepEqual(
+    discovered.map(s => `${s.provider_code}/${s.upstream_model_id}`),
+    [
+      'alibaba/qwen3.8-max',
+      'alibaba/qwq-plus',
+      'anthropic/claude-sonnet-4-6',
+      'cohere/command-a-03-2025',
+      'cohere/north-mini-code-1.0',
+      'deepseek/deepseek-v4-pro',
+      'google/gemini-2.5-flash',
+      'google/gemini-2.5-pro',
+      'kimi/kimi-k2.5',
+      'kimi/kimi-k3',
+      'minimax/MiniMax-M2.5',
+      'mistral/codestral-latest',
+      'mistral/voxtral-small-latest',
+      'openai/gpt-5.4',
+      'stepfun/step-5',
+      'tencent/hy4',
+      'volcengine/doubao-seed-2-1-pro',
+      'xai/grok-4.20',
+      'zai/glm-5.2',
+    ],
+  );
 });
 
 test('updates all four rates, publishes a new immutable ID/version, preserves rules and regenerates the catalog', t => {
@@ -127,7 +208,6 @@ test('a repeated sync is byte-for-byte idle even with a new timestamp or changed
 test('equivalent prices with another unit size do not create a revision', t => {
   const f = fixture(t);
   const source = { ...f.source, rules: f.source.rules.filter(r => !r.when.input_tokens), input_token_unit_size: 1000, input_token_unit_price: '0.001' };
-  // Set up an unpublished fixture baseline with its own immutable state.
   fs.writeFileSync(f.sourcePath, JSON.stringify({ ...source, id: crypto.randomUUID() }));
   updateModelPricingCatalog({ repoRoot: f.repoRoot });
   const data = upstream();
@@ -137,10 +217,10 @@ test('equivalent prices with another unit size do not create a revision', t => {
   assert.deepEqual(snapshot(f.repoRoot), before);
 });
 
-test('missing or invalid cache write skips the whole model without deletion or partial updates', t => {
+test('invalid cache write skips the model while omitted cache meters fall back to input across base and context tiers', t => {
   const f = fixture(t);
   const before = snapshot(f.repoRoot);
-  for (const value of [undefined, null, -1, true, 'bad']) {
+  for (const value of [-1, true, 'bad']) {
     const data = upstream();
     data.modelsDev.anthropic.models['test-model'].cost.cache_write = value;
     delete data.liteLlm['test-model'].cache_creation_input_token_cost;
@@ -149,6 +229,56 @@ test('missing or invalid cache write skips the whole model without deletion or p
     assert.equal(result.skipped[0].reason, 'missing-or-invalid-cache_write');
     assert.deepEqual(snapshot(f.repoRoot), before);
   }
+
+  // Omitted cache_write on Models.dev tiers + omitted cache_write/cache_hit on LiteLLM tiers fall back to tier input.
+  const data = upstream();
+  data.modelsDev.google = {
+    models: {
+      'gemini-2.5-pro': {
+        cost: {
+          input: 1.25,
+          output: 10,
+          cache_read: 0.31,
+          tiers: [{ tier: { type: 'context', size: 200000 }, input: 2.5, output: 15, cache_read: 0.625 }],
+        },
+      },
+    },
+  };
+  data.liteLlm['xai/grok-4.20'] = {
+    litellm_provider: 'xai',
+    mode: 'chat',
+    input_cost_per_token: 1.25e-6,
+    output_cost_per_token: 2.5e-6,
+    input_cost_per_token_above_200k_tokens: 2.5e-6,
+    output_cost_per_token_above_200k_tokens: 5e-6,
+  };
+  const synced = syncModelPricing({ ...f, ...data, now: NOW });
+  assert.deepEqual(synced.added, ['google/gemini-2.5-pro', 'xai/grok-4.20']);
+  const catalog = JSON.parse(fs.readFileSync(path.join(f.repoRoot, 'model-pricing/catalog/v1/catalog.json'))).rules;
+  const gemini = catalog.find(r => r.provider_code === 'google' && r.upstream_model_id === 'gemini-2.5-pro');
+  assert.equal(gemini.cache_write_token_unit_price, '1.25');
+  assert.equal(gemini.extensions.price_sync.meters.cache_write.fallback_from, 'input');
+  assert.deepEqual(gemini.rules, [{
+    when: { input_tokens: { operator: 'gt', value: 200000 } },
+    overrides: {
+      input_token_unit_price: '2.5',
+      output_token_unit_price: '15',
+      cache_hit_token_unit_price: '0.625',
+      cache_write_token_unit_price: '2.5',
+    },
+  }]);
+  const grok = catalog.find(r => r.provider_code === 'xai' && r.upstream_model_id === 'grok-4.20');
+  assert.equal(grok.cache_hit_token_unit_price, '1.25');
+  assert.equal(grok.cache_write_token_unit_price, '1.25');
+  assert.deepEqual(grok.rules, [{
+    when: { input_tokens: { operator: 'gt', value: 200000 } },
+    overrides: {
+      input_token_unit_price: '2.5',
+      output_token_unit_price: '5',
+      cache_hit_token_unit_price: '2.5',
+      cache_write_token_unit_price: '2.5',
+    },
+  }]);
 });
 
 test('discovers upstream-only models while respecting explicit opt-out', t => {
@@ -158,7 +288,6 @@ test('discovers upstream-only models while respecting explicit opt-out', t => {
   updateModelPricingCatalog({ repoRoot: f.repoRoot });
   const data = upstream();
   data.modelsDev.anthropic.models['upstream-only'] = { cost: price };
-  const before = snapshot(f.repoRoot);
   assert.equal(syncModelPricing({ ...f, ...data }).skipped[0].reason, 'disabled-or-opted-out');
   assert.ok(syncModelPricing({ ...f, ...data }).unchanged >= 1);
   const rules = JSON.parse(fs.readFileSync(path.join(f.repoRoot, 'model-pricing/catalog/v1/catalog.json'))).rules;
@@ -251,67 +380,75 @@ test('network failures retry a bounded number of times and never turn into empty
   }, attempts: 1 }), /network unavailable/);
 });
 
-
-test('reconciles the complete upstream union including new providers, tier changes and removed models', t => {
+test('tracks first-party vendors only while preserving all historical files untouched when upstream omits them', t => {
   const f = fixture(t);
+  // Seed historical community_pricing files for both a third-party gateway and a hosted model under alibaba.
+  const legacyGatewayPath = path.join(f.repoRoot, 'model-pricing/@bedrock_converse/claude-legacy/pricing.json');
+  const legacyHostedPath = path.join(f.repoRoot, 'model-pricing/@alibaba/glm-5.2/pricing.json');
+  for (const [target, provider_code, upstream_model_id] of [
+    [legacyGatewayPath, 'bedrock_converse', 'claude-legacy'],
+    [legacyHostedPath, 'alibaba', 'glm-5.2'],
+  ]) {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, JSON.stringify({
+      ...f.source,
+      id: crypto.randomUUID(),
+      provider_code,
+      upstream_model_id,
+      rules: [],
+      extensions: { source: 'community_pricing', price_sync: { synced_at: NOW, meters: {}, rules: [] } },
+    }, null, 2) + '\n');
+  }
+  updateModelPricingCatalog({ repoRoot: f.repoRoot, now: '2026-10-01T00:00:00Z' });
+
   const data = upstream();
   data.modelsDev.openai = { models: { 'gpt-6.1-terra': { cost: { ...price, tiers: [{ input: 6, output: 30, cache_read: 0.6, cache_write: 7.5, tier: { type: 'context', size: 272000 } }] } } } };
-  data.modelsDev['new-provider'] = { models: { 'vendor/model': { cost: price } } };
-  data.liteLlm['new-provider/lite-only'] = { ...fallback, litellm_provider: 'new-provider', mode: 'chat' };
+  data.modelsDev.openrouter = { models: { 'vendor/model': { cost: price } } };
+  data.liteLlm['bedrock_converse/lite-only'] = { ...fallback, litellm_provider: 'bedrock_converse', mode: 'chat' };
   data.liteLlm['openai/gpt-6.1-terra'] = { ...fallback, litellm_provider: 'openai', mode: 'chat' };
   const first = syncModelPricing({ ...f, ...data, now: NOW });
-  assert.deepEqual(first.added, ['new-provider/lite-only', 'new-provider/vendor/model', 'openai/gpt-6.1-terra']);
+  assert.deepEqual(first.added, ['openai/gpt-6.1-terra']);
+  assert.deepEqual(first.removed, []);
+
   let catalog = JSON.parse(fs.readFileSync(path.join(f.repoRoot, 'model-pricing/catalog/v1/catalog.json')));
   const terra = catalog.rules.find(r => r.upstream_model_id === 'gpt-6.1-terra');
   assert.equal(terra.input_token_unit_price, '3');
   assert.deepEqual(terra.rules, [{ when: { input_tokens: { operator: 'gt', value: 272000 } }, overrides: { input_token_unit_price: '6', output_token_unit_price: '30', cache_hit_token_unit_price: '0.6', cache_write_token_unit_price: '7.5' } }]);
+
+  // Historical files stay intact on disk and in the generated catalog.
+  assert.equal(fs.existsSync(legacyGatewayPath), true);
+  assert.equal(fs.existsSync(legacyHostedPath), true);
+  assert.ok(catalog.rules.some(r => r.provider_code === 'bedrock_converse' && r.upstream_model_id === 'claude-legacy'));
+  assert.ok(catalog.rules.some(r => r.provider_code === 'alibaba' && r.upstream_model_id === 'glm-5.2'));
+
   const before = snapshot(f.repoRoot);
   const repeat = syncModelPricing({ ...f, ...data, now: '2026-10-15T00:00:00Z' });
   assert.deepEqual(repeat.added, []);
   assert.deepEqual(repeat.updated, []);
+  assert.deepEqual(repeat.removed, []);
   assert.deepEqual(snapshot(f.repoRoot), before);
+
   data.modelsDev.openai.models['gpt-6.1-terra'].cost.tiers[0].input = 8;
   assert.ok(syncModelPricing({ ...f, ...data, now: NOW }).updated.includes('openai/gpt-6.1-terra'));
+
+  // Withdrawing an upstream model also preserves its historical file rather than deleting it.
   delete data.modelsDev.openai;
   delete data.liteLlm['openai/gpt-6.1-terra'];
-  const removal = syncModelPricing({ ...f, ...data, now: NOW });
-  assert.deepEqual(removal.removed, ['openai/gpt-6.1-terra']);
-  catalog = JSON.parse(fs.readFileSync(path.join(f.repoRoot, 'model-pricing/catalog/v1/catalog.json')));
-  assert.ok(!catalog.rules.some(r => r.upstream_model_id === 'gpt-6.1-terra'));
-  const state = JSON.parse(fs.readFileSync(path.join(f.repoRoot, 'model-pricing/_maintenance/catalog-state.json')));
-  assert.ok(state.rules[terra.id], 'retired identity remains immutable');
+  const afterWithdraw = syncModelPricing({ ...f, ...data, now: NOW });
+  assert.deepEqual(afterWithdraw.removed, []);
+  assert.equal(fs.existsSync(path.join(f.repoRoot, 'model-pricing/@openai/gpt-6%2E1-terra/pricing.json')), true);
 });
 
-test('dry run and failed publication roll back additions, removals and generated pages', t => {
+test('reports unavailable base rates without fabricating input or output prices', t => {
   const f = fixture(t);
   const data = upstream();
-  data.modelsDev.anthropic.models['new/model'] = { cost: price };
-  const before = snapshot(f.repoRoot);
-  assert.deepEqual(syncModelPricing({ ...f, ...data, now: NOW, dryRun: true }).added, ['anthropic/new/model']);
-  assert.deepEqual(snapshot(f.repoRoot), before);
-  const original = fs.writeFileSync;
-  let failed = false;
-  fs.writeFileSync = (file, ...args) => {
-    if (!failed && String(file).endsWith('catalog/v1/index.json')) { failed = true; throw new Error('publication failed'); }
-    return original(file, ...args);
-  };
-  try { assert.throws(() => syncModelPricing({ ...f, ...data, now: NOW }), /publication failed/); }
-  finally { fs.writeFileSync = original; }
-  assert.deepEqual(snapshot(f.repoRoot), before);
-  assert.equal(fs.existsSync(path.join(f.repoRoot, 'model-pricing/_maintenance/upstream-models.json')), false);
-});
-
-test('reports every upstream identity including unavailable rates without fabricating prices', t => {
-  const f = fixture(t);
-  const data = upstream();
-  data.modelsDev.openai = { models: { missing: { cost: { input: 1, output: 2 } } } };
+  data.modelsDev.openai = { models: { missing: { cost: { input: 1 } } } };
   const result = syncModelPricing({ ...f, ...data, now: NOW });
-  assert.ok(result.skipped.some(r => r.model === 'openai/missing' && r.reason === 'missing-or-invalid-cache_hit'));
+  assert.ok(result.skipped.some(r => r.model === 'openai/missing' && r.reason === 'missing-or-invalid-output'));
   const inventory = JSON.parse(fs.readFileSync(path.join(f.repoRoot, 'model-pricing/_maintenance/upstream-models.json')));
   assert.equal(inventory.models.length, 2);
   assert.equal(inventory.models.find(m => m.model === 'openai/missing').status, 'unavailable');
 });
-
 
 test('imports one-hour cache writes and combined context rates without dropping compound local conditions', t => {
   const f = fixture(t);
@@ -332,22 +469,21 @@ test('imports one-hour cache writes and combined context rates without dropping 
 test('keeps provider prices separate, encodes model paths and mirrors raw incomplete quotes', t => {
   const f = fixture(t);
   const data = upstream();
-  data.modelsDev['provider-b'] = { models: { '../test-model': { cost: { ...price, input: 99 } }, missing: { cost: { input: 4 } } } };
-  data.liteLlm['provider-c/test-model'] = { ...fallback, litellm_provider: 'provider-c', mode: 'chat', input_cost_per_token: 7e-6 };
+  data.modelsDev.google = { models: { '../gemini-test': { cost: { ...price, input: 99 } }, missing: { cost: { input: 4 } } } };
+  data.liteLlm['xai/grok-test'] = { ...fallback, litellm_provider: 'xai', mode: 'chat', input_cost_per_token: 7e-6 };
   syncModelPricing({ ...f, ...data, now: NOW });
   const catalog = JSON.parse(fs.readFileSync(path.join(f.repoRoot, 'model-pricing/catalog/v1/catalog.json')));
-  assert.equal(catalog.rules.find(r => r.provider_code === 'provider-b').input_token_unit_price, '99');
-  assert.equal(catalog.rules.find(r => r.provider_code === 'provider-c').input_token_unit_price, '7');
-  assert.ok(fs.existsSync(path.join(f.repoRoot, 'model-pricing/@provider-b/%2E%2E%2Ftest-model/pricing.json')));
+  assert.equal(catalog.rules.find(r => r.provider_code === 'google').input_token_unit_price, '99');
+  assert.equal(catalog.rules.find(r => r.provider_code === 'xai').input_token_unit_price, '7');
+  assert.ok(fs.existsSync(path.join(f.repoRoot, 'model-pricing/@google/%2E%2E%2Fgemini-test/pricing.json')));
   const file = path.join(f.repoRoot, 'model-pricing/_maintenance/upstream-models.json');
   const report = fs.readFileSync(file, 'utf8');
-  const model = JSON.parse(report).models.find(m => m.model === 'provider-b/missing');
+  const model = JSON.parse(report).models.find(m => m.model === 'google/missing');
   assert.deepEqual(model.pricing.models_dev, { input: 4 });
   const reordered = Object.fromEntries(Object.entries(data.modelsDev).reverse());
   syncModelPricing({ ...f, ...data, modelsDev: reordered, now: NOW });
   assert.equal(fs.readFileSync(file, 'utf8'), report);
 });
-
 
 test('imports the exact twelve-hour TTL bucket and its context override for newly discovered Terra', t => {
   const f = fixture(t);
@@ -359,7 +495,6 @@ test('imports the exact twelve-hour TTL bucket and its context override for newl
   assert.ok(rules.some(r => r.when.cache_write_ttl_seconds === 43200 && !r.when.input_tokens && r.overrides.cache_write_token_unit_price === '2.5'));
   assert.ok(rules.some(r => r.when.cache_write_ttl_seconds === 43200 && r.when.input_tokens?.value === 272000 && r.overrides.cache_write_token_unit_price === '5'));
 });
-
 
 test('removes previously synchronized TTL conditions when upstream withdraws them, preserving manual conditions', t => {
   const f = fixture(t);

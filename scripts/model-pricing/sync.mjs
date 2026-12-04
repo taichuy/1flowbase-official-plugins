@@ -10,16 +10,28 @@ import { METERS, validatePricingConfiguration } from '../model-pricing-validatio
 export const MODELS_DEV_URL = 'https://models.dev/api.json';
 export const LITELLM_URL = 'https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json';
 
-// Map serving providers explicitly; never search other providers by model name.
-const PROVIDERS = {
+// Curated first-party AI model release vendors only; never discover third-party routers or cloud wrappers.
+export const PROVIDERS = {
+  openai: { modelsDev: 'openai', liteLlm: 'openai', modelPattern: /^(?!ft:)/i },
   anthropic: { modelsDev: 'anthropic', liteLlm: 'anthropic' },
-  openai: { modelsDev: 'openai', liteLlm: 'openai' },
   google: { modelsDev: 'google', liteLlm: 'gemini' },
-  deepseek: { modelsDev: 'deepseek', liteLlm: 'deepseek' },
   xai: { modelsDev: 'xai', liteLlm: 'xai' },
-  zai: { modelsDev: 'zai', liteLlm: 'zai' },
-  kimi: { modelsDev: 'moonshotai', liteLlm: 'moonshot' },
+  mistral: {
+    modelsDev: 'mistral',
+    liteLlm: 'mistral',
+    modelPattern: /^(mistral|ministral|codestral|devstral|pixtral|magistral|voxtral|leanstral|labs-leanstral|open-mi)/i,
+  },
+  cohere: { modelsDev: 'cohere', liteLlm: 'cohere', modelPattern: /^(command|c4ai|aya|north)/i },
+  deepseek: { modelsDev: 'deepseek', liteLlm: 'deepseek', modelPattern: /^deepseek/i },
+  alibaba: { modelsDev: 'alibaba', liteLlm: 'dashscope', modelPattern: /^(qwen|qwq)/i },
+  zai: { modelsDev: 'zai', liteLlm: 'zai', modelPattern: /^glm/i },
+  kimi: { modelsDev: 'moonshotai', liteLlm: 'moonshot', modelPattern: /^(kimi|moonshot)/i },
+  minimax: { modelsDev: 'minimax', liteLlm: 'minimax', modelPattern: /^(minimax|abab)/i },
+  volcengine: { modelsDev: 'volcengine', liteLlm: 'volcengine', modelPattern: /^doubao/i },
+  tencent: { modelsDev: 'tencent', liteLlm: 'tencent', modelPattern: /^(hy|hunyuan)/i },
+  stepfun: { modelsDev: 'stepfun', liteLlm: 'stepfun', modelPattern: /^step/i },
 };
+
 const FIELDS = {
   input: ['input', 'input_cost_per_token'],
   output: ['output', 'output_cost_per_token'],
@@ -67,27 +79,33 @@ export function validateUpstreamData(modelsDev, liteLlm) {
 }
 
 function providerMapping(code) {
-  if (code === 'zero') return null;
-  return Object.hasOwn(PROVIDERS, code) ? PROVIDERS[code] : { modelsDev: code, liteLlm: code };
+  return Object.hasOwn(PROVIDERS, code) ? PROVIDERS[code] : null;
 }
 
-// Discover identities from the upstream union, rather than using local files as an allowlist.
+// Discover native models from curated first-party AI model release vendors only.
 export function discoverUpstreamModels(modelsDev, liteLlm) {
   const models = new Map();
-  const alias = (key, field) => Object.keys(PROVIDERS).find(code => PROVIDERS[code][field] === key) ?? key;
+  const byModelsDev = new Map(Object.entries(PROVIDERS).map(([code, p]) => [p.modelsDev, code]));
+  const byLiteLlm = new Map(Object.entries(PROVIDERS).map(([code, p]) => [p.liteLlm, code]));
   const add = (provider_code, upstream_model_id) => {
     if (!provider_code || !upstream_model_id) return;
+    const mapping = providerMapping(provider_code);
+    if (!mapping || (mapping.modelPattern && !mapping.modelPattern.test(upstream_model_id))) return;
     const source = { provider_code, upstream_model_id };
     models.set(JSON.stringify([provider_code, upstream_model_id]), source);
   };
   for (const [provider, catalog] of Object.entries(modelsDev)) {
-    for (const id of Object.keys(catalog.models ?? {})) add(alias(provider, 'modelsDev'), id);
+    const code = byModelsDev.get(provider);
+    if (!code) continue;
+    for (const id of Object.keys(catalog?.models ?? {})) add(code, id);
   }
   for (const [key, model] of Object.entries(liteLlm)) {
     const provider = model?.litellm_provider;
-    if (key === 'sample_spec' || typeof provider !== 'string' || !/^[a-zA-Z0-9_.-]+$/.test(provider)) continue;
+    if (key === 'sample_spec' || typeof provider !== 'string') continue;
+    const code = byLiteLlm.get(provider);
+    if (!code) continue;
     const id = key.startsWith(`${provider}/`) ? key.slice(provider.length + 1) : key;
-    add(alias(provider, 'liteLlm'), id);
+    add(code, id);
   }
   return [...models.values()].sort((a, b) => `${a.provider_code}/${a.upstream_model_id}`.localeCompare(`${b.provider_code}/${b.upstream_model_id}`));
 }
@@ -103,8 +121,17 @@ function upstreamEntry(source, modelsDev, liteLlm) {
   };
 }
 
+function applyTierCacheFallback(overrides, origins) {
+  if (overrides.input_token_unit_price === undefined) return;
+  for (const meter of ['cache_hit', 'cache_write']) {
+    if (origins?.[meter]?.fallback_from === 'input' && overrides[`${meter}_token_unit_price`] === undefined) {
+      overrides[`${meter}_token_unit_price`] = overrides.input_token_unit_price;
+    }
+  }
+}
+
 // Convert only conditions expressible by the pricing contract; never flatten a tier into the base rate.
-function resolveRules(source, modelsDev, liteLlm) {
+function resolveRules(source, modelsDev, liteLlm, origins) {
   const { model, fallback } = upstreamEntry(source, modelsDev, liteLlm);
   const tiers = model?.cost?.tiers;
   const rules = [];
@@ -117,11 +144,12 @@ function resolveRules(source, modelsDev, liteLlm) {
       const overrides = {};
       for (const meter of METERS) {
         const field = FIELDS[meter][0];
-        if (!Object.hasOwn(tier, field)) continue;
+        if (!Object.hasOwn(tier, field) || tier[field] === undefined || tier[field] === null) continue;
         const price = decimalPrice(tier[field]);
         if (price === null) return { reason: `invalid-tier-${meter}` };
         overrides[`${meter}_token_unit_price`] = price;
       }
+      applyTierCacheFallback(overrides, origins);
       if (!Object.keys(overrides).length) return { reason: 'empty-price-tier' };
       rules.push({ when: { input_tokens: { operator: 'gt', value: tier.tier.size } }, overrides });
     }
@@ -136,12 +164,15 @@ function resolveRules(source, modelsDev, liteLlm) {
       const overrides = {};
       for (const meter of METERS) {
         const field = `${FIELDS[meter][1]}_above_${threshold / 1000}k_tokens`;
-        if (!Object.hasOwn(fallback, field)) continue;
+        if (!Object.hasOwn(fallback, field) || fallback[field] === undefined || fallback[field] === null) continue;
         const price = decimalPrice(fallback[field], 6);
         if (price === null) return { reason: `invalid-tier-${meter}` };
         overrides[`${meter}_token_unit_price`] = price;
       }
-      rules.push({ when: { input_tokens: { operator: 'gt', value: threshold } }, overrides });
+      applyTierCacheFallback(overrides, origins);
+      if (Object.keys(overrides).length) {
+        rules.push({ when: { input_tokens: { operator: 'gt', value: threshold } }, overrides });
+      }
     }
     if (model?.cost?.context_over_200k && !thresholds.length) return { reason: 'ambiguous-context-price-threshold' };
   }
@@ -179,13 +210,26 @@ export function resolvePrices(source, modelsDev, liteLlm) {
   const origins = {};
   for (const meter of METERS) {
     const [modelsField, liteField] = FIELDS[meter];
-    let price = decimalPrice(cost?.[modelsField]);
+    const rawModels = cost?.[modelsField];
+    const rawLite = fallback?.[liteField];
+    const hasModels = rawModels !== undefined && rawModels !== null;
+    const hasLite = rawLite !== undefined && rawLite !== null;
+    let price = hasModels ? decimalPrice(rawModels) : null;
     let origin = { source: 'models.dev', provider: provider.modelsDev, model: modelId, field: `cost.${modelsField}`, url: MODELS_DEV_URL };
-    if (price === null) {
-      price = decimalPrice(fallback?.[liteField], 6);
+    if (price === null && hasLite) {
+      price = decimalPrice(rawLite, 6);
       origin = { source: 'litellm', provider: provider.liteLlm, model: modelId, field: liteField, url: LITELLM_URL };
     }
-    if (price === null) return { reason: `missing-or-invalid-${meter}` };
+    if (price === null) {
+      // Automatic prompt caching omits cache_write (no surcharge) or cache_hit (no discount);
+      // under ordinary_input = input - cache_hit - cache_write, omitted cache meters equal input.
+      if ((meter === 'cache_hit' || meter === 'cache_write') && !hasModels && !hasLite && rates.input_token_unit_price !== undefined) {
+        price = rates.input_token_unit_price;
+        origin = { ...origins.input, fallback_from: 'input' };
+      } else {
+        return { reason: `missing-or-invalid-${meter}` };
+      }
+    }
     rates[`${meter}_token_unit_size`] = 1_000_000;
     rates[`${meter}_token_unit_price`] = price;
     origins[meter] = origin;
@@ -255,7 +299,7 @@ export function syncModelPricing({ repoRoot, modelsDev, liteLlm, now = new Date(
         (model?.type && !['chat', 'text', 'llm'].includes(model.type))) { skip('unsupported-model-meter'); continue; }
     const resolved = resolvePrices(source, modelsDev, liteLlm);
     if (resolved.reason) { skip(resolved.reason); continue; }
-    const conditions = resolveRules(source, modelsDev, liteLlm);
+    const conditions = resolveRules(source, modelsDev, liteLlm, resolved.origins);
     if (conditions.reason) { skip(conditions.reason); continue; }
     // Preserve locally authored non-context rules; upstream owns context thresholds and rates.
     const managedRules = old?.extensions.price_sync?.rules ?? [];
@@ -298,12 +342,10 @@ export function syncModelPricing({ repoRoot, modelsDev, liteLlm, now = new Date(
     const target = previous?.file ?? path.join(root, `@${source.provider_code}`, component(source.upstream_model_id), 'pricing.json');
     pending.push({ file: target, source: updated, model: label(source), added: !old });
   }
+  // Preserve all pre-existing historical files untouched rather than unlinking out-of-scope or retired entries.
   for (const [key, entry] of existing) {
     if (candidates.has(key)) continue;
-    const source = entry.source;
-    if (providerMapping(source.provider_code) && source.enabled && source.extensions.price_sync !== false &&
-        source.extensions.source === 'community_pricing') removed.push({ ...entry, model: label(source) });
-    else skipped.push({ model: label(source), reason: 'local-only' });
+    skipped.push({ model: label(entry.source), reason: 'local-only' });
   }
   const result = {
     discovered: upstream.length,
@@ -323,7 +365,7 @@ export function syncModelPricing({ repoRoot, modelsDev, liteLlm, now = new Date(
   const changed = pending.length > 0 || removed.length > 0;
   if (changed) result.catalog_version = nextVersion(metadata.catalog_version, instant);
   if (dryRun) return result;
-  // Snapshot the entire pricing tree so additions, removed sources and generated pages roll back together.
+  // Snapshot the entire pricing tree so additions, updates and generated pages roll back together.
   const backupRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'model-pricing-transaction-'));
   const backup = path.join(backupRoot, 'model-pricing');
   fs.cpSync(root, backup, { recursive: true });

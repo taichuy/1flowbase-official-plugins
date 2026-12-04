@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-03.1",
+  "catalog_version": "2026-12-04.1",
   "currency_code": "USD",
   "page": 133,
-  "cursor": "YWZ0ZXI6NmUwZDQ1YjgtMWU1Ni00NzZjLThjMzUtNDg0NGZmYTVjYTYx",
-  "next_cursor": "YWZ0ZXI6OTI4NWFlNzctOTE1Yi00YjhmLTk1YTctNDEyNDA4OTY2NjBi",
+  "cursor": "YWZ0ZXI6OTlkMzk2NDUtNTU5OS00MDJhLTgzNmMtMjMzMmI1ZmViY2Nh",
+  "next_cursor": "YWZ0ZXI6NGU2YWQ5MDctMDU3Ni00M2RhLTgyZGMtNjVjZWQyYzU2ZWQ4",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/134.json",
   "rules": [
     {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-haiku-5-5@us",
+      "provider_code": "openrouter",
+      "upstream_model_id": "anthropic/claude-opus-4.5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,61 +19,125 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.11",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.55",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.011",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.1375",
-      "id": "697590f4-70b4-4001-9694-3c49597fdcf9",
-      "effective_from": "2026-11-28T16:57:34.317Z",
+      "cache_write_token_unit_price": "6.25",
+      "id": "0d4e4006-5373-417e-b0ad-ed3317f144b4",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "0d4e4006-5373-417e-b0ad-ed3317f144b4",
+      "source_checksum": "sha256:00bc5c6cd3ffa1df2fdc2cc8519213007490cb48488943236d98028de8474ad1",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "anthropic/claude-opus-4.6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "428d866e-a490-408a-9c58-e65038c5b567",
+      "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
           "when": {
             "input_tokens": {
               "operator": "gt",
-              "value": 100000
+              "value": 200000
             }
           },
           "overrides": {
-            "input_token_unit_price": "0.55",
-            "output_token_unit_price": "2.75",
-            "cache_hit_token_unit_price": "0.055",
-            "cache_write_token_unit_price": "0.6875"
+            "input_token_unit_price": "10",
+            "output_token_unit_price": "37.5",
+            "cache_hit_token_unit_price": "1",
+            "cache_write_token_unit_price": "12.5"
           }
         }
       ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-28T16:57:34.317Z",
+          "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-haiku-5-5@us",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.6",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-haiku-5-5@us",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.6",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-haiku-5-5@us",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.6",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-haiku-5-5@us",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.6",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -83,27 +147,27 @@
               "when": {
                 "input_tokens": {
                   "operator": "gt",
-                  "value": 100000
+                  "value": 200000
                 }
               },
               "overrides": {
-                "input_token_unit_price": "0.55",
-                "output_token_unit_price": "2.75",
-                "cache_hit_token_unit_price": "0.055",
-                "cache_write_token_unit_price": "0.6875"
+                "input_token_unit_price": "10",
+                "output_token_unit_price": "37.5",
+                "cache_hit_token_unit_price": "1",
+                "cache_write_token_unit_price": "12.5"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "697590f4-70b4-4001-9694-3c49597fdcf9",
-      "source_checksum": "sha256:b3b3c722ada47b9356b09969ee913fcaf5dcf26df027aeead4a3957b6cccb7f8",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "428d866e-a490-408a-9c58-e65038c5b567",
+      "source_checksum": "sha256:f44c79df64b90c1983d666dc4d9fbc8ca5775e0531e4f8110cf703d133d33e82",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-4-5",
+      "provider_code": "openrouter",
+      "upstream_model_id": "anthropic/claude-opus-4.7",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -120,9 +184,24 @@
       "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "6.25",
-      "id": "bae43134-ed41-4c4d-9ddf-8e88787996b2",
+      "id": "4bf22a5f-c740-4635-ad2c-4d8bccce2cbe",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "10",
+            "output_token_unit_price": "37.5",
+            "cache_hit_token_unit_price": "1",
+            "cache_write_token_unit_price": "12.5"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
@@ -130,172 +209,59 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.7",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.7",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.7",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.7",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "bae43134-ed41-4c4d-9ddf-8e88787996b2",
-      "source_checksum": "sha256:011a64ecdbd608b5eb9a0df2662bdc864726d9ef7ba05b00039e648aefe0e4e5",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-4-5@eu",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "27.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.55",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.875",
-      "id": "f8c31c39-2ad3-43f8-9f00-6073d2243f8e",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5@eu",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5@eu",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5@eu",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5@eu",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "10",
+                "output_token_unit_price": "37.5",
+                "cache_hit_token_unit_price": "1",
+                "cache_write_token_unit_price": "12.5"
+              }
             }
-          },
-          "rules": []
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "f8c31c39-2ad3-43f8-9f00-6073d2243f8e",
-      "source_checksum": "sha256:95c6d300c83a2ef80288d7515c76c6872dc759a2b169f9c45b318d3a4cd0fdbf",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "4bf22a5f-c740-4635-ad2c-4d8bccce2cbe",
+      "source_checksum": "sha256:5e24b593707f6d612c8e8eca316128c64412577518dcf1e2f85fce68c5e52d18",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-4-5@us",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "27.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.55",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.875",
-      "id": "9ed4a0b9-52ff-4f31-80d2-e20504164136",
-      "effective_from": "2026-11-28T16:57:34.317Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-28T16:57:34.317Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5@us",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5@us",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5@us",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-5@us",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "9ed4a0b9-52ff-4f31-80d2-e20504164136",
-      "source_checksum": "sha256:13297fcc9d119f21bbff952418f944d4b0fb96eeb4a8e115a7b927ff7ad4b190",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-4-6",
+      "provider_code": "openrouter",
+      "upstream_model_id": "anthropic/claude-opus-4.8",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -312,7 +278,7 @@
       "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "6.25",
-      "id": "c954821a-46d6-4ea8-b3aa-8bcc0bdc623d",
+      "id": "0870b864-5a49-48e2-8700-bdad2ad27e30",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -322,29 +288,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-6",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.8",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-6",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.8",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-6",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.8",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-6",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-4.8",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -353,77 +319,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "c954821a-46d6-4ea8-b3aa-8bcc0bdc623d",
-      "source_checksum": "sha256:3e4b15e69828d0cf9dd1adc0ab5f70a2bf6dee4cdaf22f38d82b833c717d7d31",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "0870b864-5a49-48e2-8700-bdad2ad27e30",
+      "source_checksum": "sha256:f8efec88aacda9e5104f15bb4f99102eb0bffe8a59d186f85a553e0a88aeaaf2",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-4-6@eu",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "27.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.55",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.875",
-      "id": "a6cd2bb9-eeb1-47e8-95a2-769416a3c4f2",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-6@eu",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-6@eu",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-6@eu",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-6@eu",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "a6cd2bb9-eeb1-47e8-95a2-769416a3c4f2",
-      "source_checksum": "sha256:4b775a809c3e58c679194eeb722b75dd0fff5602cf6479ab8e38675fb975b7b5",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-4-7",
+      "provider_code": "openrouter",
+      "upstream_model_id": "anthropic/claude-opus-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -440,7 +342,7 @@
       "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "6.25",
-      "id": "20241a5c-1d8f-4e9d-91d1-6e7d7892ba13",
+      "id": "2c866f1c-fb14-439c-b4c3-61d7f2b5c910",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -450,29 +352,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-7",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-5",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-7",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-5",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-7",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-5",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-7",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-5",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -481,333 +383,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "20241a5c-1d8f-4e9d-91d1-6e7d7892ba13",
-      "source_checksum": "sha256:1b4f75abe89c17cf1c7084f0adb4eeadb04d79fd1d0f8eba64aabe4af6aa526a",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "2c866f1c-fb14-439c-b4c3-61d7f2b5c910",
+      "source_checksum": "sha256:5a668afb96c1e1dcced1866e4f551e44ace5ca18c15551b8f3f0bcf36be422fd",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-4-7@eu",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "27.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.55",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.875",
-      "id": "2484ea7c-13b5-4720-8c4e-f2b5c780f5be",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-7@eu",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-7@eu",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-7@eu",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-7@eu",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "2484ea7c-13b5-4720-8c4e-f2b5c780f5be",
-      "source_checksum": "sha256:008574a6ade2b9842b991e1f951441860e2f70f5dde4f22f336dd7145fef87a9",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-4-8",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "c6bb078f-2245-43dc-9ff2-20874c0a2a6f",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "c6bb078f-2245-43dc-9ff2-20874c0a2a6f",
-      "source_checksum": "sha256:7d75940434b32cf2993cfad0cd549580f0d2c768e3d9d348d4b6a8965d1b074f",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-4-8@apac",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "27.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.55",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.875",
-      "id": "648818df-f1cb-4b46-ba40-7a90fa8535ab",
-      "effective_from": "2026-11-29T13:31:02.905Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-29T13:31:02.905Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8@apac",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8@apac",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8@apac",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8@apac",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "648818df-f1cb-4b46-ba40-7a90fa8535ab",
-      "source_checksum": "sha256:c3c768a779fb6df52ead4b09170850200a224b462e6c2be5e687d3a109e97e27",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-4-8@eu",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "27.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.55",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.875",
-      "id": "d9d7ba2d-8c42-4d75-b6e7-6030b9fd0e99",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8@eu",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8@eu",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8@eu",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-4-8@eu",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "d9d7ba2d-8c42-4d75-b6e7-6030b9fd0e99",
-      "source_checksum": "sha256:d282b6942321aaeace9ece9f7322886f396be424d8d2cdaecca12d254d828ef4",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "8773cc0f-c00c-405b-8106-8f55e453dca8",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "8773cc0f-c00c-405b-8106-8f55e453dca8",
-      "source_checksum": "sha256:5129c4d1f8a7f1349b08e25147f5a0104240e636bd0c5f9549e0835b90681894",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-5-5",
+      "provider_code": "openrouter",
+      "upstream_model_id": "anthropic/claude-opus-5.5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -824,7 +406,7 @@
       "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "5",
-      "id": "4e8f82d2-0d06-4563-8815-cf09c63dedd3",
+      "id": "2418f0d7-af38-4ea7-9db8-f5b7e39fcac6",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [],
       "extensions": {
@@ -834,29 +416,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-5.5",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-5.5",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-5.5",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-opus-5.5",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -865,397 +447,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "4e8f82d2-0d06-4563-8815-cf09c63dedd3",
-      "source_checksum": "sha256:013aa2ae7aaf85486bce6ffda194ce24e1347b1e7f4664b4293bedba54251c36",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "2418f0d7-af38-4ea7-9db8-f5b7e39fcac6",
+      "source_checksum": "sha256:972c5a5886b917315b29af32509c1e2e560ac2798fc0481f25e892cade695e6e",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-5-5@apac",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "22",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.22",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.5",
-      "id": "2c41a80f-f20b-4853-85da-fd72841f6bc8",
-      "effective_from": "2026-11-29T13:31:02.905Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-29T13:31:02.905Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@apac",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@apac",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@apac",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@apac",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "2c41a80f-f20b-4853-85da-fd72841f6bc8",
-      "source_checksum": "sha256:e6dd7453b612ea1b965b1ed33450c75d1f749f84d3fd96a47d145b4b8ad79a80",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-5-5@eu",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "22",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.22",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.5",
-      "id": "93506cf1-60bb-4e32-a9ca-d5375d59f877",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@eu",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@eu",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@eu",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@eu",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "93506cf1-60bb-4e32-a9ca-d5375d59f877",
-      "source_checksum": "sha256:a13d62d9425fa0bcc5f4ef90772967a6bc30f85c8a80d8a02dd30464c620c26b",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-5-5@us",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "22",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.22",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.5",
-      "id": "856bf711-686d-493c-b059-73f7f038b688",
-      "effective_from": "2026-11-28T16:57:34.317Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-28T16:57:34.317Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@us",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@us",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@us",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5-5@us",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "856bf711-686d-493c-b059-73f7f038b688",
-      "source_checksum": "sha256:2ba5884897149070442fb3b390674fffe6287bebd5d6fd3755d7f81407b2fa05",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-5@apac",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "27.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.55",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.875",
-      "id": "478d1124-614a-42ee-9855-20002f0ba64e",
-      "effective_from": "2026-11-29T13:31:02.905Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-29T13:31:02.905Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@apac",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@apac",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@apac",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@apac",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "478d1124-614a-42ee-9855-20002f0ba64e",
-      "source_checksum": "sha256:13e5e27173f7e437edb707429b754db4f6ac290b5e7de1171e8d169dc34b6b0b",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-5@eu",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "27.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.55",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.875",
-      "id": "32c9f732-d874-4de4-b64f-5b0deaa5c6cb",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@eu",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@eu",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@eu",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@eu",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "32c9f732-d874-4de4-b64f-5b0deaa5c6cb",
-      "source_checksum": "sha256:38995b141131403608c41d1bcae9130654741b7a681c14ef42fdd57b1c90d6b2",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-opus-5@us",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "27.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.55",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.875",
-      "id": "1f7554d8-22ee-4535-ac70-173cdebd04e2",
-      "effective_from": "2026-11-28T16:57:34.317Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-28T16:57:34.317Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@us",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@us",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@us",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-opus-5@us",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "1f7554d8-22ee-4535-ac70-173cdebd04e2",
-      "source_checksum": "sha256:b4b064971dfa9ef0ff55d8f29b915a2d923d236b5e47e53a0d8bcd239699806f",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "claude-sonnet-4-5",
+      "provider_code": "openrouter",
+      "upstream_model_id": "anthropic/claude-sonnet-4.5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1272,7 +470,7 @@
       "cache_hit_token_unit_price": "0.3",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "3.75",
-      "id": "9285ae77-915b-4b8f-95a7-41240896660b",
+      "id": "8ac2bb5e-a3b9-4e53-a02d-6c19ae67de89",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -1297,29 +495,29 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-sonnet-4-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-4.5",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-sonnet-4-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-4.5",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-sonnet-4-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-4.5",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "requesty",
-              "model": "claude-sonnet-4-5",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-4.5",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -1343,9 +541,955 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "9285ae77-915b-4b8f-95a7-41240896660b",
-      "source_checksum": "sha256:06053557cb6519342c0fd6072b84753ac22bba80027b4c1a799d5123fe5e7e4b",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "8ac2bb5e-a3b9-4e53-a02d-6c19ae67de89",
+      "source_checksum": "sha256:bcbb57fcd78d51367071dc484330054642852e5ef10ea0c9887a614bc30736f2",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "anthropic/claude-sonnet-4.6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "15",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.75",
+      "id": "37cb32f9-462e-422b-ac92-270ad8de3fd1",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "6",
+            "output_token_unit_price": "22.5",
+            "cache_hit_token_unit_price": "0.6",
+            "cache_write_token_unit_price": "7.5"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-4.6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-4.6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-4.6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-4.6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "6",
+                "output_token_unit_price": "22.5",
+                "cache_hit_token_unit_price": "0.6",
+                "cache_write_token_unit_price": "7.5"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "37cb32f9-462e-422b-ac92-270ad8de3fd1",
+      "source_checksum": "sha256:cd7d25ff055afccbae7f113974f464330dd608c601dcbf346e4668beea3fedf1",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "anthropic/claude-sonnet-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "id": "f6980290-83bf-4f6e-bbd6-a6799a4b224d",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "f6980290-83bf-4f6e-bbd6-a6799a4b224d",
+      "source_checksum": "sha256:59d889cc2e89360664932d11f5d44cd0db175a0bb618bf9e1a283bc5f394b233",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "anthropic/claude-sonnet-5.5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "id": "ca475b27-a649-4716-bf2f-2e5431c7e48c",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-5.5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-5.5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-5.5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "anthropic/claude-sonnet-5.5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "ca475b27-a649-4716-bf2f-2e5431c7e48c",
+      "source_checksum": "sha256:3ce4e29888283ebe5a3d36d397cb00be320df6d1ec90d2c7060eb0ff69d07819",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "google/gemini-2.5-flash-lite",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.1",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.4",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.01",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.083333",
+      "id": "cf4e8e9c-df10-4f38-be17-e7b64092fdd7",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-2.5-flash-lite",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-2.5-flash-lite",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-2.5-flash-lite",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-2.5-flash-lite",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "cf4e8e9c-df10-4f38-be17-e7b64092fdd7",
+      "source_checksum": "sha256:3fd399ebfbfa993254759df1cff8f83ab57d5921171aa0adfaefcf0811b34259",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "google/gemini-2.5-pro-preview",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.25",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.125",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.375",
+      "id": "2967cf59-6003-45a4-80fd-2c13013806c9",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "2.5",
+            "output_token_unit_price": "15",
+            "cache_hit_token_unit_price": "0.25"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-2.5-pro-preview",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-2.5-pro-preview",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-2.5-pro-preview",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-2.5-pro-preview",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "2.5",
+                "output_token_unit_price": "15",
+                "cache_hit_token_unit_price": "0.25"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "2967cf59-6003-45a4-80fd-2c13013806c9",
+      "source_checksum": "sha256:c8fe3d8ff68ce7713e086bc54f51308cbfc933b7ddea24291d629af0e53d5fdc",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "google/gemini-3-flash-preview",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "3",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.05",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.083333",
+      "id": "e659d65e-4d24-4a19-85a0-29c406599a03",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3-flash-preview",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3-flash-preview",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3-flash-preview",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3-flash-preview",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "e659d65e-4d24-4a19-85a0-29c406599a03",
+      "source_checksum": "sha256:7e94647716730fc32d558561f13559683a79ad499d47f8d67e15e395699af1f6",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "google/gemini-3.1-flash-lite",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.25",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.025",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.083333",
+      "id": "6edbbd2b-ee5c-4dad-8374-2f4e1ef74451",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-flash-lite",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-flash-lite",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-flash-lite",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-flash-lite",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "6edbbd2b-ee5c-4dad-8374-2f4e1ef74451",
+      "source_checksum": "sha256:cab933d8a4856b174ef380b2b3d785a6b1ce216cfa82318c20104d7d059e2acc",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "google/gemini-3.1-flash-lite-preview",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.25",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.025",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.083333",
+      "id": "5956deb9-750c-4dc0-bd51-cba7bba9d102",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-flash-lite-preview",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-flash-lite-preview",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-flash-lite-preview",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-flash-lite-preview",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "5956deb9-750c-4dc0-bd51-cba7bba9d102",
+      "source_checksum": "sha256:cce06588885b6fc441121960b0c01eab7797ea0559b9db7f07bb5e7b6175485b",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "google/gemini-3.1-pro-preview",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "12",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.375",
+      "id": "68954be9-96ca-4ca5-8cd5-dbd519c6746e",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "18",
+            "cache_hit_token_unit_price": "0.4"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-pro-preview",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-pro-preview",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-pro-preview",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-pro-preview",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "18",
+                "cache_hit_token_unit_price": "0.4"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "68954be9-96ca-4ca5-8cd5-dbd519c6746e",
+      "source_checksum": "sha256:2b2de6fa8ed4a39943445a80b6616228d9dc0cfe2923059b4dd80a5a09c0915e",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "google/gemini-3.1-pro-preview-customtools",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "12",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.375",
+      "id": "c6ca3752-4178-45b2-a556-a8a7c4d3b65b",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "18",
+            "cache_hit_token_unit_price": "0.4"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-pro-preview-customtools",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-pro-preview-customtools",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-pro-preview-customtools",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.1-pro-preview-customtools",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "18",
+                "cache_hit_token_unit_price": "0.4"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "c6ca3752-4178-45b2-a556-a8a7c4d3b65b",
+      "source_checksum": "sha256:44ebb6e9bfa8ab5d4efb16b201ff415c76ff7d123dd6fbccb1508110fd9751a0",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "google/gemini-3.5-flash",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "9",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.15",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.083333",
+      "id": "1b853976-4ac1-4b73-a73f-2f18d3dfcd9b",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.5-flash",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.5-flash",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.5-flash",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.5-flash",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "1b853976-4ac1-4b73-a73f-2f18d3dfcd9b",
+      "source_checksum": "sha256:cd45dae08d71dc8d03eb18697ad29b903f1a3f259b88e5d8b9da05f0b65a7189",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "google/gemini-3.5-flash-lite",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "2.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.03",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.083333",
+      "id": "fe8cacf2-acf1-4d40-a43d-7bf8f0df2136",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.5-flash-lite",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.5-flash-lite",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.5-flash-lite",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.5-flash-lite",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "fe8cacf2-acf1-4d40-a43d-7bf8f0df2136",
+      "source_checksum": "sha256:2ef59f118463d9884121995f00bd090e72203df1c0c4a9752f53a37943a72f6e",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "openrouter",
+      "upstream_model_id": "google/gemini-3.6-flash",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.75",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "3.75",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.075",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.041667",
+      "id": "4e6ad907-0576-43da-82dc-65ced2c56ed8",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.6-flash",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.6-flash",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.6-flash",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openrouter",
+              "model": "google/gemini-3.6-flash",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "4e6ad907-0576-43da-82dc-65ced2c56ed8",
+      "source_checksum": "sha256:e6f559c7465be1839bc7a6b64a5f00dab1db90b269fa8014f997c3db842a694d",
+      "source_version": "2026-12-04.1"
     }
   ]
 }

@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-03.1",
+  "catalog_version": "2026-12-04.1",
   "currency_code": "USD",
   "page": 21,
-  "cursor": "YWZ0ZXI6ZDE4NjlkN2YtYjc5Yi00MzI4LWExYWMtYmUxNWZiNGJkOTUz",
-  "next_cursor": "YWZ0ZXI6MTQyZjkxMWEtNjhjNy00M2ZjLWI4MzctY2ZiZTIxYmRjNWZi",
+  "cursor": "YWZ0ZXI6NzBlZmEzMWQtOGExZC00ZWY2LTgxYTAtOTJjY2RiNzYwZjI2",
+  "next_cursor": "YWZ0ZXI6MGJlYzIyYjMtYWMzMS00NDBlLThlYTgtNWEyOGU4Mzg5MGI4",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/22.json",
   "rules": [
     {
-      "provider_code": "azure",
-      "upstream_model_id": "claude-sonnet-5",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-5-20251101",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,16 +19,25 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "10",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "d0f1b934-081a-4fa5-8e22-257101a75909",
+      "cache_write_token_unit_price": "6.25",
+      "id": "d191f747-1877-403b-bdae-af5a2cb9084a",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
@@ -36,44 +45,53 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "azure",
-              "model": "claude-sonnet-5",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5-20251101",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "azure",
-              "model": "claude-sonnet-5",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5-20251101",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "azure",
-              "model": "claude-sonnet-5",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5-20251101",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "azure",
-              "model": "claude-sonnet-5",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5-20251101",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "d0f1b934-081a-4fa5-8e22-257101a75909",
-      "source_checksum": "sha256:9dcdd131ee882d7849f48d6c489ca678474c47dd45836cb8e59248cc2ad6f040",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "d191f747-1877-403b-bdae-af5a2cb9084a",
+      "source_checksum": "sha256:a3313bf49ac502373541a4b1d7b3875092667f95f1434ab3c7d740ac5893128d",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "azure",
-      "upstream_model_id": "claude-sonnet-5-5",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-6",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -83,16 +101,25 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "10",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "8b31639f-c8b9-4add-8600-36c99594291e",
+      "cache_write_token_unit_price": "6.25",
+      "id": "c0a2f396-46b7-4cc3-9c2c-dbe43ed6b841",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
@@ -100,108 +127,53 @@
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "azure",
-              "model": "claude-sonnet-5-5",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "azure",
-              "model": "claude-sonnet-5-5",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "azure",
-              "model": "claude-sonnet-5-5",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "azure",
-              "model": "claude-sonnet-5-5",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
           },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "8b31639f-c8b9-4add-8600-36c99594291e",
-      "source_checksum": "sha256:396d2a92c9b3197f852f0c68029818f6f2bbaa814a2586cd50b2e8db9a924cff",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-4o",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "11",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1.375",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.38",
-      "id": "1b79b94c-2852-4787-b055-f5643a612012",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-4o",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-4o",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-4o",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-4o",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
             }
-          },
-          "rules": []
+          ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "1b79b94c-2852-4787-b055-f5643a612012",
-      "source_checksum": "sha256:ad14982ad8d73c571bfdbbc440ab1e4df607b528c130073a94ce85ed15343d8c",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "c0a2f396-46b7-4cc3-9c2c-dbe43ed6b841",
+      "source_checksum": "sha256:50cafb275fa04634f4bc3d2d5b4ccfe00f9dbe780cb28d468649265e5d80611b",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-4o-2024-11-20",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-6-20260205",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -211,92 +183,22 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.75",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "11",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1.375",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.38",
-      "id": "cb293a24-5b60-455c-ad7f-2372e7a49342",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-4o-2024-11-20",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-4o-2024-11-20",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-4o-2024-11-20",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-4o-2024-11-20",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "cb293a24-5b60-455c-ad7f-2372e7a49342",
-      "source_checksum": "sha256:00e6d600461e35a707e1b1bdbdaa66ef2217195de6dc028b8ead78e97d9270ca",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-5.6",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "22",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.44",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.5",
-      "id": "93c95003-c964-400a-a381-f53a6806ea63",
+      "cache_write_token_unit_price": "6.25",
+      "id": "13ea5218-a568-4376-89d1-5b5768876f58",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
           "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
+            "cache_write_ttl_seconds": 3600
           },
           "overrides": {
-            "input_token_unit_price": "8.8",
-            "output_token_unit_price": "33",
-            "cache_hit_token_unit_price": "0.88",
-            "cache_write_token_unit_price": "11"
+            "cache_write_token_unit_price": "10"
           }
         }
       ],
@@ -307,29 +209,29 @@
           "meters": {
             "input": {
               "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6-20260205",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6-20260205",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6-20260205",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6-20260205",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -337,29 +239,23 @@
           "rules": [
             {
               "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
+                "cache_write_ttl_seconds": 3600
               },
               "overrides": {
-                "input_token_unit_price": "8.8",
-                "output_token_unit_price": "33",
-                "cache_hit_token_unit_price": "0.88",
-                "cache_write_token_unit_price": "11"
+                "cache_write_token_unit_price": "10"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "93c95003-c964-400a-a381-f53a6806ea63",
-      "source_checksum": "sha256:e18def69c67c5d1de39f6b2f531becc614eeb15128355f7d6a9cd4481a6e85db",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "13ea5218-a568-4376-89d1-5b5768876f58",
+      "source_checksum": "sha256:75eb84e6e0754b75dbf39dd0c80484a6a5674a38513eb6074356719d379f105d",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-5.6-luna",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-7",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -369,28 +265,104 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.22",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.32",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.022",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.275",
-      "id": "c08c8285-eb5c-4a72-bc32-d7e61f4fe328",
+      "cache_write_token_unit_price": "6.25",
+      "id": "6ea63e08-5dbb-4e83-82be-6df19d717c40",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
           "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
+            "cache_write_ttl_seconds": 3600
           },
           "overrides": {
-            "input_token_unit_price": "0.44",
-            "output_token_unit_price": "1.98",
-            "cache_hit_token_unit_price": "0.044",
-            "cache_write_token_unit_price": "0.55"
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "6ea63e08-5dbb-4e83-82be-6df19d717c40",
+      "source_checksum": "sha256:6dc5ed14757af3b39deb12ef1f0af4da805bba52fee720a55b9e29e3dc591145",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-7-20260416",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "1be785fc-c109-4f45-829e-ba5e77472ac5",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
           }
         }
       ],
@@ -401,29 +373,29 @@
           "meters": {
             "input": {
               "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-luna",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7-20260416",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-luna",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7-20260416",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-luna",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7-20260416",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-luna",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7-20260416",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -431,29 +403,23 @@
           "rules": [
             {
               "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
+                "cache_write_ttl_seconds": 3600
               },
               "overrides": {
-                "input_token_unit_price": "0.44",
-                "output_token_unit_price": "1.98",
-                "cache_hit_token_unit_price": "0.044",
-                "cache_write_token_unit_price": "0.55"
+                "cache_write_token_unit_price": "10"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "c08c8285-eb5c-4a72-bc32-d7e61f4fe328",
-      "source_checksum": "sha256:919f82316b276386cea852789d75d2108fe059ee4d382241d36c7567235f00ad",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "1be785fc-c109-4f45-829e-ba5e77472ac5",
+      "source_checksum": "sha256:6cdc5141f09caf772331265e968e43582a3f281f1b97656f55fdb71ad6123113",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-5.6-sol",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-8",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -463,28 +429,22 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4.4",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "22",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.44",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5.5",
-      "id": "d9b24ab5-c091-47db-9b83-cf8d539308dc",
+      "cache_write_token_unit_price": "6.25",
+      "id": "94d9e8b8-757f-486c-8685-ad0ba07ab23e",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
           "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
+            "cache_write_ttl_seconds": 3600
           },
           "overrides": {
-            "input_token_unit_price": "8.8",
-            "output_token_unit_price": "33",
-            "cache_hit_token_unit_price": "0.88",
-            "cache_write_token_unit_price": "11"
+            "cache_write_token_unit_price": "10"
           }
         }
       ],
@@ -494,60 +454,54 @@
           "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-sol",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-8",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
             },
             "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-sol",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-8",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
             },
             "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-sol",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-8",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
             },
             "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-sol",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-8",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
             }
           },
           "rules": [
             {
               "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
+                "cache_write_ttl_seconds": 3600
               },
               "overrides": {
-                "input_token_unit_price": "8.8",
-                "output_token_unit_price": "33",
-                "cache_hit_token_unit_price": "0.88",
-                "cache_write_token_unit_price": "11"
+                "cache_write_token_unit_price": "10"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "d9b24ab5-c091-47db-9b83-cf8d539308dc",
-      "source_checksum": "sha256:847ec27fb17deba042aea8a1d2a4ce3421616fcb6a581317eeba15f19121ef78",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "94d9e8b8-757f-486c-8685-ad0ba07ab23e",
+      "source_checksum": "sha256:2956bfa8a1d254d153c04bf7987035698fbcc15f3d5a1a4138b0f1d832b49ae3",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-5.6-terra",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -556,92 +510,81 @@
       "local_time_end": null,
       "priority": 0,
       "enabled": true,
+      "id": "d46aad7a-0b26-4536-875c-f6fd1b4ed367",
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.2",
+      "input_token_unit_price": "5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "13.2",
+      "output_token_unit_price": "25",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.22",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.75",
-      "id": "8be82184-4680-47ae-9f8b-4a5ceacb5c43",
+      "cache_hit_token_unit_price": "0.5",
       "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "4.4",
-            "output_token_unit_price": "19.8",
-            "cache_hit_token_unit_price": "0.44",
-            "cache_write_token_unit_price": "5.5"
-          }
-        }
-      ],
       "extensions": {
+        "price_type": "standard_api",
         "source": "community_pricing",
         "price_sync": {
           "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-terra",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
             },
             "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-terra",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
             },
             "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-terra",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
             },
             "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-5.6-terra",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
             }
           },
           "rules": [
             {
               "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
+                "cache_write_ttl_seconds": 3600
               },
               "overrides": {
-                "input_token_unit_price": "4.4",
-                "output_token_unit_price": "19.8",
-                "cache_hit_token_unit_price": "0.44",
-                "cache_write_token_unit_price": "5.5"
+                "cache_write_token_unit_price": "10"
               }
             }
           ]
         }
       },
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
       "source_kind": "official",
-      "source_catalog_id": "8be82184-4680-47ae-9f8b-4a5ceacb5c43",
-      "source_checksum": "sha256:8c6d9f3cce5ef716cabe2660eea33b48b9b671a18ca17c39dfc2fecad5ec74ce",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "d46aad7a-0b26-4536-875c-f6fd1b4ed367",
+      "source_checksum": "sha256:d6d869a7b763c9f485641402789d928799f5c3521579c0ab787f070b78dd2087",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-6-astra",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-5-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -650,92 +593,81 @@
       "local_time_end": null,
       "priority": 0,
       "enabled": true,
+      "id": "10933d7a-68be-495d-8eae-73c6641a3b90",
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "12",
+      "input_token_unit_price": "4",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "60",
+      "output_token_unit_price": "20",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1.2",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "15",
-      "id": "65523116-a3b6-489f-9f27-c94908356ba3",
+      "cache_write_token_unit_price": "5",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
           "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
+            "cache_write_ttl_seconds": 3600
           },
           "overrides": {
-            "input_token_unit_price": "24",
-            "output_token_unit_price": "90",
-            "cache_hit_token_unit_price": "2.4",
-            "cache_write_token_unit_price": "30"
+            "cache_write_token_unit_price": "8"
           }
         }
       ],
       "extensions": {
+        "price_type": "standard_api",
         "source": "community_pricing",
         "price_sync": {
           "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-astra",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
             },
             "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-astra",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
             },
             "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-astra",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
             },
             "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-astra",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
             }
           },
           "rules": [
             {
               "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
+                "cache_write_ttl_seconds": 3600
               },
               "overrides": {
-                "input_token_unit_price": "24",
-                "output_token_unit_price": "90",
-                "cache_hit_token_unit_price": "2.4",
-                "cache_write_token_unit_price": "30"
+                "cache_write_token_unit_price": "8"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "65523116-a3b6-489f-9f27-c94908356ba3",
-      "source_checksum": "sha256:f2c5b0f6654c4d394f734ee0a60061683cecbb6fef1fc07cf9b7cc044ac99821",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "10933d7a-68be-495d-8eae-73c6641a3b90",
+      "source_checksum": "sha256:c3321e3bde50b8951103da9173ec400b107cefdd3d07660bd92fa38be55c3322",
+      "source_version": "2026-12-04.1"
     },
     {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-6-luna",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-4-5",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -745,121 +677,21 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.12",
+      "input_token_unit_price": "3",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.6",
+      "output_token_unit_price": "15",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.012",
+      "cache_hit_token_unit_price": "0.3",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.15",
-      "id": "96b65496-72d1-487e-8e48-3dcfb45e4c64",
+      "cache_write_token_unit_price": "3.75",
+      "id": "fef4b775-90ae-4978-9a5a-a93c3d294ecd",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
           "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
+            "cache_write_ttl_seconds": 3600
           },
           "overrides": {
-            "input_token_unit_price": "0.24",
-            "output_token_unit_price": "0.9",
-            "cache_hit_token_unit_price": "0.024",
-            "cache_write_token_unit_price": "0.3"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-luna",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-luna",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-luna",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-luna",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.24",
-                "output_token_unit_price": "0.9",
-                "cache_hit_token_unit_price": "0.024",
-                "cache_write_token_unit_price": "0.3"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "96b65496-72d1-487e-8e48-3dcfb45e4c64",
-      "source_checksum": "sha256:285f3f9d11bf9194cdabba7b178193d2b7c42efa3791d37e63e72c5c6c4ba418",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-6-sol",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "12",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.24",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3",
-      "id": "19c9978b-6ca7-4f7f-8f1b-15363b30c57e",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "4.8",
-            "output_token_unit_price": "18",
-            "cache_hit_token_unit_price": "0.48",
             "cache_write_token_unit_price": "6"
           }
         }
@@ -870,46 +702,40 @@
           "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-sol",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
             },
             "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-sol",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
             },
             "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-sol",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
             },
             "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6-sol",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
             }
           },
           "rules": [
             {
               "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
+                "cache_write_ttl_seconds": 3600
               },
               "overrides": {
-                "input_token_unit_price": "4.8",
-                "output_token_unit_price": "18",
-                "cache_hit_token_unit_price": "0.48",
                 "cache_write_token_unit_price": "6"
               }
             }
@@ -917,13 +743,663 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "19c9978b-6ca7-4f7f-8f1b-15363b30c57e",
-      "source_checksum": "sha256:638c61ed46f330f9ab35a3b90f2425f4c6f68c00e01b56ab90f86d59babf4289",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "fef4b775-90ae-4978-9a5a-a93c3d294ecd",
+      "source_checksum": "sha256:5c037caa4b6d86dbb199ff8a0bf79dfab77f120b155fd394a6a0a2d7eae67ef3",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-4-5-20250929",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "15",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.75",
+      "id": "2ec6c3d1-81b6-4852-930e-b01f838129d7",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "6"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5-20250929",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5-20250929",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5-20250929",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5-20250929",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "6"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "2ec6c3d1-81b6-4852-930e-b01f838129d7",
+      "source_checksum": "sha256:ba8629ab25012ca017c8daeb460d4e8d96ad864abfcc1047f010977be8ce297b",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-4-6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "15",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.75",
+      "id": "3e6d8cbc-3490-4793-87bd-205a73f29188",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "6"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "6"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "3e6d8cbc-3490-4793-87bd-205a73f29188",
+      "source_checksum": "sha256:75acf307809f8b9e43736c0295d428581d08aec38f2dfe58a5d52fa53161d428",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "id": "54270711-e599-4885-b97c-12557c42f0b7",
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "extensions": {
+        "price_type": "standard_api",
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "4"
+              }
+            }
+          ]
+        }
+      },
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "4"
+          }
+        }
+      ],
+      "source_kind": "official",
+      "source_catalog_id": "54270711-e599-4885-b97c-12557c42f0b7",
+      "source_checksum": "sha256:cebb43751efb72359f691d21ae7634b311fbd50e98410792daa412deefcc43ce",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-5-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "id": "6d161872-cfe6-44d4-8501-170d3740bd60",
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "4"
+          }
+        }
+      ],
+      "extensions": {
+        "price_type": "standard_api",
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "4"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "6d161872-cfe6-44d4-8501-170d3740bd60",
+      "source_checksum": "sha256:fa4aba1d1d56d73577dd60dd62d941622b3f8f3e879b19adc7a0ca30dea6c6ce",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "auriko",
+      "upstream_model_id": "claude-opus-4-6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "279b7413-a649-4acd-aeb6-e9d07bc28684",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-opus-4-6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-opus-4-6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-opus-4-6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-opus-4-6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "279b7413-a649-4acd-aeb6-e9d07bc28684",
+      "source_checksum": "sha256:6da0a1a5fc79d7af63dde2682390073094a07cc61fbde4f9016993c3c4569670",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "auriko",
+      "upstream_model_id": "claude-opus-4-7",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "820b6f42-adf3-4ab2-baa1-106ea1676342",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-opus-4-7",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-opus-4-7",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-opus-4-7",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-opus-4-7",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "820b6f42-adf3-4ab2-baa1-106ea1676342",
+      "source_checksum": "sha256:5244630c1ee56d6037160b1988187e3a534e494c57681bab471c2a0e7a1a4f97",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "auriko",
+      "upstream_model_id": "claude-sonnet-4-6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "15",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.75",
+      "id": "7202ad1e-c48d-4416-bf48-2a65bfae9eba",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "7202ad1e-c48d-4416-bf48-2a65bfae9eba",
+      "source_checksum": "sha256:dfc8f0430af85d74d8622fd8def3435b39763501ee817e084ad4062c0821c5b2",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "auriko",
+      "upstream_model_id": "minimax-m2-7",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.2",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.06",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.375",
+      "id": "02fa9851-93a3-4587-a009-a67b27a0d7cb",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "minimax-m2-7",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "minimax-m2-7",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "minimax-m2-7",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "minimax-m2-7",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "02fa9851-93a3-4587-a009-a67b27a0d7cb",
+      "source_checksum": "sha256:fb04912a81271db6aa4f61b8e9898687f31e23d6dbb21880a42c33d53d2faecd",
+      "source_version": "2026-12-04.1"
+    },
+    {
+      "provider_code": "auriko",
+      "upstream_model_id": "minimax-m2-7-highspeed",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.6",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "2.4",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.06",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.375",
+      "id": "bb87dcd0-cb1b-4324-9ffc-f7fab565dfb4",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "minimax-m2-7-highspeed",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "minimax-m2-7-highspeed",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "minimax-m2-7-highspeed",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "auriko",
+              "model": "minimax-m2-7-highspeed",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "bb87dcd0-cb1b-4324-9ffc-f7fab565dfb4",
+      "source_checksum": "sha256:2fa5de7788acf4bdd6b215861f2981946e3527dd146e3571dd25bcdb5e97cc61",
+      "source_version": "2026-12-04.1"
     },
     {
       "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-6.1-sol",
+      "upstream_model_id": "apac/gpt-6.1-sol",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -940,7 +1416,7 @@
       "cache_hit_token_unit_price": "0.12",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "3",
-      "id": "8c9a0365-7385-45f6-9665-b044c9940ab0",
+      "id": "7b6b746d-5e05-46aa-a5cd-964fce97513c",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -966,28 +1442,28 @@
             "input": {
               "source": "litellm",
               "provider": "azure",
-              "model": "eu/gpt-6.1-sol",
+              "model": "apac/gpt-6.1-sol",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "azure",
-              "model": "eu/gpt-6.1-sol",
+              "model": "apac/gpt-6.1-sol",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "azure",
-              "model": "eu/gpt-6.1-sol",
+              "model": "apac/gpt-6.1-sol",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "azure",
-              "model": "eu/gpt-6.1-sol",
+              "model": "apac/gpt-6.1-sol",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -1011,13 +1487,13 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "8c9a0365-7385-45f6-9665-b044c9940ab0",
-      "source_checksum": "sha256:1b8c5ea1274a465b4592ac69c044503c3d7d9673b92d861e340617d3db94426d",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "7b6b746d-5e05-46aa-a5cd-964fce97513c",
+      "source_checksum": "sha256:7aa61f660ab0111cac276b175526c68945a0d83e257932c789237a3e9e135753",
+      "source_version": "2026-12-04.1"
     },
     {
       "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-6.1-terra",
+      "upstream_model_id": "apac/gpt-6.1-terra",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1034,7 +1510,7 @@
       "cache_hit_token_unit_price": "0.06",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "1.5",
-      "id": "ab09e57f-cbf2-4624-8608-9481c00ac0dd",
+      "id": "0bec22b3-ac31-440e-8ea8-5a28e83890b8",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
@@ -1060,28 +1536,28 @@
             "input": {
               "source": "litellm",
               "provider": "azure",
-              "model": "eu/gpt-6.1-terra",
+              "model": "apac/gpt-6.1-terra",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
               "provider": "azure",
-              "model": "eu/gpt-6.1-terra",
+              "model": "apac/gpt-6.1-terra",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
               "provider": "azure",
-              "model": "eu/gpt-6.1-terra",
+              "model": "apac/gpt-6.1-terra",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
               "provider": "azure",
-              "model": "eu/gpt-6.1-terra",
+              "model": "apac/gpt-6.1-terra",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
@@ -1105,747 +1581,9 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "ab09e57f-cbf2-4624-8608-9481c00ac0dd",
-      "source_checksum": "sha256:d2b1d420637cea0714160d90c8f11377b80d3f947e5d807fc56c444c0c0c3288",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-6.2-astra",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "9.6",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "48",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.48",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "12",
-      "id": "44ca1f6b-30bd-4c46-bb2e-208e2a119194",
-      "effective_from": "2026-11-17T22:58:02.891Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "19.2",
-            "output_token_unit_price": "72",
-            "cache_hit_token_unit_price": "0.96",
-            "cache_write_token_unit_price": "24"
-          }
-        },
-        {
-          "when": {
-            "cache_write_ttl_seconds": 43200
-          },
-          "overrides": {
-            "cache_write_token_unit_price": "24"
-          }
-        },
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            },
-            "cache_write_ttl_seconds": 43200
-          },
-          "overrides": {
-            "cache_write_token_unit_price": "48"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-17T22:58:02.891Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6.2-astra",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6.2-astra",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6.2-astra",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6.2-astra",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "19.2",
-                "output_token_unit_price": "72",
-                "cache_hit_token_unit_price": "0.96",
-                "cache_write_token_unit_price": "24"
-              }
-            },
-            {
-              "when": {
-                "cache_write_ttl_seconds": 43200
-              },
-              "overrides": {
-                "cache_write_token_unit_price": "24"
-              }
-            },
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                },
-                "cache_write_ttl_seconds": 43200
-              },
-              "overrides": {
-                "cache_write_token_unit_price": "48"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "44ca1f6b-30bd-4c46-bb2e-208e2a119194",
-      "source_checksum": "sha256:a9f128687ee6bfafa2fdf9b3f2228494e4933f9e648d76d0bffe48021cf618da",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "azure",
-      "upstream_model_id": "eu/gpt-6.2-sol",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "12",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.12",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "3",
-      "id": "f2e8fe38-bace-4b7a-998e-5a36b18a81be",
-      "effective_from": "2026-11-17T22:58:02.891Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "4.8",
-            "output_token_unit_price": "18",
-            "cache_hit_token_unit_price": "0.24",
-            "cache_write_token_unit_price": "6"
-          }
-        },
-        {
-          "when": {
-            "cache_write_ttl_seconds": 43200
-          },
-          "overrides": {
-            "cache_write_token_unit_price": "6"
-          }
-        },
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            },
-            "cache_write_ttl_seconds": 43200
-          },
-          "overrides": {
-            "cache_write_token_unit_price": "12"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-17T22:58:02.891Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6.2-sol",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6.2-sol",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6.2-sol",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "eu/gpt-6.2-sol",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "4.8",
-                "output_token_unit_price": "18",
-                "cache_hit_token_unit_price": "0.24",
-                "cache_write_token_unit_price": "6"
-              }
-            },
-            {
-              "when": {
-                "cache_write_ttl_seconds": 43200
-              },
-              "overrides": {
-                "cache_write_token_unit_price": "6"
-              }
-            },
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                },
-                "cache_write_ttl_seconds": 43200
-              },
-              "overrides": {
-                "cache_write_token_unit_price": "12"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "f2e8fe38-bace-4b7a-998e-5a36b18a81be",
-      "source_checksum": "sha256:96504a828aa5bb4432bc415f812c1e022bf23189c2da794151bc09977f75003b",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "azure",
-      "upstream_model_id": "gpt-5.6",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5",
-      "id": "ca4681fc-a9a8-4d56-833c-cdb558f3bc0a",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "8",
-            "output_token_unit_price": "30",
-            "cache_hit_token_unit_price": "0.8",
-            "cache_write_token_unit_price": "10"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "8",
-                "output_token_unit_price": "30",
-                "cache_hit_token_unit_price": "0.8",
-                "cache_write_token_unit_price": "10"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "ca4681fc-a9a8-4d56-833c-cdb558f3bc0a",
-      "source_checksum": "sha256:a531733f5a151e72238eb842dd562f1cacb92b376bd2555df50bc0f61bb1f642",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "azure",
-      "upstream_model_id": "gpt-5.6-luna",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.2",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.02",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.25",
-      "id": "4c4f3915-cfa5-4277-9506-e24f4f3f23c0",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.4",
-            "output_token_unit_price": "1.8",
-            "cache_hit_token_unit_price": "0.04",
-            "cache_write_token_unit_price": "0.5"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "azure",
-              "model": "gpt-5.6-luna",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "azure",
-              "model": "gpt-5.6-luna",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "azure",
-              "model": "gpt-5.6-luna",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "azure",
-              "model": "gpt-5.6-luna",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.4",
-                "output_token_unit_price": "1.8",
-                "cache_hit_token_unit_price": "0.04",
-                "cache_write_token_unit_price": "0.5"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "4c4f3915-cfa5-4277-9506-e24f4f3f23c0",
-      "source_checksum": "sha256:d7832517fe9f3c30db86e843efa2a51ae0e2967ec74995e21110b61341ab0e8b",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "azure",
-      "upstream_model_id": "gpt-5.6-luna-2026-07-09",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.2",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.02",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.25",
-      "id": "407e3093-c6a4-4d47-bc7b-9879e3f4083e",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.4",
-            "output_token_unit_price": "1.8",
-            "cache_hit_token_unit_price": "0.04",
-            "cache_write_token_unit_price": "0.5"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6-luna-2026-07-09",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6-luna-2026-07-09",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6-luna-2026-07-09",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6-luna-2026-07-09",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.4",
-                "output_token_unit_price": "1.8",
-                "cache_hit_token_unit_price": "0.04",
-                "cache_write_token_unit_price": "0.5"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "407e3093-c6a4-4d47-bc7b-9879e3f4083e",
-      "source_checksum": "sha256:56d0bb8ea9ada4c242adec0fba4ce098ba0e70ca091ea4f86599cc9d24413a3a",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "azure",
-      "upstream_model_id": "gpt-5.6-sol",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5",
-      "id": "b0321d45-ac35-4b25-964e-90ac54e86fa7",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "8",
-            "output_token_unit_price": "30",
-            "cache_hit_token_unit_price": "0.8",
-            "cache_write_token_unit_price": "10"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "azure",
-              "model": "gpt-5.6-sol",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "azure",
-              "model": "gpt-5.6-sol",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "azure",
-              "model": "gpt-5.6-sol",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "azure",
-              "model": "gpt-5.6-sol",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "8",
-                "output_token_unit_price": "30",
-                "cache_hit_token_unit_price": "0.8",
-                "cache_write_token_unit_price": "10"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "b0321d45-ac35-4b25-964e-90ac54e86fa7",
-      "source_checksum": "sha256:cfed7b2b207a3c65cacbdf9209bfd1a47a91a714014a7532f46249a7d2299466",
-      "source_version": "2026-12-03.1"
-    },
-    {
-      "provider_code": "azure",
-      "upstream_model_id": "gpt-5.6-sol-2026-07-09",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5",
-      "id": "142f911a-68c7-43fc-b837-cfbe21bdc5fb",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "8",
-            "output_token_unit_price": "30",
-            "cache_hit_token_unit_price": "0.8",
-            "cache_write_token_unit_price": "10"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6-sol-2026-07-09",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6-sol-2026-07-09",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6-sol-2026-07-09",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "azure",
-              "model": "gpt-5.6-sol-2026-07-09",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "8",
-                "output_token_unit_price": "30",
-                "cache_hit_token_unit_price": "0.8",
-                "cache_write_token_unit_price": "10"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "142f911a-68c7-43fc-b837-cfbe21bdc5fb",
-      "source_checksum": "sha256:00726de70b77c394e6052a706e085085f9c30c155a99b73d77d30dcfb86fe206",
-      "source_version": "2026-12-03.1"
+      "source_catalog_id": "0bec22b3-ac31-440e-8ea8-5a28e83890b8",
+      "source_checksum": "sha256:9bdd0d5d4f96e026b27c982891af0c386cda321e6e0d672a6c5290afa8d867bb",
+      "source_version": "2026-12-04.1"
     }
   ]
 }
