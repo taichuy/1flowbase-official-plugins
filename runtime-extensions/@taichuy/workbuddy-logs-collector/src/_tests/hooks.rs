@@ -25,7 +25,7 @@ fn subagent_hook_prefers_child_then_falls_back_to_parent_transcript() {
         Some(PathBuf::from("/fixture/parent.jsonl"))
     );
     input["hook_event_name"] = json!("unsupported");
-    assert!(selected_transcript(&input).is_err());
+    assert_eq!(selected_transcript(&input).unwrap(), None);
 }
 #[test]
 fn installation_is_idempotent_and_preserves_unrelated_handlers_and_settings() {
@@ -62,14 +62,28 @@ fn reinstall_changes_only_this_config_identity() {
 #[test]
 fn malformed_settings_fail_before_register_can_write() {
     assert!(merge_settings(&mut json!({"hooks":{"Stop":{}}}), "owned", "cmd", true).is_err());
-    assert!(merge_settings(
-        &mut json!({"hooks":{"Stop":[{"hooks":"bad"}]}}),
-        "owned",
-        "cmd",
-        true
-    )
-    .is_err());
     assert!(merge_settings(&mut json!([]), "owned", "cmd", true).is_err());
+}
+#[test]
+fn foreign_groups_without_handler_arrays_survive_install_and_uninstall() {
+    let groups = json!([{"matcher":"custom"}, {"hooks":"foreign"}]);
+    let mut doc = json!({"hooks":{"Stop":groups}});
+    merge_settings(&mut doc, "owned", "cmd", true).unwrap();
+    assert_eq!(doc["hooks"]["Stop"][2]["hooks"][0]["command"], "cmd");
+    merge_settings(&mut doc, "owned", "cmd", false).unwrap();
+    assert_eq!(doc["hooks"]["Stop"], groups);
+}
+#[cfg(windows)]
+#[test]
+fn rebase_matches_whole_components_only() {
+    let source = Path::new(r"C:\Users\Example");
+    let suffix = r"projects\Proj\new-session.jsonl";
+    assert_eq!(
+        rebase_source_prefix(Path::new(r"c:\users\EXAMPLE").join(suffix), source),
+        source.join(suffix)
+    );
+    let outside = Path::new(r"c:\users\example-other").join(suffix);
+    assert_eq!(rebase_source_prefix(outside.clone(), source), outside);
 }
 #[test]
 fn command_keeps_apostrophes_and_spaces_in_a_single_argument() {

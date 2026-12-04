@@ -3,7 +3,7 @@ use agent_logs_collector::{
     atomic_write, collect_pending, enqueue_source, hash, validate_source, CheckpointLock,
     CollectOptions, Config,
 };
-use anyhow::{ensure, Context, Result};
+use anyhow::{Context, Result};
 use base64::Engine;
 use serde_json::{json, Value};
 use std::{
@@ -28,10 +28,10 @@ pub fn selected_transcript(input: &Value) -> Result<Option<PathBuf>> {
     let event = input["hook_event_name"]
         .as_str()
         .context("WorkBuddy hook lacks event name")?;
-    ensure!(
-        EVENTS.contains(&event) || matches!(event, "SubagentStart" | "PreCompact" | "PostCompact"),
-        "Unsupported WorkBuddy hook event"
-    );
+    if !EVENTS.contains(&event) && !matches!(event, "SubagentStart" | "PreCompact" | "PostCompact")
+    {
+        return Ok(None);
+    }
     let path = |key: &str| input[key].as_str().filter(|p| !p.is_empty());
     Ok((if event == "SubagentStop" {
         path("agent_transcript_path").or_else(|| path("transcript_path"))
@@ -39,6 +39,21 @@ pub fn selected_transcript(input: &Value) -> Result<Option<PathBuf>> {
         path("transcript_path")
     })
     .map(PathBuf::from))
+}
+#[cfg(windows)]
+fn rebase_source_prefix(selected: PathBuf, source: &Path) -> PathBuf {
+    let mut suffix = selected.components();
+    for component in source.components() {
+        if !suffix
+            .next()
+            .is_some_and(|part| part.as_os_str().eq_ignore_ascii_case(component.as_os_str()))
+        {
+            return selected;
+        }
+    }
+    let mut rebased = source.to_owned();
+    rebased.extend(suffix);
+    rebased
 }
 pub fn absolute(path: &Path) -> Result<PathBuf> {
     let input = if path.is_absolute() {
@@ -122,6 +137,8 @@ pub async fn run(
         .context("WorkBuddy hook lacks event name")?;
     let selected = selected_transcript(&input)?;
     if let Some(selected) = selected {
+        #[cfg(windows)]
+        let selected = rebase_source_prefix(selected, &config.source_path);
         match validate_source(config, adapter, &selected) {
             Ok(selected) => {
                 enqueue_source(config, adapter, &selected)?;
@@ -131,7 +148,9 @@ pub async fn run(
     }
     if event == "SessionEnd" {
         tokio::time::sleep(Duration::from_millis(250)).await;
-        collect_pending(config, adapter, options).await?;
+        if let Err(error) = collect_pending(config, adapter, options).await {
+            eprintln!("WorkBuddy flush deferred: {error}");
+        }
     } else {
         let settle_ms = if matches!(event, "Stop" | "StopFailure" | "SubagentStop") {
             250
@@ -178,10 +197,10 @@ pub fn merge_settings(document: &mut Value, tag: &str, command: &str, install: b
                 .as_array_mut()
                 .context("Invalid WorkBuddy hook groups; left unchanged")?;
             for i in (0..groups.len()).rev() {
-                let handlers = groups[i]
-                    .get_mut("hooks")
-                    .and_then(Value::as_array_mut)
-                    .context("Invalid WorkBuddy hook handlers; left unchanged")?;
+                let Some(handlers) = groups[i].get_mut("hooks").and_then(Value::as_array_mut)
+                else {
+                    continue;
+                };
                 if handlers.is_empty() {
                     continue;
                 }

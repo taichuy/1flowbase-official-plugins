@@ -75,22 +75,19 @@ fn text(v: &Value, kind: &str) -> Option<String> {
     })
 }
 fn prompt(raw: &str) -> Option<String> {
-    let clean = if let Some((inner, _)) = raw
-        .split_once("<user_query>")
+    let mut stripped = raw.to_owned();
+    while let Some(start) = stripped.find("<system-reminder") {
+        let Some(end) = stripped[start..].find("</system-reminder>") else {
+            break;
+        };
+        stripped.replace_range(start..start + end + "</system-reminder>".len(), "");
+    }
+    let clean = stripped
+        .rsplit_once("<user_query>")
         .and_then(|(_, s)| s.split_once("</user_query>"))
-    {
-        inner.trim().to_owned()
-    } else {
-        let mut s = raw.to_owned();
-        while let Some(i) = s.find("<system-reminder") {
-            let Some(j) = s[i..].find("</system-reminder>") else {
-                break;
-            };
-            s.replace_range(i..i + j + "</system-reminder>".len(), "");
-        }
-        s.trim().to_owned()
-    };
-    (!clean.is_empty()).then_some(clean)
+        .map_or(stripped.as_str(), |(inner, _)| inner)
+        .trim();
+    (!clean.is_empty()).then(|| clean.to_owned())
 }
 fn serialized(v: &Value) -> Option<String> {
     string(v).or_else(|| (!v.is_null() && !v.is_string()).then(|| v.to_string()))
@@ -172,65 +169,19 @@ fn is_dir(p: &Path) -> bool {
 fn is_file(p: &Path) -> bool {
     fs::symlink_metadata(p).is_ok_and(|m| m.is_file())
 }
-fn jsonl(p: &Path) -> bool {
-    p.extension().is_some_and(|e| e == "jsonl") && is_file(p)
-}
-fn entries(p: &Path) -> impl Iterator<Item = PathBuf> {
-    fs::read_dir(p)
-        .into_iter()
-        .flatten()
-        .filter_map(|e| Some(e.ok()?.path()))
-}
-fn eligible_dir(p: &Path) -> bool {
-    is_dir(p)
-        && !matches!(
-            p.file_name().and_then(|n| n.to_str()),
-            Some("tool-results" | "audit-log" | "logs" | "traces")
-        )
-}
-fn project(p: &Path, out: &mut Vec<PathBuf>) {
-    for entry in entries(p) {
-        if jsonl(&entry) {
-            out.push(entry)
-        } else if eligible_dir(&entry) {
-            let children = entry.join("subagents");
-            if is_dir(&children) {
-                out.extend(entries(&children).filter(|p| jsonl(p)));
-            }
-        }
-    }
-}
 impl SourceAdapter for WorkBuddyAdapter {
     type Context = WorkBuddyContext;
     fn source_client(&self) -> &'static str {
         "workbuddy"
     }
     fn roots(&self, source: &Path) -> Vec<PathBuf> {
-        if jsonl(source) {
-            return vec![source.to_owned()];
+        let projects = source.join("projects");
+        if source == self.client_home || is_dir(&projects) || is_file(&source.join("settings.json"))
+        {
+            vec![projects]
+        } else {
+            vec![source.to_owned()]
         }
-        let mut out = vec![];
-        if !is_dir(source) {
-            return out;
-        }
-        let nested = source.join("projects");
-        let home =
-            source == self.client_home || is_dir(&nested) || is_file(&source.join("settings.json"));
-        if home || source.ends_with("projects") {
-            let projects = if home { nested.as_path() } else { source };
-            if !home {
-                project(source, &mut out);
-            }
-            if is_dir(projects) {
-                for p in entries(projects).filter(|p| eligible_dir(p)) {
-                    project(&p, &mut out);
-                }
-            }
-        } else if source.parent().is_some_and(|p| p.ends_with("projects")) && eligible_dir(source) {
-            project(source, &mut out);
-        }
-        out.sort();
-        out
     }
     fn source_identity_seed(&self, path: &Path, first: &[u8]) -> Vec<u8> {
         let mut seed = path

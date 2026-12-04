@@ -38,36 +38,42 @@ fn temp(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!("workbuddy-{name}-{}", std::process::id()))
 }
 #[test]
-fn discovery_only_returns_transcripts_in_project_layout() {
+fn session_start_authorizes_a_future_transcript_but_not_a_sibling_directory() {
+    use agent_logs_collector::{configure, validate_source};
     let home = temp("roots");
-    let p = home.join("projects/p");
     let a = WorkBuddyAdapter::new(home.clone(), None);
-    for f in [
-        "x.jsonl",
-        "s/subagents/agent-a.jsonl",
-        "s/tool-results/output.jsonl",
-        "audit-log/a.jsonl",
-        "logs/a.jsonl",
-        "traces/a.jsonl",
-        ".file-rollback.ndjson",
-    ] {
-        let f = p.join(f);
-        fs::create_dir_all(f.parent().unwrap()).unwrap();
-        fs::write(f, "").unwrap();
+    let cfg = configure(
+        &home.join("private/config.json"),
+        "https://example.invalid/events".into(),
+        &home,
+        "fixture".into(),
+    )
+    .unwrap();
+    let projects = home.join("projects");
+    let future = projects.join("proj/new-session.jsonl");
+    assert!(!future.exists());
+    assert_eq!(validate_source(&cfg, &a, &future).unwrap(), future);
+    assert!(validate_source(&cfg, &a, &home.join("audit-log/x.jsonl")).is_err());
+    for source in [&projects, &projects.join("proj"), &future] {
+        assert_eq!(a.roots(source), [source.clone()]);
     }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::symlink;
-        symlink(p.join("x.jsonl"), p.join("link.jsonl")).unwrap();
-        symlink(&p, home.join("projects/link")).unwrap();
-    }
-    let expected = [p.join("s/subagents/agent-a.jsonl"), p.join("x.jsonl")];
-    for root in [&home, &home.join("projects"), &p] {
-        assert_eq!(a.roots(root), expected);
-    }
-    assert_eq!(a.roots(&expected[0]), [expected[0].clone()]);
-    assert!(a.roots(&p.join("audit-log")).is_empty());
     fs::remove_dir_all(home).unwrap();
+}
+#[test]
+fn reminder_example_does_not_replace_the_user_query() {
+    let reminder =
+        "<system-reminder source='skill'><user_query>fake example</user_query></system-reminder>";
+    assert_eq!(
+        prompt(&format!(
+            "{reminder}\n<user_query>real question</user_query>"
+        ))
+        .as_deref(),
+        Some("real question")
+    );
+    assert_eq!(
+        prompt(&format!("{reminder}\nplain question")).as_deref(),
+        Some("plain question")
+    );
 }
 #[test]
 fn headers_identity_and_timestamps() {
