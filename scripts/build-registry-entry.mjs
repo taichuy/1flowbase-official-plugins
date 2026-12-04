@@ -274,7 +274,7 @@ function repositoryLocator(repositoryRoot, filePath) {
 }
 
 function resolveRegistryIcon(pluginDir, manifestIcon) {
-  const trimmedIcon = manifestIcon.trim();
+  const trimmedIcon = manifestIcon.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
   if (!trimmedIcon) {
     return null;
   }
@@ -283,20 +283,16 @@ function resolveRegistryIcon(pluginDir, manifestIcon) {
     return trimmedIcon;
   }
 
-  const assetPath = [
-    path.join(pluginDir, '_assets', trimmedIcon),
-    path.join(pluginDir, trimmedIcon),
-  ].find((candidatePath) => fs.existsSync(candidatePath));
-  if (!assetPath) {
-    return null;
+  if (trimmedIcon !== '_assets/icon.svg') {
+    throw new Error(`manifest icon must use canonical path _assets/icon.svg, got: ${trimmedIcon}`);
   }
 
-  const relativeAssetPath = path.relative(repoRoot, assetPath);
-  if (relativeAssetPath.startsWith('..')) {
-    return null;
+  const assetPath = path.join(pluginDir, '_assets', 'icon.svg');
+  if (!fs.existsSync(assetPath) || !fs.statSync(assetPath).isFile()) {
+    throw new Error(`declared manifest icon not found at ${assetPath}`);
   }
 
-  return `${OFFICIAL_PLUGIN_RAW_BASE_URL}/${toPosixPath(relativeAssetPath)}`;
+  return `data:image/svg+xml;base64,${fs.readFileSync(assetPath).toString('base64')}`;
 }
 
 export function buildRegistryEntry({ pluginDir, providerCode, version, artifacts, repositoryRoot = repoRoot }) {

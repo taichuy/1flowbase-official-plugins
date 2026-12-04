@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import schemaCodec from './schema.cjs';
 
 export const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const version = '0.1.0';
+const version = '0.1.1';
 const object = (properties = {}, required = [], extra = {}) => ({ type: 'object', properties, required, additionalProperties: false, ...extra });
 const text = description => ({ type: 'string', minLength: 1, ...(description ? { description } : {}) });
 const clone = value => structuredClone(value);
@@ -145,7 +145,7 @@ export function generate(root = pluginRoot, { check = false } = {}) {
   });
   write('_assets/mcp/instances/umami.json', {
     instance_id: 'umami', name: 'Umami', description_short: 'Complete self-hosted Umami API. Select a shared connection, then manage analytics and configuration.', status: 'enabled', default_entry_path: '/',
-    groups: [{ path: '/', display_name: 'Umami', description_short: 'Connections and complete Umami API', enabled: true, sort_order: 0 }, ...groups.map((group, index) => ({ path: `/${group}`, display_name: group, description_short: group === 'connections' ? 'Configure shared Umami connections' : `Umami ${group} operations`, enabled: true, sort_order: index + 1 }))], bindings,
+    groups: [{ path: '/', display_name: 'Umami', icon: '_assets/icon.svg', description_short: 'Connections and complete Umami API', enabled: true, sort_order: 0 }, ...groups.map((group, index) => ({ path: `/${group}`, display_name: group, description_short: group === 'connections' ? 'Configure shared Umami connections' : `Umami ${group} operations`, enabled: true, sort_order: index + 1 }))], bindings,
     discovery_policy: { list_default_limit: 20, list_max_depth: 3, list_regex_enabled: true, list_regex_max_length: 256, list_return_fields: ['id', 'name', 'short_description'] },
   });
   const hash = value => `sha256:${createHash('sha256').update(value).digest('hex')}`;

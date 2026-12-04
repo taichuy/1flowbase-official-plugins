@@ -40,11 +40,16 @@ export function buildDistribution({ repoRoot, collector, nativeDirectory, output
     write(name, Buffer.from(pinned));
   }
   for (const name of ['README.md', 'README.en.md']) write(name, regularBytes(path.join(repoRoot, collector.plugin_dir, name)));
+  const iconSourcePath = path.join(repoRoot, collector.plugin_dir, '_assets', 'icon.svg');
+  const hasPackagedIcon = fs.existsSync(iconSourcePath);
+  if (hasPackagedIcon) write('icon.svg', regularBytes(iconSourcePath));
   const checksums = Buffer.from(artifacts.map(item => `${item.sha256}  ${item.name}`).join('\n') + '\n');
   write('checksums.txt', checksums);
   write('checksums.txt.sig', crypto.sign(null, checksums, privateKey));
   write('signing-public-key.pem', crypto.createPublicKey(privateKey).export({ type: 'spki', format: 'pem' }));
   const { plugin_dir: _pluginDir, release_tag: _releaseTag, assets: _assets, ...manifest } = collector;
+  if (hasPackagedIcon) manifest.icon = 'icon.svg';
+  else delete manifest.icon;
   write('release.json', json({ schema_version: '1flowbase.client-collector-release/v1', collector_code: collector.collector_code,
     version: collector.version, source_sha: sourceSha, signature_algorithm: 'ed25519', signing_key_id: keyId, artifacts }));
   const names = fs.readdirSync(stage).sort();

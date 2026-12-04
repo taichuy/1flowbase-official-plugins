@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -315,29 +316,34 @@ test('buildRegistryEntry prefers manifest metadata for plugin label and descript
   assert.equal(entry.i18n_summary.bundles.en_US.provider.label, 'Provider English Label');
 });
 
-test('buildRegistryEntry emits a raw GitHub icon URL for repository asset icons', () => {
+test('buildRegistryEntry encodes canonical _assets/icon.svg as inline SVG data URI and rejects non-canonical icon paths', (t) => {
+  const iconBytes = fs.readFileSync(
+    path.join(repoRoot, 'runtime-extensions', '@taichuy', 'openai_compatible', '_assets', 'icon.svg')
+  );
   const entry = buildRegistryEntry({
-    pluginDir: path.join(
-      repoRoot,
-      'runtime-extensions',
-      '@taichuy',
-      'openai_compatible'
-    ),
+    pluginDir: path.join(repoRoot, 'runtime-extensions', '@taichuy', 'openai_compatible'),
     providerCode: 'openai_compatible',
-    version: '0.3.17',
+    version: '0.3.53',
     artifacts: [],
   });
 
-  assert.equal(
-    entry.icon,
-    'https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/runtime-extensions/@taichuy/openai_compatible/_assets/icon.svg'
-  );
+  assert.equal(entry.icon, `data:image/svg+xml;base64,${iconBytes.toString('base64')}`);
   assert.equal(entry.publisher_namespace, '1flowbase');
-  assert.equal(
-    entry.manifest_locator,
-    'runtime-extensions/@taichuy/openai_compatible/manifest.yaml'
+  assert.equal(entry.manifest_locator, 'runtime-extensions/@taichuy/openai_compatible/manifest.yaml');
+
+  const invalidRoot = mkdtempSync(path.join(os.tmpdir(), 'invalid-icon-path-'));
+  t.after(() => rmSync(invalidRoot, { recursive: true, force: true }));
+  mkdirSync(path.join(invalidRoot, '_assets'), { recursive: true });
+  mkdirSync(path.join(invalidRoot, 'provider'), { recursive: true });
+  writeFileSync(path.join(invalidRoot, '_assets', 'icon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
+  writeFileSync(path.join(invalidRoot, 'provider', 'demo.yaml'), 'provider_code: demo\nprotocol: openai_compatible\n');
+  writeFileSync(path.join(invalidRoot, 'manifest.yaml'), 'publisher_namespace: acme\nversion: 0.1.0\nicon: icon.svg\nslot_codes:\n  - model_provider\n');
+  assert.throws(
+    () => buildRegistryEntry({ pluginDir: invalidRoot, providerCode: 'demo', version: '0.1.0', repositoryRoot: invalidRoot, artifacts: [] }),
+    /canonical path _assets\/icon\.svg/
   );
 });
+
 
 test('buildRegistryEntry strips Windows shell escapes from sha256 checksums', () => {
   const entry = buildRegistryEntry({

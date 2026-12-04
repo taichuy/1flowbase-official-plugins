@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 export const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const version = '0.1.4';
+const version = '0.1.5';
 const minHost = '0.6.6';
 const pluginId = 'google-search-console';
 const instanceId = 'google_search_console';
@@ -699,7 +699,8 @@ export function generate(root = pluginRoot, { check = false } = {}) {
     status: 'enabled',
     default_entry_path: '/gsc',
     groups: [
-      { path: '/gsc', display_name: 'Google Search Console', description_short: '站点、Sitemap、搜索流量分析与 URL 收录诊断。', enabled: true, sort_order: 0 },
+      { path: '/gsc', display_name: 'Google Search Console',
+    icon: '_assets/icon.svg', description_short: '站点、Sitemap、搜索流量分析与 URL 收录诊断。', enabled: true, sort_order: 0 },
       { path: '/gsc/accounts', display_name: 'accounts', description_short: '查看已授权的 Google Search Console 账号。', enabled: true, sort_order: 1 },
       { path: '/gsc/sites', display_name: 'sites', description_short: '列出、同步、查看与总览已验证站点。', enabled: true, sort_order: 2 },
       { path: '/gsc/sitemaps', display_name: 'sitemaps', description_short: '查看、提交 Sitemaps 及解析 Sitemap XML URL 列表。', enabled: true, sort_order: 3 },
