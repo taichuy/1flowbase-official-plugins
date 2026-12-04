@@ -1,12 +1,106 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-04.1",
+  "catalog_version": "2026-12-04.2",
   "currency_code": "USD",
   "page": 48,
-  "cursor": "YWZ0ZXI6ZTdmYjRkZjgtYWQ1Zi00OGNlLTllYjgtMzhkZGM0OGM5NGIx",
-  "next_cursor": "YWZ0ZXI6YWY4NjhjNzYtNWQwYy00ZWZlLThmNTUtZjE1ZDFiYWNlOGM3",
+  "cursor": "YWZ0ZXI6MzJiNTA0ODMtOTIxZC00MDc4LTg2YTQtYzc1ZWU1NWY1ZDNi",
+  "next_cursor": "YWZ0ZXI6MjdlOTEwZWYtODFkNS00NzFlLTk2NzYtNDdmMGNhODgwMzI2",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/49.json",
   "rules": [
+    {
+      "provider_code": "bedrock_mantle",
+      "upstream_model_id": "openai.gpt-daybreak-blue-5.6-sol",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "4.4",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "22",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.44",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "5.5",
+      "id": "e7fb4df8-ad5f-48ce-9eb8-38ddc48c94b1",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "8.8",
+            "output_token_unit_price": "33",
+            "cache_hit_token_unit_price": "0.88",
+            "cache_write_token_unit_price": "11"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "bedrock_mantle",
+              "model": "openai.gpt-daybreak-blue-5.6-sol",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "bedrock_mantle",
+              "model": "openai.gpt-daybreak-blue-5.6-sol",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "bedrock_mantle",
+              "model": "openai.gpt-daybreak-blue-5.6-sol",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "bedrock_mantle",
+              "model": "openai.gpt-daybreak-blue-5.6-sol",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "8.8",
+                "output_token_unit_price": "33",
+                "cache_hit_token_unit_price": "0.88",
+                "cache_write_token_unit_price": "11"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "e7fb4df8-ad5f-48ce-9eb8-38ddc48c94b1",
+      "source_checksum": "sha256:d072568b9888210a03e4d831148dec626875f4f644304220961031a37f201fc2",
+      "source_version": "2026-12-04.2"
+    },
     {
       "provider_code": "bedrock_mantle",
       "upstream_model_id": "openai.gpt-daybreak-blue-6-luna",
@@ -99,7 +193,7 @@
       "source_kind": "official",
       "source_catalog_id": "0e656f01-fa89-47f8-9a4d-1a2df83ef3b2",
       "source_checksum": "sha256:e409f8db7bcbe6b0c2252a199efb7da181fdb095d20056bb80e397133dcfe96f",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -193,7 +287,7 @@
       "source_kind": "official",
       "source_catalog_id": "63776331-837a-4f84-9de6-fdb5e37349d9",
       "source_checksum": "sha256:aa3fcc46c93c5ca5c6a21e34f1df91130fcff1b8c38e12d9347c1a69a0d823c2",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -257,7 +351,7 @@
       "source_kind": "official",
       "source_catalog_id": "b4d92559-ff72-4122-88ab-88abda489bfc",
       "source_checksum": "sha256:75b4f42f86fb4f96bae8c28556e52ed57df25c5c04f8157ec15274ff00c64b14",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -351,7 +445,7 @@
       "source_kind": "official",
       "source_catalog_id": "d61455c1-6b72-45dd-ad74-f3e7cdc242d4",
       "source_checksum": "sha256:28b432dd83ce4b5e4906a0893fa7fcf22f248fa705393146541828a416cee753",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -445,7 +539,7 @@
       "source_kind": "official",
       "source_catalog_id": "c213dd8f-07d2-47b0-b1e0-1615d9dc5385",
       "source_checksum": "sha256:a5de183c7c373106514c6c49aa61f7c0e74f7847f9d48a582ddf59f9cd9ee548",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -527,7 +621,7 @@
       "source_kind": "official",
       "source_catalog_id": "ba52fc41-16b1-4e9d-b5a4-9df03924f275",
       "source_checksum": "sha256:35e4288e56f32cb3345f46795de1237f485aad4999916e75598cec09aeae27f1",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -661,7 +755,7 @@
       "source_kind": "official",
       "source_catalog_id": "061ea8c2-dd4d-49b8-98dd-ba3897290194",
       "source_checksum": "sha256:be6b39cfe6b60555ac93ca2b99e7eaab99341cd999209b17ee21388ff1813e3e",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -743,7 +837,7 @@
       "source_kind": "official",
       "source_catalog_id": "de581525-eefe-4d27-9b09-1c169a38d29b",
       "source_checksum": "sha256:284f99078459f0d74b868019f5f756edfc715634a27f8516154cff18816c5e3a",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -825,7 +919,7 @@
       "source_kind": "official",
       "source_catalog_id": "4f63a427-397c-4531-b3cd-97fa42ed0b85",
       "source_checksum": "sha256:0dec6983e8377d7341d98db690dc37fa342de74b267bc77b98cd0cd723f5580e",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -907,7 +1001,7 @@
       "source_kind": "official",
       "source_catalog_id": "a2dc220b-d8a1-47f4-9842-c66a26c8282c",
       "source_checksum": "sha256:b559695427cce888a9d638c47a41ec5a82b3b962c097fab8a8c95578f681758b",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -989,7 +1083,7 @@
       "source_kind": "official",
       "source_catalog_id": "7b91e54b-e378-4fc5-86dc-44536d9ff8e0",
       "source_checksum": "sha256:27ba6467499ea19798794e57a48ad4f1a9d23eabe47d997441591f4f5bff7f00",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -1071,7 +1165,7 @@
       "source_kind": "official",
       "source_catalog_id": "78b55079-0a2b-4183-b905-b19f2d7fe9b6",
       "source_checksum": "sha256:3aec0487195d14cc7afe5e4613ca0ead2ffd05fe55f096b47eab6f8c473947ca",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -1165,7 +1259,7 @@
       "source_kind": "official",
       "source_catalog_id": "5bfdbe33-a29a-4ca0-a289-d94dbc083fb7",
       "source_checksum": "sha256:f3bf5f2ed34723a1ef1b8b00a5bf961ee1d5845daf3083ac2f5bc675adff637a",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bedrock_mantle",
@@ -1259,7 +1353,7 @@
       "source_kind": "official",
       "source_catalog_id": "19eaed79-7697-48bc-a06f-c4dab8933a7f",
       "source_checksum": "sha256:9ca83eba3650cea82485c2acf8bd40fc05ea386e0ccf2c267913c3df16f27abd",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bee",
@@ -1323,7 +1417,7 @@
       "source_kind": "official",
       "source_catalog_id": "b32aab09-b306-4556-b62f-848e718b3d8f",
       "source_checksum": "sha256:160581e89421356c25e6656ffac4d950d1efcd7be0dc94deaaa172cb3a9b1d15",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bee",
@@ -1387,7 +1481,7 @@
       "source_kind": "official",
       "source_catalog_id": "a7d3f5dc-9e29-4f29-a263-73c48579f83b",
       "source_checksum": "sha256:3454dd8263a73a8765e5afcc450353b459950096976dd2a45acfd5c28ff3ca64",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bee",
@@ -1451,7 +1545,7 @@
       "source_kind": "official",
       "source_catalog_id": "011b6bc9-540e-47f2-ac14-686e3560f55e",
       "source_checksum": "sha256:27e6e42587c323fed597dab2646117d5fd6fb271f2984c347f4b239e1be098f7",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bee",
@@ -1515,7 +1609,7 @@
       "source_kind": "official",
       "source_catalog_id": "38696827-5e65-4279-8774-c451ca75a872",
       "source_checksum": "sha256:bb04289c3c69b4a040d9b35aad3efdc8055eb010a1c04a6296e0fa2a41f06981",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "bee",
@@ -1579,71 +1673,7 @@
       "source_kind": "official",
       "source_catalog_id": "27e910ef-81d5-471e-9676-47f0ca880326",
       "source_checksum": "sha256:9aea8654810eac5389d44458c79c28d67da88ed2f58a8003801a6cf42c996061",
-      "source_version": "2026-12-04.1"
-    },
-    {
-      "provider_code": "bee",
-      "upstream_model_id": "bee-swarm",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "25",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "150",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "2.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "30",
-      "id": "af868c76-5d0c-4efe-8f55-f15d1bace8c7",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "bee",
-              "model": "bee-swarm",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "bee",
-              "model": "bee-swarm",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "bee",
-              "model": "bee-swarm",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "bee",
-              "model": "bee-swarm",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "af868c76-5d0c-4efe-8f55-f15d1bace8c7",
-      "source_checksum": "sha256:c58a101e25ce7c2b4d2249f1f18ac2c6356320c39ca6b94dfecc0f3eea71d765",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     }
   ]
 }
