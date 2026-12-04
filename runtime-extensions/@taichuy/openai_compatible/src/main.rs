@@ -1,5 +1,6 @@
 use openai_compatible_provider::{
-    handle_invoke_request_streaming, handle_request, ProviderStdioRequest, ProviderStdioResponse,
+    handle_invoke_request_streaming, handle_request, ProviderRuntimeError, ProviderStdioRequest,
+    ProviderStdioResponse, ProviderStreamEvent,
 };
 use runtime_extension_sdk::{serve, MultiplexEmitter};
 use serde_json::{json, Value};
@@ -26,15 +27,7 @@ async fn handle(raw: Value, emitter: MultiplexEmitter) -> Value {
         return match result {
             Ok(result) => serde_json::to_value(result).unwrap_or(Value::Null),
             Err(error) => {
-                let _ = emitter.try_event(json!({
-                    "type": "error",
-                    "error": {
-                        "kind": "provider_upstream_error",
-                        "message": error.to_string(),
-                        "provider_summary": null,
-                        "provider_details": null
-                    }
-                }));
+                let _ = emitter.try_event(worker_stream_error(error));
                 json!({
                     "final_content": null,
                     "response_id": null,
@@ -57,3 +50,22 @@ fn unary_invoke(request: &ProviderStdioRequest) -> bool {
     request.method == "invoke"
         && request.input.get("operation").and_then(Value::as_str) == Some("count_tokens")
 }
+
+fn worker_stream_error(error: anyhow::Error) -> Value {
+    match error.downcast::<ProviderRuntimeError>() {
+        Ok(error) => json!(ProviderStreamEvent::Error { error }),
+        Err(error) => json!({
+            "type": "error",
+            "error": {
+                "kind": "provider_upstream_error",
+                "message": error.to_string(),
+                "provider_summary": null,
+                "provider_details": null
+            }
+        }),
+    }
+}
+
+#[cfg(test)]
+#[path = "_tests/worker_errors.rs"]
+mod worker_errors;
