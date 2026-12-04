@@ -11,7 +11,7 @@ test('client collectors do not enter existing host runtime packaging', () => {
   const collectors = listCollectors(repoRoot);
   assert.deepEqual(collectors.map(item => item.collector_code), [
     "antigravity-logs-collector", "claude-code-logs-collector", "codex-logs-collector",
-    "deepseek-harness-logs-collector", "opencode-logs-collector",
+    "deepseek-harness-logs-collector", "opencode-logs-collector", "workbuddy-logs-collector",
   ]);
   assert.equal(collectors[0].execution_target, 'client');
   assert.equal(collectors[0].protocol_version, '1flowbase.agent-logs/v1');

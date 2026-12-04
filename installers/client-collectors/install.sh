@@ -68,12 +68,15 @@ case "$collector_code" in
   antigravity-logs-collector)
     client=antigravity; home_option=--client-home
     client_home=${client_home:-"${GEMINI_HOME:-$HOME/.gemini}"} ;;
+  workbuddy-logs-collector)
+    client=workbuddy; home_option=--client-home
+    client_home=${client_home:-"${WORKBUDDY_CONFIG_DIR:-$HOME/.workbuddy}"} ;;
   *) printf 'Unknown collector\n' >&2; exit 2 ;;
 esac
 install_dir=${install_dir:-"${XDG_DATA_HOME:-$HOME/.local/share}/1flowbase/collectors/$client/$installation_id"}
 config_path=${config_path:-"$install_dir/config.json"}
 if [[ -z "$source_path" ]]; then
-  case "$client" in codex|claude-code|antigravity) source_path=$client_home ;; *) source_path="$install_dir/source" ;; esac
+  case "$client" in codex|claude-code|antigravity|workbuddy) source_path=$client_home ;; *) source_path="$install_dir/source" ;; esac
 fi
 service_name="1flowbase-$client-logs-$installation_id"
 binary_path="$install_dir/bin/$collector_code"
