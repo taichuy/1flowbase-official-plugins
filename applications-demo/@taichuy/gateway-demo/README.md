@@ -55,3 +55,7 @@ The sample conversation AgentFlow is now a separate [Gateway Demo Conversation](
 ## Release v19：接入地址与主题预设
 
 Application groups 和 API keys 页面更新接入地址展示，并补齐中英文词条。模板随包提供「深海靛蓝」和「赤陶暖阳」；加上宿主内置的 Emerald Light，共三种主题，不携带当前启用状态。`/backend_settings/theme` MCP 分组保留列出、创建、更新、启用和删除主题的五个工具。
+
+## Release v20：通用定时任务工作台
+
+`Scheduled tasks` 页面升级为通用多工作流定时任务管理，支持按分钟/小时/每天/每周/每月及自定义 Cron 配置、时区选择、任务新建/编辑/启停/删除与运行队列查看；`export.config.json` 显式保留 `每日日报` 工作流草稿与禁用态定时触发器。
