@@ -1,12 +1,107 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-04.1",
+  "catalog_version": "2026-12-04.2",
   "currency_code": "USD",
   "page": 170,
-  "cursor": "YWZ0ZXI6OWQ3NDJhYjItYWYzZC00NjYzLWE5OTEtNWE1NzI0ZTYxOTFh",
-  "next_cursor": "YWZ0ZXI6MzQzNGZkNWQtNDM4Ny00YjE4LTgxNzQtY2MwNjViMGMyZTI5",
+  "cursor": "YWZ0ZXI6MmRkYzkwM2ItMjhiZC00MWNmLWE4ZjAtNWQwZDRjZjEzNzY0",
+  "next_cursor": "YWZ0ZXI6YjhkZmFiOGEtZTQ0NC00MjM5LWE5NDQtNzM5NzJlMzE5YjM1",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/171.json",
   "rules": [
+    {
+      "provider_code": "xai",
+      "upstream_model_id": "grok-4.20-beta-reasoning",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.25",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "2.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.25",
+      "id": "9d742ab2-af3d-4663-a991-5a5724e6191a",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "2.5",
+            "output_token_unit_price": "5",
+            "cache_hit_token_unit_price": "0.4",
+            "cache_write_token_unit_price": "2.5"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "xai",
+              "model": "grok-4.20-beta-reasoning",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "xai",
+              "model": "grok-4.20-beta-reasoning",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "xai",
+              "model": "grok-4.20-beta-reasoning",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "xai",
+              "model": "grok-4.20-beta-reasoning",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "2.5",
+                "output_token_unit_price": "5",
+                "cache_hit_token_unit_price": "0.4",
+                "cache_write_token_unit_price": "2.5"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "9d742ab2-af3d-4663-a991-5a5724e6191a",
+      "source_checksum": "sha256:e6e9d484bde350bdac1396f6c5c234068690b71aca469101e2dd0988e9d514e9",
+      "source_version": "2026-12-04.2"
+    },
     {
       "provider_code": "xai",
       "upstream_model_id": "grok-4.20-experimental-beta-0304",
@@ -100,7 +195,7 @@
       "source_kind": "official",
       "source_catalog_id": "e9ec089e-0178-4e53-b79d-d035ba3c3b71",
       "source_checksum": "sha256:f723cc60e369430f3e3424e4716d0dfbe31f02d503ad9eb0f89d68708432f484",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -195,7 +290,7 @@
       "source_kind": "official",
       "source_catalog_id": "68acd3cb-2c67-435c-9f31-5d6795912e2a",
       "source_checksum": "sha256:f734c7b2dd49e5baf1547c45f724d18dbb9b638689cda10117409f8ea756fea7",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -290,7 +385,7 @@
       "source_kind": "official",
       "source_catalog_id": "30b145a6-61b1-4979-a7e0-109b563711b8",
       "source_checksum": "sha256:a991e743b377a02f3b855559d6f85d52a715617f402d23410c8cfa9a400f3ff8",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -385,7 +480,7 @@
       "source_kind": "official",
       "source_catalog_id": "646cde83-c513-423f-8299-77f61b39b82a",
       "source_checksum": "sha256:d88e43d4392308160024f261405563ec256fcc3aaa5f557ba6a47977667fa052",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -480,7 +575,7 @@
       "source_kind": "official",
       "source_catalog_id": "89b7b3f9-770f-4be4-b33b-8e6f796f71ad",
       "source_checksum": "sha256:c0280366a8b8a8d7d241046c8779255f5fb51befb930fc354e451fb327daa277",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -575,7 +670,7 @@
       "source_kind": "official",
       "source_catalog_id": "51daa711-fb47-473a-8491-40a2b9df7375",
       "source_checksum": "sha256:320f447f8b66bc5c394f152a18ad95a7a6c2a942ba488a5696fe59264143fc1d",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -670,7 +765,7 @@
       "source_kind": "official",
       "source_catalog_id": "e0d3f749-ad25-4664-bb92-e9994bd18fe9",
       "source_checksum": "sha256:ae48644ae2bf56937daaa55c0bd40b05c5c9b69b056bd26d7c1e12aaf8262f18",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -765,7 +860,7 @@
       "source_kind": "official",
       "source_catalog_id": "2c613bf4-95e1-4747-84ab-6bcc1e2dcf36",
       "source_checksum": "sha256:196014632fcba0d5c129c6ffee8b10d784118cbdd05f05442b574931c23b4744",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -860,7 +955,7 @@
       "source_kind": "official",
       "source_catalog_id": "381f4a87-c531-466d-b583-973b1e1719c1",
       "source_checksum": "sha256:5f0831e1541ecfb924fda707f529a103298bc813e0271d9b299c35ae33b89571",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -955,7 +1050,7 @@
       "source_kind": "official",
       "source_catalog_id": "cfe3ae37-60b3-4415-99d3-9576c836df6a",
       "source_checksum": "sha256:6e15260a43178eb912057f5fb753f6e51b59788e69ce0c609b096ba371acfab7",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -1050,7 +1145,7 @@
       "source_kind": "official",
       "source_catalog_id": "e0c979ad-efb3-4b76-bf52-70c4c0985947",
       "source_checksum": "sha256:272f178b15da2db409132da760199b48e02017e357063634977c3922e358ce30",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -1145,7 +1240,7 @@
       "source_kind": "official",
       "source_catalog_id": "5639baec-826c-4767-b730-0e1a9fe25ea0",
       "source_checksum": "sha256:94141cde9d313cd53105cc1c345f063643063a80d5d67671a1d9495d7f00e506",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -1240,7 +1335,7 @@
       "source_kind": "official",
       "source_catalog_id": "6f32efd3-4515-4a28-855a-19305c1996b3",
       "source_checksum": "sha256:6c4f5d66294cc9a92dba7e85bc884f1fa5dd4bec02ce2efb8e0c4e43db0662a0",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -1335,7 +1430,7 @@
       "source_kind": "official",
       "source_catalog_id": "cfb854f6-b428-4257-8ce0-01ac08b4dad6",
       "source_checksum": "sha256:80c7b95d8e33191ab88c2dc433b404c4effc43ef3bee942548f5acc0ff0efa8c",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -1430,7 +1525,7 @@
       "source_kind": "official",
       "source_catalog_id": "48b828ee-ae11-4380-96fd-18584b173d0f",
       "source_checksum": "sha256:094b5d43fc9c17bf9bb6619e22df27377f766d30a07ff9013c08b4358b28efc0",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -1525,7 +1620,7 @@
       "source_kind": "official",
       "source_catalog_id": "fc1b87e3-e784-4bf9-8caa-58621b6f4c55",
       "source_checksum": "sha256:193ffcce23758b50ce2cdbfd47d6fb148a70cd1d5ee0a000ad60fad83103a46f",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -1620,7 +1715,7 @@
       "source_kind": "official",
       "source_catalog_id": "bd0b92f4-34fd-46fc-897a-01747dafe3b4",
       "source_checksum": "sha256:df8e06d667cad44e99e658991fdd04ecf22b8e2b0a32a96605b999399a17e722",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -1715,7 +1810,7 @@
       "source_kind": "official",
       "source_catalog_id": "70230cf3-9494-4345-ada7-6d60ac85eff9",
       "source_checksum": "sha256:1464068b90aa767ec880918b42452e9a9b8920f7f7e304a9e3daec97ee3ee56e",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "xai",
@@ -1810,102 +1905,7 @@
       "source_kind": "official",
       "source_catalog_id": "b8dfab8a-e444-4239-a944-73972e319b35",
       "source_checksum": "sha256:7a533403396c9014a9e37ad6a6b2c4af30ceada9ac5704893bbbf1546105ca68",
-      "source_version": "2026-12-04.1"
-    },
-    {
-      "provider_code": "xai",
-      "upstream_model_id": "grok-4.3",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.25",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "2.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.25",
-      "id": "3434fd5d-4387-4b18-8174-cc065b0c2e29",
-      "effective_from": "2026-12-04T05:17:38.755Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 200000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "2.5",
-            "output_token_unit_price": "5",
-            "cache_hit_token_unit_price": "0.4",
-            "cache_write_token_unit_price": "2.5"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-04T05:17:38.755Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "xai",
-              "model": "grok-4.3",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "xai",
-              "model": "grok-4.3",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "xai",
-              "model": "grok-4.3",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "xai",
-              "model": "grok-4.3",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json",
-              "fallback_from": "input"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 200000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "2.5",
-                "output_token_unit_price": "5",
-                "cache_hit_token_unit_price": "0.4",
-                "cache_write_token_unit_price": "2.5"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "3434fd5d-4387-4b18-8174-cc065b0c2e29",
-      "source_checksum": "sha256:cd19512d5a6fbd0dfe19f553af09d8f7ed6620fb0768a3a1a68da03b2ea1e5c5",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     }
   ]
 }

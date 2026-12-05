@@ -1,12 +1,106 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-04.1",
+  "catalog_version": "2026-12-04.2",
   "currency_code": "USD",
   "page": 26,
-  "cursor": "YWZ0ZXI6YmI5ZmUyMzItMTY3Ni00NmUwLTg4NTgtNjg1OTRmNmY5Njll",
-  "next_cursor": "YWZ0ZXI6OGQzYjE0Y2YtYmNiOS00ZGE2LWFiZTItY2VhM2Q4Nzk0MjMy",
+  "cursor": "YWZ0ZXI6YjAzZGJmODMtYzFmNS00YmRiLTliMGUtMzBhYjUzZDAzYTY4",
+  "next_cursor": "YWZ0ZXI6ZTAxZTZiZjMtYjAyYS00ZDhhLTkwMzQtMzk1YzYxMTlkOGNk",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/27.json",
   "rules": [
+    {
+      "provider_code": "azure-cognitive-services",
+      "upstream_model_id": "gpt-5.6-luna",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "1.2",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.02",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.25",
+      "id": "bb9fe232-1676-46e0-8858-68594f6f969e",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.4",
+            "output_token_unit_price": "1.8",
+            "cache_hit_token_unit_price": "0.04",
+            "cache_write_token_unit_price": "0.5"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "azure-cognitive-services",
+              "model": "gpt-5.6-luna",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "azure-cognitive-services",
+              "model": "gpt-5.6-luna",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "azure-cognitive-services",
+              "model": "gpt-5.6-luna",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "azure-cognitive-services",
+              "model": "gpt-5.6-luna",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "0.4",
+                "output_token_unit_price": "1.8",
+                "cache_hit_token_unit_price": "0.04",
+                "cache_write_token_unit_price": "0.5"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "bb9fe232-1676-46e0-8858-68594f6f969e",
+      "source_checksum": "sha256:a83bd912274fc5de52ec9893fc69b798fbe858886b934beb7b6c1db4bbca7b1e",
+      "source_version": "2026-12-04.2"
+    },
     {
       "provider_code": "azure-cognitive-services",
       "upstream_model_id": "gpt-5.6-sol",
@@ -99,7 +193,7 @@
       "source_kind": "official",
       "source_catalog_id": "2a8e6090-7f66-4290-9b12-49a775563a06",
       "source_checksum": "sha256:521e483fed04279ab8516415656b2fe6a56e9d9df48a5fdfbefc193c3c1f0680",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure-cognitive-services",
@@ -193,7 +287,7 @@
       "source_kind": "official",
       "source_catalog_id": "f3552744-f636-42fc-b106-19f34eabd6f6",
       "source_checksum": "sha256:66ffbbaf0986776614418ed1e5b9d7d99773f96276e0a8c714ae883d706c00ab",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure-cognitive-services",
@@ -287,7 +381,7 @@
       "source_kind": "official",
       "source_catalog_id": "1529c1ad-7811-4888-852f-c4492f46e223",
       "source_checksum": "sha256:71ee8974aea4bf16c8fe3de68c789b8e4baf32d8fe8c814627b3651580964b31",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure-cognitive-services",
@@ -381,7 +475,7 @@
       "source_kind": "official",
       "source_catalog_id": "33ed12bc-69db-497a-9ebc-496e5b14bb16",
       "source_checksum": "sha256:1460ebb74e6d8abab533a2dc6dd769d1d93644489256eb57ccbcf5b5fc5f8493",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure-cognitive-services",
@@ -475,7 +569,7 @@
       "source_kind": "official",
       "source_catalog_id": "3b340cb9-345f-4dad-9e1e-e29852c33e02",
       "source_checksum": "sha256:7439fa43f50b86cf921fa664b085439692632d1b6477b84a57744cf51f840e89",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure-cognitive-services",
@@ -569,7 +663,7 @@
       "source_kind": "official",
       "source_catalog_id": "08340b12-0d2e-45b6-919a-8609455478c9",
       "source_checksum": "sha256:3e78fb1d9ec687bf7d5951671da617801f5da38b2ba8f5f782d6443d481c1991",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure-cognitive-services",
@@ -663,7 +757,7 @@
       "source_kind": "official",
       "source_catalog_id": "07071a02-303f-4fb6-8eef-1fd82f556ce3",
       "source_checksum": "sha256:3e63b7aeca8e12231508d9a988c9d96e65583d4a720137cb2f169a186cc7781e",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure-cognitive-services",
@@ -757,7 +851,7 @@
       "source_kind": "official",
       "source_catalog_id": "e87b08dd-4eec-47d3-b5b4-1df768a8862e",
       "source_checksum": "sha256:c06157e29884dfc66b1bb5881c797c803cadf22eedbe3453d75bc6fba7a09a02",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure-cognitive-services",
@@ -851,7 +945,7 @@
       "source_kind": "official",
       "source_catalog_id": "5009cd3f-6b27-4598-b6ab-fa01766d0933",
       "source_checksum": "sha256:65cf4141c3de96cdbec5ac52dbef9784a48a20dce140d9016703faac40cf59fc",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure_ai",
@@ -933,7 +1027,7 @@
       "source_kind": "official",
       "source_catalog_id": "76fb1097-7661-41ed-8145-98c539d6ad97",
       "source_checksum": "sha256:969e0360c290b514d05508dc450a918c0708b2353041fecbbb9491c1e1b49ea5",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure_ai",
@@ -1015,7 +1109,7 @@
       "source_kind": "official",
       "source_catalog_id": "5dfd3481-a74c-4d85-9bd1-bd6d0f55b34b",
       "source_checksum": "sha256:41a595f0e1f233351a521f0b8a3951a30a528f3fb2cd86d7f782391cb637e08a",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure_ai",
@@ -1097,7 +1191,7 @@
       "source_kind": "official",
       "source_catalog_id": "e0c081af-c2eb-48b9-bd94-7c0d4c2df8ec",
       "source_checksum": "sha256:2b9cf039854c6309ef4439e7865c1e01dda96525925a6a11c8f623304c3ce5ba",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure_ai",
@@ -1179,7 +1273,7 @@
       "source_kind": "official",
       "source_catalog_id": "496b01d0-9418-42c0-9044-17088a92671a",
       "source_checksum": "sha256:ae9877fa1928b147b683a8e4930f8ba38959d106692be5fc51ea1ca731483efc",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure_ai",
@@ -1261,7 +1355,7 @@
       "source_kind": "official",
       "source_catalog_id": "6993be39-afc1-4b63-a095-f2bfce4f9985",
       "source_checksum": "sha256:aaacdda2f4eecabab79b5f7e8cba4072ba895cbf8a86521917108d929a3c7b0c",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure_ai",
@@ -1395,7 +1489,7 @@
       "source_kind": "official",
       "source_catalog_id": "f7ab5f12-e8b6-4dec-a1dc-663781ea93f5",
       "source_checksum": "sha256:9074f37b54cf54056004cee0fb96a6a7c9c5723b33adf86f36dc795eff54a2db",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure_ai",
@@ -1477,7 +1571,7 @@
       "source_kind": "official",
       "source_catalog_id": "6482d19d-985f-4b6a-8f8a-e55c893f40b6",
       "source_checksum": "sha256:3a6b3b8b4a0f283450759d8edb17ac2d836cf78dfdd0fef2b54cf8a780165134",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure_ai",
@@ -1559,7 +1653,7 @@
       "source_kind": "official",
       "source_catalog_id": "d363da97-108f-49e0-bc0a-d24ef0fe5d5f",
       "source_checksum": "sha256:a21aeb39129299bec49933d0cc14cdfb199e2e5f64697106c0bb5c40e80ea952",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure_ai",
@@ -1641,7 +1735,7 @@
       "source_kind": "official",
       "source_catalog_id": "09b827f0-ab57-4145-a99c-b36c7befca07",
       "source_checksum": "sha256:f2da263c76453af5277cb5f52fef7922f4fa7e74698ef2f6b4c03fa6f2aab525",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     },
     {
       "provider_code": "azure_ai",
@@ -1723,89 +1817,7 @@
       "source_kind": "official",
       "source_catalog_id": "e01e6bf3-b02a-4d8a-9034-395c6119d8cd",
       "source_checksum": "sha256:3f206ac73fce4f07dd1b21c5e78e2fe2b536247dd221dce19a592c4d629455d5",
-      "source_version": "2026-12-04.1"
-    },
-    {
-      "provider_code": "azure_ai",
-      "upstream_model_id": "claude-opus-4-6",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "6.25",
-      "id": "8d3b14cf-bcb9-4da6-abe2-cea3d8794232",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "cache_write_ttl_seconds": 3600
-          },
-          "overrides": {
-            "cache_write_token_unit_price": "10"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "azure_ai",
-              "model": "claude-opus-4-6",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "azure_ai",
-              "model": "claude-opus-4-6",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "azure_ai",
-              "model": "claude-opus-4-6",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "azure_ai",
-              "model": "claude-opus-4-6",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "cache_write_ttl_seconds": 3600
-              },
-              "overrides": {
-                "cache_write_token_unit_price": "10"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "8d3b14cf-bcb9-4da6-abe2-cea3d8794232",
-      "source_checksum": "sha256:85755bbcc5d4bb9015696e39d718bf2c12f88ce8e218b500ca2b9ba2797509d3",
-      "source_version": "2026-12-04.1"
+      "source_version": "2026-12-04.2"
     }
   ]
 }
