@@ -1,7 +1,7 @@
 manifest_version: 2
 schema_version: 1flowbase.plugin.manifest/v2
 plugin_id: github-login
-version: 0.1.1
+version: 0.1.2
 publisher_namespace: 1flowbase
 vendor: 1flowbase
 display_name: GitHub
@@ -45,8 +45,8 @@ authentication_providers:
       - key: callback_url
         label: 回调地址
         type: string
-        description: Host 生成的只读地址，请原样填写到 GitHub OAuth App 回调地址
-        required: true
+        description: 由 Host 生成，不用在此填写。若为空，请管理员检查 API_AUTH_PUBLIC_ORIGIN。生成后原样复制到 GitHub OAuth App 的 Redirect URI。
+        required: false
       - key: self_registration_enabled
         label: 允许新用户注册
         type: boolean
@@ -101,7 +101,7 @@ managed:
   module:
     bus_version: v1
     module_id: github-login
-    module_version: 0.1.1
+    module_version: 0.1.2
     module_kind: runtime
     contributions:
       - contribution_id: 1flowbase.github-login.authenticate

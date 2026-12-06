@@ -381,3 +381,15 @@ test('managed GitHub authentication packages retain runtime identity without mod
   assert.deepEqual(entry.slot_codes, []);
   assert.equal(entry.manifest_locator, 'runtime-extensions/@taichuy/github-login/manifest.yaml');
 });
+
+test('GitHub login does not require an admin to enter the host-generated callback URL', () => {
+  const manifest = fs.readFileSync(path.join(repoRoot, 'runtime-extensions/@taichuy/github-login/manifest.yaml'), 'utf8');
+  const fieldBlock = (key) => {
+    const field = manifest.split(`      - key: ${key}\n`)[1]?.split(/\n      - key: |\n\S/u)[0];
+    assert.ok(field, `missing config field: ${key}`);
+    return field;
+  };
+  assert.doesNotMatch(fieldBlock('callback_url'), /^\s+required:\s*true\s*$/mu);
+  assert.match(fieldBlock('client_id'), /^\s+required:\s*true\s*$/mu);
+  assert.match(fieldBlock('client_secret'), /^\s+required:\s*true\s*$/mu);
+});
