@@ -1,9 +1,7 @@
 use std::collections::BTreeMap;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
-use runtime_extension_sdk::{
-    AuthenticationResponse, HttpEgressClient, HttpEgressRequest, MultiplexEmitter,
-};
+use runtime_extension_sdk::{HttpEgressClient, HttpEgressRequest, MultiplexEmitter};
 use serde_json::{json, Map, Value};
 
 use crate::{config::Config, Failure, Result};
@@ -37,15 +35,16 @@ async fn send(
 
 pub(crate) async fn complete(
     config: &Config,
+    callback_url: &str,
     code: &str,
     verifier: &str,
     emitter: MultiplexEmitter,
-) -> Result<AuthenticationResponse> {
+) -> Result<(String, Value)> {
     let client = HttpEgressClient::new(emitter);
     let body = url::form_urlencoded::Serializer::new(String::new())
         .append_pair("client_id", &config.client_id)
         .append_pair("client_secret", &config.client_secret)
-        .append_pair("redirect_uri", &config.callback_url)
+        .append_pair("redirect_uri", callback_url)
         .append_pair("code", code)
         .append_pair("code_verifier", verifier)
         .finish();
@@ -134,11 +133,5 @@ pub(crate) async fn complete(
         profile.insert("email".into(), json!(email));
     }
     profile.insert("email_verified".into(), json!(email.is_some()));
-    Ok(AuthenticationResponse::VerifiedIdentity {
-        subject_type: "github_user_id".into(),
-        subject_value: id.to_string(),
-        issuer: "https://github.com".into(),
-        realm: None,
-        profile: Value::Object(profile),
-    })
+    Ok((id.to_string(), Value::Object(profile)))
 }

@@ -175,7 +175,7 @@ jobs:
           set -euo pipefail
           if [ "${PROVIDER_CODE}" = "browser-obscura" ]; then
             host_ref="$(node scripts/browser-obscura-ci/source.mjs)"
-          elif [ "${PROVIDER_CODE}" = "taichuy-calendar" ]; then
+          elif [ "${PROVIDER_CODE}" = "taichuy-calendar" ] || [ "${PROVIDER_CODE}" = "github-login" ]; then
             host_ref="$(node scripts/browser-obscura-ci/source.mjs "${PLUGIN_DIR}/Cargo.toml")"
           else
             host_ref="${REQUESTED_HOST_SHA:-main}"
@@ -259,7 +259,7 @@ jobs:
 
           # Keep the array nonempty: macOS Bash 3.2 rejects empty arrays under set -u.
           cargo_build_args=(build --manifest-path "${PLUGIN_DIR}/Cargo.toml" --release --target "${{ matrix.rust_target }}")
-          if [ "${PROVIDER_CODE}" = "browser-obscura" ] || [ "${PROVIDER_CODE}" = "taichuy-calendar" ]; then
+          if [ "${PROVIDER_CODE}" = "browser-obscura" ] || [ "${PROVIDER_CODE}" = "taichuy-calendar" ] || [ "${PROVIDER_CODE}" = "github-login" ]; then
             cargo_build_args+=(--locked)
             pinned_host="$(node scripts/browser-obscura-ci/source.mjs "${PLUGIN_DIR}/Cargo.toml")"
             actual_host="$(git -C host rev-parse HEAD)"

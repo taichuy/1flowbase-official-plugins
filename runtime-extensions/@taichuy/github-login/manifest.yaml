@@ -1,7 +1,7 @@
 manifest_version: 2
 schema_version: 1flowbase.plugin.manifest/v2
 plugin_id: github-login
-version: 0.1.2
+version: 0.1.3
 publisher_namespace: 1flowbase
 vendor: 1flowbase
 display_name: GitHub
@@ -19,12 +19,13 @@ contract_version: 1flowbase.extension-bus/v1
 permissions:
   network: outbound_only
   secrets: host_managed
-  storage: none
+  storage: host_managed
   mcp: none
   subprocess: deny
 runtime:
   protocol: stdio_json_multiplex_v1
   entry: bin/github-login
+  capabilities: ["runtime_host_call/v1"]
   limits:
     timeout_ms: 30000
 authentication_providers:
@@ -34,6 +35,18 @@ authentication_providers:
     contribution_id: 1flowbase.github-login.authenticate
     public_variable_keys: []
     config_schema:
+      - key: public_origin
+        label: 公网访问地址
+        type: string
+        required: true
+        description: 当前认证器对外访问的站点根地址（如 https://example.com），用于生成下方独立回调地址。
+      - key: callback_url
+        label: 回调地址
+        type: string
+        read_only: true
+        required: false
+        value_template: '{{public_origin}}/api/public/auth/entries/{{id}}/callback'
+        description: 根据公网访问地址与当前认证器实例自动生成，请原样复制到 GitHub OAuth App 的 Authorization callback URL。
       - key: client_id
         label: 客户端ID
         type: string
@@ -42,11 +55,6 @@ authentication_providers:
         label: 客户端密钥
         type: secret
         required: true
-      - key: callback_url
-        label: 回调地址
-        type: string
-        description: 由 Host 生成，不用在此填写。若为空，请管理员检查 API_AUTH_PUBLIC_ORIGIN。生成后原样复制到 GitHub OAuth App 的 Redirect URI。
-        required: false
       - key: self_registration_enabled
         label: 允许新用户注册
         type: boolean
@@ -101,14 +109,14 @@ managed:
   module:
     bus_version: v1
     module_id: github-login
-    module_version: 0.1.2
+    module_version: 0.1.3
     module_kind: runtime
     contributions:
       - contribution_id: 1flowbase.github-login.authenticate
         contributor_module_id: github-login
         point_id: 1flowbase.authentication.provider
         contract_version: '1'
-        required_permissions: [authentication.verify, network.http.request]
+        required_permissions: [authentication.exchange, ephemeral.manage, network.http.request]
         mode: append
   execution_bindings:
     - contribution_id: 1flowbase.github-login.authenticate

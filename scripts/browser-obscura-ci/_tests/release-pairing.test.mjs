@@ -33,31 +33,35 @@ function select(dir, provider, requested = '') {
   return { ...result, output: fs.readFileSync(output, 'utf8') };
 }
 
-test('calendar selects its fixture Cargo SDK SHA, with optional identical dispatch SHA', t => {
-  const dir = fixture(t);
-  for (const requested of ['', sha]) {
-    const result = select(dir, 'taichuy-calendar', requested);
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.output, `ref=${sha}\n`);
-  }
-});
+for (const provider of ['taichuy-calendar', 'github-login']) {
+  test(`${provider} selects its fixture Cargo SDK SHA, with optional identical dispatch SHA`, t => {
+    const dir = fixture(t);
+    for (const requested of ['', sha]) {
+      const result = select(dir, provider, requested);
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.output, `ref=${sha}\n`);
+    }
+  });
+}
 
-test('calendar rejects dispatch mismatch, branches, abbreviated/unpinned SDK sources', t => {
-  const dir = fixture(t);
-  for (const requested of [otherSha, 'main']) {
-    const result = select(dir, 'taichuy-calendar', requested);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /must equal the plugin SDK pin/);
-    assert.equal(result.output, '');
-  }
-  for (const content of [dependency('main'), dependency('abcdef0'), dependency(`${sha}a`), 'runtime-extension-sdk = { path = "../sdk" }\n']) {
-    fs.writeFileSync(path.join(dir, 'Cargo.toml'), content);
-    const result = select(dir, 'taichuy-calendar');
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /exact official host git revision/);
-    assert.equal(result.output, '');
-  }
-});
+for (const provider of ['taichuy-calendar', 'github-login']) {
+  test(`${provider} rejects dispatch mismatch, branches, abbreviated/unpinned SDK sources`, t => {
+    const dir = fixture(t);
+    for (const requested of [otherSha, 'main']) {
+      const result = select(dir, provider, requested);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /must equal the plugin SDK pin/);
+      assert.equal(result.output, '');
+    }
+    for (const content of [dependency('main'), dependency('abcdef0'), dependency(`${sha}a`), 'runtime-extension-sdk = { path = "../sdk" }\n']) {
+      fs.writeFileSync(path.join(dir, 'Cargo.toml'), content);
+      const result = select(dir, provider);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /exact official host git revision/);
+      assert.equal(result.output, '');
+    }
+  });
+}
 
 test('ordinary providers still default to main and accept an explicit host ref', t => {
   const dir = fixture(t, '');
@@ -83,33 +87,35 @@ test('browser keeps its existing default manifest pin and mismatch rejection', t
   assert.notEqual(select(dir, 'browser-obscura', `${pin}0`).status, 0);
 });
 
-test('normal and musl calendar builds lock dependencies and stop before building on host mismatch', t => {
-  const dir = fixture(t);
-  const bin = path.join(dir, 'bin');
-  fs.mkdirSync(bin);
-  for (const name of ['cargo', 'cross']) {
-    fs.writeFileSync(path.join(bin, name), `#!/bin/bash\nprintf '%s\\n' '${name}' "$@" > "$BUILD_LOG"\n`, { mode: 0o755 });
-  }
-  fs.writeFileSync(path.join(bin, 'git'), '#!/bin/bash\nprintf "%s\\n" "$ACTUAL_HOST_SHA"\n', { mode: 0o755 });
-  const log = path.join(dir, 'build.log');
-  for (const libc of ['gnu', 'musl']) {
-    for (const actual of [sha, otherSha]) {
-      fs.rmSync(log, { force: true });
-      const script = build.replaceAll('${{ matrix.libc }}', libc).replaceAll('${{ matrix.rust_target }}', 'fixture-target');
-      const result = spawnSync('bash', ['-c', `set -euo pipefail\n${script}`], {
-        cwd: root, encoding: 'utf8',
-        env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, PROVIDER_CODE: 'taichuy-calendar', PLUGIN_DIR: dir, ACTUAL_HOST_SHA: actual, BUILD_LOG: log },
-      });
-      if (actual !== sha) {
-        assert.notEqual(result.status, 0);
-        assert.equal(fs.existsSync(log), false);
-      } else {
-        assert.equal(result.status, 0, result.stderr);
-        assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), [libc === 'musl' ? 'cross' : 'cargo', 'build', '--manifest-path', `${dir}/Cargo.toml`, '--release', '--target', 'fixture-target', '--locked']);
+for (const provider of ['taichuy-calendar', 'github-login']) {
+  test(`normal and musl ${provider} builds lock dependencies and stop before building on host mismatch`, t => {
+    const dir = fixture(t);
+    const bin = path.join(dir, 'bin');
+    fs.mkdirSync(bin);
+    for (const name of ['cargo', 'cross']) {
+      fs.writeFileSync(path.join(bin, name), `#!/bin/bash\nprintf '%s\\n' '${name}' "$@" > "$BUILD_LOG"\n`, { mode: 0o755 });
+    }
+    fs.writeFileSync(path.join(bin, 'git'), '#!/bin/bash\nprintf "%s\\n" "$ACTUAL_HOST_SHA"\n', { mode: 0o755 });
+    const log = path.join(dir, 'build.log');
+    for (const libc of ['gnu', 'musl']) {
+      for (const actual of [sha, otherSha]) {
+        fs.rmSync(log, { force: true });
+        const script = build.replaceAll('${{ matrix.libc }}', libc).replaceAll('${{ matrix.rust_target }}', 'fixture-target');
+        const result = spawnSync('bash', ['-c', `set -euo pipefail\n${script}`], {
+          cwd: root, encoding: 'utf8',
+          env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, PROVIDER_CODE: provider, PLUGIN_DIR: dir, ACTUAL_HOST_SHA: actual, BUILD_LOG: log },
+        });
+        if (actual !== sha) {
+          assert.notEqual(result.status, 0);
+          assert.equal(fs.existsSync(log), false);
+        } else {
+          assert.equal(result.status, 0, result.stderr);
+          assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), [libc === 'musl' ? 'cross' : 'cargo', 'build', '--manifest-path', `${dir}/Cargo.toml`, '--release', '--target', 'fixture-target', '--locked']);
+        }
       }
     }
-  }
-});
+  });
+}
 
 test('ordinary build arguments stay unlocked and browser keeps its locked native build', t => {
   const dir = fixture(t);

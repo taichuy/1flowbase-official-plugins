@@ -2,18 +2,18 @@
 
 [English](README.en.md)
 
-GitHub 官方受管认证插件，贡献 `1flowbase/github-login` 登录方式。使用 GitHub OAuth App、state 和 PKCE S256，仅申请 `user:email`，不申请仓库权限。Host 持有配置密文，负责登录事务、不可变数字 GitHub ID 绑定、首次注册和会话；插件仅验证 GitHub 身份及注册年限。
+GitHub 官方受管认证插件，贡献 `1flowbase/github-login` 登录方式。使用 GitHub OAuth App、state 和 PKCE S256，仅申请 `user:email`，不申请仓库权限。Host 持有配置密文，负责不可变数字 GitHub ID 绑定、首次注册和会话；插件管理 OAuth 事务，验证 GitHub 身份及注册年限。
 
 ## 配置
 
-需要包含受管外部认证支持的宿主，最低兼容发行目标为 **0.5.8**。已发行的 **v0.5.7 不包含此能力**。当前开发联调应使用已包含本次认证改动的 `dev` 构建；若它仍报告版本 0.5.7，仅在核对源码后使用扩展中心现有的精确兼容性确认，不能借此在旧发行版上启用缺失能力。
+**0.1.3** 需要支持 `AuthenticationExchangeV1` 与插件临时存储的配套宿主。
 
-1. 安装插件，在认证中心创建 GitHub 登录入口。
+1. 安装插件，在认证中心创建 GitHub 登录入口。 设置 `public_origin`（如 `https://example.com`）；每个入口的回调地址为 `{{public_origin}}/api/public/auth/entries/{{id}}/callback`。
 2. 在 GitHub **Settings → Developer settings → OAuth Apps** 创建应用，将 Host 显示的只读「回调地址」原样填写到 **Authorization callback URL**。
 3. 将 OAuth App 的「客户端ID」和「客户端密钥」填入认证中心并保存，启用登录入口。
 4. 按需打开「允许新用户注册」，设置「GitHub账号最低注册年限」（非负整数，默认 0 不限）。已有绑定用户不受注册开关、年限或邮箱缺失影响。
 
-登录按钮通过 Host 的 `ctx.auth.redirectToExternalLogin()` 跳转到 `/api/public/auth/external/start?login_entry_id=当前入口ID`，无需在 UI Block 填写配置、密钥或绝对地址。`public_variable_keys` 为空；密钥、OAuth code、PKCE verifier 和 access token 不进入公共 UI、身份 profile 或错误信息。
+登录按钮通过 Host 的 `ctx.auth.redirectToExternalLogin()` 跳转到 `/api/public/auth/entries/{id}/start`，无需在 UI Block 填写配置、密钥或绝对地址。`public_variable_keys` 为空；密钥、OAuth code、PKCE verifier 和 access token 不进入公共 UI、身份 profile 或错误信息。
 
 ## 身份和注册限制
 

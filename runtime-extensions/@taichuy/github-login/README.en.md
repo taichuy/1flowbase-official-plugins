@@ -2,18 +2,18 @@
 
 [中文](README.md)
 
-GitHub managed authentication provider for `1flowbase/github-login`. It uses a GitHub OAuth App with state and PKCE S256, requesting only `user:email`. Host owns encrypted configuration, stable identity binding, registration transactions and sessions. This worker verifies GitHub identities and first-registration account-age eligibility.
+GitHub managed authentication provider for `1flowbase/github-login`. It uses a GitHub OAuth App with state and PKCE S256, requesting only `user:email`. Host owns encrypted configuration, stable identity binding, registration transactions and sessions. This worker manages the OAuth transaction and verifies GitHub identities and first-registration account-age eligibility.
 
 ## Setup
 
-The Host must include managed external authentication support. The first compatible release target is **0.5.8**; the published **v0.5.7 does not include this feature**. For development, use a `dev` build containing these authentication changes. If it still reports version 0.5.7, use Extension Center's existing exact compatibility acknowledgement only after checking its source. An acknowledgement cannot add missing functionality to an older release.
+Version **0.1.3** requires a host implementing `AuthenticationExchangeV1` and plugin ephemeral storage.
 
-1. Install the plugin and create a GitHub login entry in Authentication Center.
+1. Install the plugin and create a GitHub login entry in Authentication Center. Set `public_origin` (e.g. `https://example.com`); the entry’s callback is `{{public_origin}}/api/public/auth/entries/{{id}}/callback`.
 2. Create an OAuth App under GitHub **Settings → Developer settings → OAuth Apps**. Copy Host's read-only callback URL into **Authorization callback URL** exactly.
 3. Save the OAuth App client ID and client secret in Authentication Center, then enable the entry.
 4. Optionally allow new users and set the minimum GitHub account age in whole years (default 0). These registration settings do not affect existing identity bindings.
 
-The UI calls `ctx.auth.redirectToExternalLogin()`. Host builds `/api/public/auth/external/start?login_entry_id=<current-entry-id>`. No credentials or private configuration are exposed as public variables. Tokens, authorization codes, secrets and verifier values are never returned in profiles or errors.
+The UI calls `ctx.auth.redirectToExternalLogin()`. Host builds `/api/public/auth/entries/{id}/start`. No credentials or private configuration are exposed as public variables. Tokens, authorization codes, secrets and verifier values are never returned in profiles or errors.
 
 Identity uses GitHub's immutable numeric user ID, independent of username changes. Profiles contain normalized `account`, `name`, `nickname`, login, avatar URL, canonical `profile_url` mapped from GitHub `html_url`, creation time, verified primary email when available, and email verification status. Host requires email only during first registration. Missing email does not invalidate an existing binding.
 

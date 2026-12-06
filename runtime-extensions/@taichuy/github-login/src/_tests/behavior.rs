@@ -6,16 +6,13 @@ use serde_json::{json, Value};
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
-const CALLBACK: &str = "https://flow.example/api/public/auth/external/callback";
+const CALLBACK: &str = "https://flow.example/api/public/auth/entries/entry-1/callback";
 const SECRET: &str = "fixture-client-secret";
 const CODE: &str = "fixture-private-code";
 const TOKEN: &str = "fixture-access-token";
 fn config() -> Value {
-    json!({"client_id":"fixture-client-id","client_secret":SECRET,"callback_url":CALLBACK,
+    json!({"client_id":"fixture-client-id","client_secret":SECRET,"public_origin":"https://flow.example/",
         "self_registration_enabled":true,"minimum_account_age_years":0})
-}
-fn complete() -> Value {
-    json!({"operation":"complete","callback_url":CALLBACK,"code":CODE,"code_verifier":"v".repeat(43)})
 }
 fn http(value: Value) -> Value {
     json!({"result":{"status":200,"headers":{"content-type":"application/json"},
@@ -86,165 +83,6 @@ fn assert_safe(value: &Value) {
     }
 }
 
-#[tokio::test]
-async fn begin_uses_fixed_github_origin_state_callback_pkce_and_minimal_scope() {
-    let response = invoke(
-        config(),
-        json!({"operation":"begin","callback_url":CALLBACK,
-        "state":"state with & separators","code_challenge":"c".repeat(43)}),
-        no_http,
-    )
-    .await;
-    assert_eq!(response["ok"], true);
-    assert_eq!(response["result"]["type"], "authorization");
-    let url = url::Url::parse(response["result"]["authorization_url"].as_str().unwrap()).unwrap();
-    assert_eq!(url.origin().ascii_serialization(), "https://github.com");
-    assert_eq!(url.path(), "/login/oauth/authorize");
-    let query: std::collections::BTreeMap<_, _> = url.query_pairs().into_owned().collect();
-    assert_eq!(query["client_id"], "fixture-client-id");
-    assert_eq!(query["redirect_uri"], CALLBACK);
-    assert_eq!(query["state"], "state with & separators");
-    assert_eq!(query["scope"], "user:email");
-    assert_eq!(query["code_challenge"], "c".repeat(43));
-    assert_eq!(query["code_challenge_method"], "S256");
-    assert_eq!(query["response_type"], "code");
-    assert_eq!(query.len(), 7);
-    assert_safe(&response);
-}
-
-async fn identity(login: &str, emails: Value) -> Value {
-    identity_with_name(login, json!("Fixture User"), emails).await
-}
-async fn identity_with_name(login: &str, name: Value, emails: Value) -> Value {
-    let mut calls = 0;
-    let response = invoke(config(), complete(), |service, request| {
-        assert!(matches!(service, MultiplexHostService::HttpEgressV1));
-        calls += 1;
-        assert_eq!(request["headers"]["accept"], "application/json");
-        match calls {
-            1 => {
-                assert_eq!(request["method"], "POST");
-                assert_eq!(request["url"], "https://github.com/login/oauth/access_token");
-                assert_eq!(request["headers"]["content-type"], "application/x-www-form-urlencoded");
-                let body = STANDARD.decode(request["body_base64"].as_str().unwrap()).unwrap();
-                let pairs: std::collections::BTreeMap<_, _> = url::form_urlencoded::parse(&body).into_owned().collect();
-                assert_eq!(pairs["client_secret"], SECRET);
-                assert_eq!(pairs["client_id"], "fixture-client-id");
-                assert_eq!(pairs["redirect_uri"], CALLBACK);
-                assert_eq!(pairs["code"], CODE);
-                assert_eq!(pairs["code_verifier"], "v".repeat(43));
-                http(json!({"access_token":TOKEN,"token_type":"bearer","scope":"user:email"}))
-            }
-            2 => {
-                assert_eq!(request["method"], "GET");
-                assert_eq!(request["url"], "https://api.github.com/user");
-                assert_eq!(request["headers"]["authorization"], format!("Bearer {TOKEN}"));
-                http(json!({"id":12345678901234u64,"login":login,"name":name,
-                    "avatar_url":"https://avatars.githubusercontent.com/u/12345678901234",
-                    "html_url":format!("https://github.com/{login}"),
-                    "created_at":"2020-02-29T23:59:59Z","email":"unverified-user-field@example.test",
-                    "access_token":TOKEN,"code":CODE,"client_secret":SECRET,"private_gists":99}))
-            }
-            3 => {
-                assert_eq!(request["method"], "GET");
-                assert_eq!(request["url"], "https://api.github.com/user/emails");
-                assert_eq!(request["headers"]["authorization"], format!("Bearer {TOKEN}"));
-                http(emails.clone())
-            }
-            _ => panic!("extra request"),
-        }
-    }).await;
-    assert_eq!(calls, 3);
-    assert_safe(&response);
-    response
-}
-
-#[tokio::test]
-async fn exchange_uses_host_http_and_stable_numeric_identity_with_verified_primary_email_only() {
-    let emails = json!([
-        {"email":"secondary@example.test","primary":false,"verified":true},
-        {"email":"unverified@example.test","primary":true,"verified":false},
-        {"email":"verified-primary@example.test","primary":true,"verified":true}]);
-    let first = identity("old-name", emails.clone()).await;
-    let renamed = identity("new-name", emails).await;
-    assert_eq!(first["ok"], true);
-    assert_eq!(first["result"]["type"], "verified_identity");
-    assert_eq!(first["result"]["subject_type"], "github_user_id");
-    assert_eq!(first["result"]["subject_value"], "12345678901234");
-    assert_eq!(
-        first["result"]["subject_value"],
-        renamed["result"]["subject_value"]
-    );
-    assert_eq!(first["result"]["issuer"], "https://github.com");
-    assert!(first["result"]["realm"].is_null());
-    assert_eq!(
-        first["result"]["profile"],
-        json!({"login":"old-name","name":"old-name","account":"old-name","nickname":"Fixture User",
-        "avatar_url":"https://avatars.githubusercontent.com/u/12345678901234",
-        "profile_url":"https://github.com/old-name",
-        "created_at":"2020-02-29T23:59:59Z","email":"verified-primary@example.test","email_verified":true})
-    );
-    assert_eq!(renamed["result"]["profile"]["login"], "new-name");
-    assert_eq!(renamed["result"]["profile"]["name"], "new-name");
-    assert_eq!(
-        renamed["result"]["profile"]["profile_url"],
-        "https://github.com/new-name"
-    );
-}
-
-#[tokio::test]
-async fn no_verified_primary_email_still_returns_identity_for_existing_bindings() {
-    for emails in [
-        json!([]),
-        json!([
-        {"email":"secondary@example.test","primary":false,"verified":true},
-        {"email":"unverified@example.test","primary":true,"verified":false}]),
-    ] {
-        let response = identity("fixture", emails).await;
-        assert_eq!(response["ok"], true);
-        assert!(response["result"]["profile"].get("email").is_none());
-        assert_eq!(response["result"]["profile"]["email_verified"], false);
-    }
-}
-
-#[tokio::test]
-async fn errors_never_echo_private_provider_or_host_diagnostics() {
-    for failure in [
-        json!({"error":{"code":format!("{SECRET}-{TOKEN}"),"details":{"code":CODE}}}),
-        json!({"result":{"status":401,"headers":{},"body_base64":STANDARD.encode(format!("{SECRET}-{CODE}-{TOKEN}"))}}),
-        http(
-            json!({"error":"bad_verification_code","error_description":format!("{SECRET}-{CODE}-{TOKEN}")}),
-        ),
-        http(json!({"access_token":null,"error_description":SECRET})),
-    ] {
-        let response = invoke(config(), complete(), |_, _| failure.clone()).await;
-        assert_eq!(response["ok"], false);
-        assert_safe(&response);
-        assert!(response["error"]["message"]
-            .as_str()
-            .unwrap()
-            .starts_with("github_"));
-        assert_eq!(response["error"].as_object().unwrap().len(), 1);
-    }
-}
-
-#[tokio::test]
-async fn callback_mismatch_and_invalid_config_stop_before_network() {
-    let mut operation = complete();
-    operation["callback_url"] = json!("https://evil.example/callback");
-    assert_eq!(
-        invoke(config(), operation, no_http).await["error"]["message"],
-        "github_callback_mismatch"
-    );
-    for minimum in [json!(-1), json!(1.5), json!("2")] {
-        let mut invalid = config();
-        invalid["minimum_account_age_years"] = minimum;
-        let response = invoke(invalid, complete(), no_http).await;
-        assert_eq!(response["error"]["message"], "github_config_invalid");
-        assert_safe(&response);
-    }
-}
-
 fn unix(value: &str) -> i64 {
     OffsetDateTime::parse(value, &Rfc3339)
         .unwrap()
@@ -265,70 +103,278 @@ async fn registration_uses_utc_calendar_anniversaries_and_february_28_leap_polic
         ("invalid", 0, "2026-10-19T00:00:00Z", false),
         ("", 2, "2026-10-19T00:00:00Z", false),
     ] {
-        let mut config = config();
-        config["minimum_account_age_years"] = json!(minimum);
-        let response = invoke(
-            config,
-            json!({"operation":"registration_eligibility",
-            "profile":{"created_at":created},"now_unix":unix(now)}),
-            no_http,
-        )
-        .await;
-        assert_eq!(response["ok"], true);
-        assert_eq!(response["result"]["type"], "registration_eligibility");
         assert_eq!(
-            response["result"]["allowed"], expected,
-            "{created}, {minimum}, {now}"
+            crate::eligibility::evaluate(minimum, &json!({"created_at":created}), unix(now)),
+            expected
         );
-        assert_eq!(response["result"]["reason_code"].is_null(), expected);
     }
-    let mut disabled = config();
-    disabled["self_registration_enabled"] = json!(false);
+}
+#[derive(Default)]
+struct Store(std::collections::BTreeMap<String, Value>);
+impl Store {
+    fn service(&mut self, service: MultiplexHostService, req: Value) -> Value {
+        assert!(matches!(service, MultiplexHostService::PluginEphemeralV1));
+        let key = req["key"].as_str().unwrap();
+        match req["operation"].as_str().unwrap() {
+            "put" => {
+                assert_eq!(req["ttl_ms"], 600000);
+                assert!(self.0.insert(key.into(), req["value"].clone()).is_none());
+            }
+            "get" => {
+                if let Some(value) = self.0.get(key) {
+                    return json!({"result":{"value":value}});
+                }
+            }
+            "delete" => {
+                self.0.remove(key).unwrap();
+            }
+            _ => panic!(),
+        };
+        json!({"result":{}})
+    }
+}
+async fn start(store: &mut Store, query: Value) -> (Value, Value) {
     let response = invoke(
-        disabled,
-        json!({"operation":"registration_eligibility",
-        "profile":{"created_at":"2008-01-01T00:00:00Z"},"now_unix":unix("2026-10-19T00:00:00Z")}),
-        no_http,
+        config(),
+        json!({"login_entry_id":"entry-1","action":"start","method":"GET","query":query}),
+        |s, r| store.service(s, r),
     )
     .await;
-    assert_eq!(response["result"]["allowed"], false);
+    assert_safe(&response);
+    for value in query.as_object().unwrap().values() {
+        assert!(!response.to_string().contains(value.as_str().unwrap()));
+    }
+    let result = &response["result"];
+    let url = url::Url::parse(result["location"].as_str().unwrap()).unwrap();
+    assert_eq!(url.origin().ascii_serialization(), "https://github.com");
+    assert_eq!(url.path(), "/login/oauth/authorize");
+    let pairs: std::collections::BTreeMap<_, _> = url.query_pairs().into_owned().collect();
+    assert_eq!(pairs.len(), 7);
+    assert_eq!(pairs["scope"], "user:email");
+    assert_eq!(pairs["response_type"], "code");
+    assert_eq!(pairs["client_id"], "fixture-client-id");
+    assert_eq!(pairs["redirect_uri"], CALLBACK);
+    let state = &pairs["state"];
+    let hash = crate::crypto::hash(state);
+    let name = format!("flowbase_ext_auth_gh_{hash}");
+    let cookie = &result["set_cookies"][0];
+    assert_eq!(cookie["name"], name);
+    assert_eq!(cookie["max_age_seconds"], 600);
+    assert_eq!(cookie["secure"], true);
+    let nonce = cookie["value"].as_str().unwrap();
+    let tx = store.0[&format!("oauth_tx:{hash}")].clone();
+    let verifier = tx["code_verifier"].as_str().unwrap();
+    for token in [state.as_str(), nonce, verifier] {
+        assert_eq!(token.len(), 43);
+        assert_eq!(
+            base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .decode(token)
+                .unwrap()
+                .len(),
+            32
+        );
+    }
+    assert_ne!(state, nonce);
+    assert_ne!(nonce, verifier);
+    assert_ne!(state, verifier);
+    assert!(!response.to_string().contains(verifier));
+    assert_eq!(pairs["code_challenge_method"], "S256");
+    assert_eq!(pairs["code_challenge"], crate::crypto::hash(verifier));
+    assert_eq!(tx["browser_hash"], crate::crypto::hash(nonce));
+    assert_eq!(tx["login_entry_id"], "entry-1");
+    assert_eq!(tx["callback_url"], CALLBACK);
+    (
+        json!({"method":"GET","action":"callback","login_entry_id":"entry-1","query":{"state":state,"code":CODE},"cookies":{(name):nonce}}),
+        tx,
+    )
+}
+fn cleared(response: &Value, cb: &Value, path: &str) {
+    assert_safe(response);
+    let name = cb["cookies"].as_object().unwrap().keys().next().unwrap();
     assert_eq!(
-        response["result"]["reason_code"],
-        "github_registration_disabled"
+        response,
+        &json!({"ok":true,"result":{"type":"redirect","location":path,"set_cookies":[{"name":name,"value":"","max_age_seconds":0,"secure":true}]}})
     );
 }
-
 #[tokio::test]
-async fn identity_rejects_missing_string_or_nonpositive_numeric_ids() {
-    for id in [json!(null), json!("123"), json!(0), json!(-1), json!(1.5)] {
-        let mut calls = 0;
-        let response = invoke(config(), complete(), |_, _| {
-            calls += 1;
-            if calls == 1 {
-                http(json!({"access_token":TOKEN}))
-            } else {
-                http(json!({"id":id,"login":"fixture","client_secret":SECRET}))
+async fn callback_exchanges_one_verified_identity_then_rejects_replay() {
+    for (years, binding, error, path) in [
+        (0, false, None, "/home"),
+        (100, false, None, "/home"),
+        (
+            100,
+            false,
+            Some("registration_ineligible"),
+            "/sign-in?auth_error=account_too_new",
+        ),
+        (
+            0,
+            false,
+            Some("email_required"),
+            "/sign-in?auth_error=email_required",
+        ),
+        (100, true, None, "/me/security"),
+    ] {
+        let mut store = Store::default();
+        let mut q = json!({"invitation_token":"private-invite"});
+        if binding {
+            q["intent_ticket"] = json!("private-ticket");
+        }
+        let (cb, tx) = start(&mut store, q).await;
+        let mut cfg = config();
+        cfg["minimum_account_age_years"] = json!(years);
+        cfg["self_registration_enabled"] = json!(false);
+        let mut exchanges = 0;
+        let host = |s, r: Value| match s {
+            MultiplexHostService::PluginEphemeralV1 => store.service(s, r),
+            MultiplexHostService::HttpEgressV1 => {
+                assert!(store.0.is_empty());
+                match r["url"].as_str().unwrap() {
+                    "https://github.com/login/oauth/access_token" => {
+                        let bytes = STANDARD.decode(r["body_base64"].as_str().unwrap()).unwrap();
+                        let form: std::collections::BTreeMap<_, _> =
+                            url::form_urlencoded::parse(&bytes).into_owned().collect();
+                        assert_eq!(form["redirect_uri"], CALLBACK);
+                        assert_eq!(form["code_verifier"], tx["code_verifier"]);
+                        assert_eq!(form["code"], CODE);
+                        assert_eq!(form["client_secret"], SECRET);
+                        http(json!({"access_token":TOKEN}))
+                    }
+
+                    "https://api.github.com/user" => {
+                        assert_eq!(r["headers"]["authorization"], format!("Bearer {TOKEN}"));
+                        http(
+                            json!({"id":42,"login":"fixture","name":"Fixture User","created_at":"2020-02-29T12:00:00Z","access_token":TOKEN,"private":SECRET}),
+                        )
+                    }
+
+                    "https://api.github.com/user/emails" => {
+                        http(json!([{"verified":false,"primary":true,"email":"bad"},
+{"verified":true,"primary":true,"email":"good@example.test"}]))
+                    }
+                    _ => panic!(),
+                }
             }
-        })
-        .await;
-        assert_eq!(calls, 3);
-        assert_eq!(response["ok"], false);
-        assert_eq!(response["error"]["message"], "github_identity_invalid");
-        assert_safe(&response);
+
+            MultiplexHostService::AuthenticationExchangeV1 => {
+                exchanges += 1;
+                assert_safe(&r);
+                assert!(!r
+                    .to_string()
+                    .contains(tx["code_verifier"].as_str().unwrap()));
+                assert_eq!(r["subject_value"], "42");
+                assert_eq!(r["subject_type"], "github_user_id");
+                assert_eq!(r["issuer"], "https://github.com");
+                assert!(r["realm"].is_null());
+                assert_eq!(r["profile"]["email"], "good@example.test");
+                assert_eq!(r["profile"]["nickname"], "Fixture User");
+                assert_eq!(r["invitation_token"], "private-invite");
+                assert_eq!(
+                    r["intent_ticket"].as_str(),
+                    binding.then_some("private-ticket")
+                );
+                assert_eq!(r["registration_eligible"], binding || years == 0);
+                if let Some(code) = error {
+                    json!({"error":{"code":code,"redirect_path":format!("/sign-in?auth_error={code}")}})
+                } else {
+                    json!({"result":{"outcome":if binding {"bound"} else {"signed_in"},
+"redirect_path":path}})
+                }
+            }
+            _ => panic!(),
+        };
+        let response = invoke(cfg, cb.clone(), host).await;
+
+        assert_eq!(exchanges, 1);
+        cleared(&response, &cb, path);
+        let replay = invoke(config(), cb.clone(), |s, r| store.service(s, r)).await;
+        cleared(&replay, &cb, "/sign-in?auth_error=external_auth_failed");
     }
 }
-
 #[tokio::test]
-async fn public_profile_is_normalized_for_first_signup_and_empty_name_falls_back_to_login() {
-    for name in [json!(null), json!(""), json!("  ")] {
-        let response = identity_with_name("readable-login", name, json!([])).await;
-        assert_eq!(response["ok"], true);
-        assert_eq!(response["result"]["profile"]["account"], "readable-login");
-        assert_eq!(response["result"]["profile"]["nickname"], "readable-login");
-        assert_eq!(response["result"]["profile"]["name"], "readable-login");
-        assert_eq!(response["result"]["subject_value"], "12345678901234");
+async fn callback_cancellation_and_mismatches_do_not_contact_github() {
+    for (case, path) in [
+        ("cancel", "/sign-in?auth_error=cancelled"),
+        ("binding", "/me/security?auth_error=cancelled"),
+        ("ambiguous", "/me/security?auth_error=verification_failed"),
+        ("cookie", "/sign-in?auth_error=external_auth_failed"),
+        ("entry", "/sign-in?auth_error=external_auth_failed"),
+        ("origin", "/sign-in?auth_error=external_auth_failed"),
+    ] {
+        let mut store = Store::default();
+        let (mut cb, _) = start(
+            &mut store,
+            if matches!(case, "binding" | "ambiguous") {
+                json!({"intent_ticket":"private-ticket"})
+            } else {
+                json!({})
+            },
+        )
+        .await;
+        let mut cfg = config();
+        match case {
+            "cookie" => {
+                *cb["cookies"]
+                    .as_object_mut()
+                    .unwrap()
+                    .values_mut()
+                    .next()
+                    .unwrap() = json!("wrong")
+            }
+            "entry" => cb["login_entry_id"] = json!("other"),
+            "origin" => cfg["public_origin"] = json!("https://other.test"),
+            _ => {
+                cb["query"]["error"] = json!("access_denied");
+                if case != "ambiguous" {
+                    cb["query"].as_object_mut().unwrap().remove("code");
+                }
+            }
+        };
+        cleared(
+            &invoke(cfg, cb.clone(), |s, r| store.service(s, r)).await,
+            &cb,
+            path,
+        );
+        assert!(store.0.is_empty());
     }
 }
-
+#[tokio::test]
+async fn start_rejects_bad_origins_routes_and_unknown_parameters() {
+    let op = json!({"method":"GET","action":"start","login_entry_id":"entry-1"});
+    for origin in [
+        "http://example.com",
+        "https://user@host",
+        "https://u:p@host",
+        "https://host/path",
+        "https://host/?q",
+        "https://host#f",
+        "file:///",
+        "https://host//",
+    ] {
+        let mut cfg = config();
+        cfg["public_origin"] = json!(origin);
+        assert_eq!(invoke(cfg, op.clone(), no_http).await["ok"], false);
+    }
+    for origin in [
+        "http://localhost:3000/",
+        "http://127.0.0.1",
+        "http://[::1]:8080",
+    ] {
+        let mut cfg = config();
+        cfg["public_origin"] = json!(origin);
+        let res = invoke(cfg, op.clone(), |s, r| Store::default().service(s, r)).await;
+        assert_eq!(res["result"]["set_cookies"][0]["secure"], false);
+    }
+    for (k, v) in [
+        ("login_entry_id", json!("")),
+        ("login_entry_id", json!("../x")),
+        ("method", json!("POST")),
+        ("query", json!({"next":"evil"})),
+    ] {
+        let mut bad = op.clone();
+        bad[k] = v;
+        assert_eq!(invoke(config(), bad, no_http).await["ok"], false);
+    }
+}
 #[path = "concurrency.rs"]
 mod concurrency;

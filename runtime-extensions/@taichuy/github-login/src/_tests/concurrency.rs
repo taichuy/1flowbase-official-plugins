@@ -12,12 +12,21 @@ async fn profile_and_email_reads_overlap_and_both_must_succeed() {
             let runner = tokio::task::spawn_local(serve_io(worker_read, worker_write, crate::dispatch));
             let (host_read, mut writer) = tokio::io::split(host);
             let mut reader = BufReader::new(host_read);
+            let mut store=Store::default();
+            let (cb,_)=start(&mut store,json!({})).await;
             let call = MultiplexEnvelope::new(MultiplexHostMessage::Call {
                 call_id: "1".into(),
                 request: json!({"method":"execute","input":{
-                    "handler":"authenticate","config_payload":config(),"input_payload":complete()}}),
+                    "handler":"authenticate","config_payload":config(),"input_payload":cb}}),
             });
             writer.write_all(format!("{}\n",serde_json::to_string(&call).unwrap()).as_bytes()).await.unwrap();
+            for operation in ["get","delete"] {
+                let msg=next(&mut reader).await;
+                let MultiplexWorkerMessage::Callback{ref service,ref request,..}=msg else { panic!() };
+                assert_eq!(request["operation"], operation);
+                let res=store.service(service.clone(),request.clone());
+                answer(&mut writer,msg,res).await;
+            }
             let token = next(&mut reader).await;
             answer(&mut writer, token, http(json!({"access_token":TOKEN}))).await;
             let first = next(&mut reader).await;
@@ -42,15 +51,15 @@ async fn profile_and_email_reads_overlap_and_both_must_succeed() {
             }
             paths.sort();
             assert_eq!(paths, ["/user", "/user/emails"]);
-            let MultiplexWorkerMessage::Response {response,..} = next(&mut reader).await else {panic!("expected response")};
-            assert_eq!(response["ok"], rejected.is_none());
-            if rejected.is_none() {
-                assert_eq!(response["result"]["subject_value"],"42");
-                assert_eq!(response["result"]["profile"]["email"],"primary@example.test");
-            } else {
-                assert_eq!(response["error"]["message"],"github_http_rejected");
-            }
-            assert_safe(&response);
+            let path=if rejected.is_none() {
+                let msg=next(&mut reader).await;
+                let MultiplexWorkerMessage::Callback{service:MultiplexHostService::AuthenticationExchangeV1,ref request,..}=msg else {panic!()};
+                assert_eq!(request["profile"]["email"],"primary@example.test");
+                answer(&mut writer,msg,json!({"result":{"outcome":"signed_in","redirect_path":"/home"}})).await;
+                "/home"
+            } else {"/sign-in?auth_error=external_auth_failed"};
+            let MultiplexWorkerMessage::Response{response,..}=next(&mut reader).await else {panic!()};
+            cleared(&response,&cb,path);
             writer.shutdown().await.unwrap();
             runner.await.unwrap().unwrap();
         }).await;
@@ -93,4 +102,32 @@ async fn answer(
         .write_all(format!("{}\n", serde_json::to_string(&frame).unwrap()).as_bytes())
         .await
         .unwrap();
+}
+
+#[tokio::test]
+async fn concurrent_starts_for_one_entry_have_independent_transactions() {
+    let store = std::cell::RefCell::new(Store::default());
+    let start = || {
+        invoke(
+            config(),
+            json!({"method":"GET","action":"start","login_entry_id":"entry-1"}),
+            |s, r| store.borrow_mut().service(s, r),
+        )
+    };
+    let (a, b) = tokio::join!(start(), start());
+    let callback = |response: Value| {
+        let result = &response["result"];
+        let url = url::Url::parse(result["location"].as_str().unwrap()).unwrap();
+        let state = url.query_pairs().find(|(k, _)| k == "state").unwrap().1;
+        let cookie = &result["set_cookies"][0];
+        json!({"method":"GET","action":"callback","login_entry_id":"entry-1","query":{"state":state,"error":"access_denied"},"cookies":{(cookie["name"].as_str().unwrap()):cookie["value"]}})
+    };
+    let (a, b) = (callback(a), callback(b));
+    assert_ne!(a["query"]["state"], b["query"]["state"]);
+    assert_eq!(store.borrow().0.len(), 2);
+    let cancel = |cb: Value| invoke(config(), cb, |s, r| store.borrow_mut().service(s, r));
+    let (ra, rb) = tokio::join!(cancel(a.clone()), cancel(b.clone()));
+    cleared(&ra, &a, "/sign-in?auth_error=cancelled");
+    cleared(&rb, &b, "/sign-in?auth_error=cancelled");
+    assert!(store.borrow().0.is_empty());
 }
