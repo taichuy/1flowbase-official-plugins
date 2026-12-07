@@ -6,7 +6,7 @@ GitHub 官方受管认证插件，贡献 `1flowbase/github-login` 登录方式�
 
 ## 配置
 
-**0.1.3** 需要支持 `AuthenticationExchangeV1` 与插件临时存储的配套宿主。
+**0.1.4** 需要支持 `AuthenticationExchangeV1` 与插件临时存储的配套宿主。
 
 1. 安装插件，在认证中心创建 GitHub 登录入口。 设置 `public_origin`（如 `https://example.com`）；每个入口的回调地址为 `{{public_origin}}/api/public/auth/entries/{{id}}/callback`。
 2. 在 GitHub **Settings → Developer settings → OAuth Apps** 创建应用，将 Host 显示的只读「回调地址」原样填写到 **Authorization callback URL**。

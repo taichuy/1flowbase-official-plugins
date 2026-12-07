@@ -393,3 +393,19 @@ test('GitHub login does not require an admin to enter the host-generated callbac
   assert.match(fieldBlock('client_id'), /^\s+required:\s*true\s*$/mu);
   assert.match(fieldBlock('client_secret'), /^\s+required:\s*true\s*$/mu);
 });
+
+test('GitHub public login ships the same bilingual block as its editable source', () => {
+  const dir = path.join(repoRoot, 'runtime-extensions/@taichuy/github-login');
+  const source = fs.readFileSync(path.join(dir, 'ui/public-login.tsx'), 'utf8');
+  const manifest = fs.readFileSync(path.join(dir, 'manifest.yaml'), 'utf8');
+  const embedded = manifest.split('    default_public_ui_block: |\n')[1].split('\nmanaged:')[0];
+  assert.equal(embedded.replace(/^      /gm, '').trimEnd(), source.trimEnd());
+  assert.match(source, /\.github-login-en:lang\(zh\), \.github-login-zh:not\(:lang\(zh\)\) \{ display: none;/u);
+  for (const [en, zh] of [
+    ['Sign in with GitHub', '使用 GitHub 登录'],
+    ['Back to other sign-in methods', '返回其他登录方式'],
+    ['Could not start GitHub sign-in. Please try again.', '无法开始 GitHub 登录，请重试。']
+  ]) {
+    assert.ok(source.includes(`en="${en}" zh="${zh}"`), en);
+  }
+});
