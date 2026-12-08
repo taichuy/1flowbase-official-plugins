@@ -20,9 +20,26 @@ use std::{
 mod activity;
 mod media;
 mod receive;
+mod share;
 mod subscription;
 
 const DEFAULT_BASE: &str = "https://ilinkai.weixin.qq.com";
+const ILINK_PROTOCOL_MAJOR: u8 = 3;
+const ILINK_PROTOCOL_MINOR: u8 = 0;
+const ILINK_PROTOCOL_PATCH: u8 = 0;
+const ILINK_APP_CLIENT_VERSION: u32 = ((ILINK_PROTOCOL_MAJOR as u32) << 16)
+    | ((ILINK_PROTOCOL_MINOR as u32) << 8)
+    | (ILINK_PROTOCOL_PATCH as u32);
+
+fn ilink_base_info() -> Value {
+    let pkg = env!("CARGO_PKG_VERSION");
+    json!({
+        "channel_version": format!(
+            "{ILINK_PROTOCOL_MAJOR}.{ILINK_PROTOCOL_MINOR}.{ILINK_PROTOCOL_PATCH}/1flowbase-{pkg}"
+        ),
+        "bot_agent": format!("1flowbase/{pkg}"),
+    })
+}
 const SECRET_KEYS: &[&str] = &[
     "qr_credential",
     "qr_code_url",
@@ -86,8 +103,7 @@ impl ILink for HttpClient {
                 .join(request.endpoint)
                 .map_err(|_| ProviderError::UnsafeUrl)?;
             let mut builder = if let Some(mut body) = request.body {
-                body["base_info"] =
-                    json!({"channel_version":"1.0.0", "bot_agent":"1flowbase/1.0.0"});
+                body["base_info"] = ilink_base_info();
                 let id = uuid::Uuid::new_v4();
                 let uin =
                     u32::from_be_bytes(id.as_bytes()[..4].try_into().expect("four UUID bytes"));
@@ -102,7 +118,10 @@ impl ILink for HttpClient {
             builder = builder
                 .query(&request.query)
                 .header("iLink-App-Id", "bot")
-                .header("iLink-App-ClientVersion", "65536")
+                .header(
+                    "iLink-App-ClientVersion",
+                    ILINK_APP_CLIENT_VERSION.to_string(),
+                )
                 .timeout(request.timeout);
             if let Some(token) = request.token {
                 builder = builder.bearer_auth(token);

@@ -174,8 +174,14 @@ pub(super) async fn receive(
                 {
                     texts.push(text.to_string());
                 }
+            } else if item["type"] == 8 {
+                texts.push(crate::share::summary(item));
             } else if let Some(attachment) = media::attachment(item, &id, index)? {
                 attachments.push(attachment);
+            } else if let Some(kind) = item["type"].as_u64().filter(|k| *k > 0) {
+                // Preserve opaque user content without exposing raw provider fields or
+                // claiming the card is a downloadable video. Empty controls stay silent.
+                texts.push(format!("[微信消息：暂不支持的内容类型 {kind}]"));
             }
         }
         if received_at_ms >= window.last_received_at_ms.unwrap_or(0) {

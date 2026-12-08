@@ -581,3 +581,85 @@ async fn send_receipt_keeps_legacy_wire_and_never_retries_unknown() {
     ));
     assert_eq!(mock.requests.borrow().len(), 1);
 }
+
+#[tokio::test]
+async fn unknown_content_is_visible_without_leaking_payload_or_promoting_empty_controls() {
+    let mut card = text_message("card", "");
+    card["item_list"] = json!([{ "type": 987, "opaque": "private" }]);
+    let mut control = text_message("control", "");
+    control["item_list"] = json!([]);
+    let mock = Mock::new(vec![Ok(
+        json!({"msgs":[control,card],"get_updates_buf":"after"}),
+    )]);
+    let result = run_with_clock(&mock, receive_input(None, 100), &|| NOW)
+        .await
+        .unwrap();
+    assert_eq!(batch(&result).messages.len(), 1);
+    assert_eq!(batch(&result).messages[0].provider_message_id, "card");
+    assert_eq!(
+        batch(&result).messages[0].text.as_deref(),
+        Some("[微信消息：暂不支持的内容类型 987]")
+    );
+    assert_eq!(batch(&result).candidate_cursor, Some(json!("after")));
+}
+
+#[tokio::test]
+async fn type_eight_keeps_public_summary_separate_from_private_fields_and_media() {
+    let mut msg = text_message("share", "之前");
+    msg["item_list"].as_array_mut().unwrap().extend([
+        json!({"type":8,"share_item":{"title":"公开标题","description":"卡片摘要","url":"https://example.org/?secret=1","context_token":"private"},"ref_msg":{"title":"引用标题"}}),
+        json!({"type":8,"unknown_item":{"token":"secret"}}),
+    ]);
+    let mock = Mock::new(vec![Ok(json!({"msgs":[msg],"get_updates_buf":"next"}))]);
+    let result = run_with_clock(&mock, receive_input(None, 100), &|| NOW)
+        .await
+        .unwrap();
+    let msg = &batch(&result).messages[0];
+    assert_eq!(msg.text.as_deref(), Some("之前\n[微信分享卡片]\n标题：公开标题\n摘要：卡片摘要\n[微信分享卡片：未解析到可读正文]"));
+    assert!(msg.attachments.is_empty());
+    assert_eq!(
+        msg.reply_to.as_ref().unwrap().title.as_deref(),
+        Some("引用标题")
+    );
+}
+
+// Field names and types from the 17:53 live capture; scalar values are synthetic.
+#[tokio::test]
+async fn replay_observed_type8_inbox() {
+    let mut item: Value =
+        serde_json::from_str(include_str!("fixtures/type8-unsupported-item.json")).unwrap();
+    let mut message = text_message("redacted-card", "");
+    message["item_list"] = json!([item]);
+    let mock = Mock::new(vec![Ok(json!({"msgs":[message],"get_updates_buf":"next"}))]);
+    let result = run_with_clock(&mock, receive_input(None, 100), &|| NOW)
+        .await
+        .unwrap();
+    let msg = &batch(&result).messages[0];
+    assert_eq!(
+        msg.text.as_deref(),
+        Some("[微信分享卡片]\n微信附带文字：sample")
+    );
+    assert!(msg.attachments.is_empty());
+    item["unsupported_item"]["text"] = json!("  ");
+    let old: Value =
+        serde_json::from_str(include_str!("fixtures/type8-observed-inbox.json")).unwrap();
+    assert_eq!(
+        crate::share::summary(&item),
+        old["content"].as_str().unwrap()
+    );
+}
+
+#[test]
+fn ilink_protocol_metadata_matches_openclaw_v3_contract() {
+    assert_eq!(ILINK_APP_CLIENT_VERSION, (3 << 16));
+    let info = ilink_base_info();
+    let pkg = env!("CARGO_PKG_VERSION");
+    assert_eq!(
+        info["channel_version"].as_str(),
+        Some(format!("3.0.0/1flowbase-{pkg}").as_str())
+    );
+    assert_eq!(
+        info["bot_agent"].as_str(),
+        Some(format!("1flowbase/{pkg}").as_str())
+    );
+}
