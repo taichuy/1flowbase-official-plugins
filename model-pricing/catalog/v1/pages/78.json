@@ -1,12 +1,203 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-08.1",
+  "catalog_version": "2026-12-09.1",
   "currency_code": "USD",
   "page": 78,
-  "cursor": "YWZ0ZXI6MjcwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDA0",
-  "next_cursor": "YWZ0ZXI6Mzk5M2QxMTMtMmE4Zi00MTUyLWFkMjEtOGQ3MDcyYTE5NTBk",
+  "cursor": "YWZ0ZXI6Mzg0ZDIwYTYtODc0OS00YjljLWE2ZjktMDFiMjY4OWUyYTNj",
+  "next_cursor": "YWZ0ZXI6MzhmNmVkNDItZWUyOC00YmU4LWExMTctMTU3YzUwZmI0YjM4",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/79.json",
   "rules": [
+    {
+      "provider_code": "google",
+      "upstream_model_id": "gemini-3.1-pro-preview-customtools",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "12",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2",
+      "id": "aa57a1d7-96bd-4160-97f7-5726c21097af",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "18",
+            "cache_hit_token_unit_price": "0.4",
+            "cache_write_token_unit_price": "4"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "google",
+              "model": "gemini-3.1-pro-preview-customtools",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "google",
+              "model": "gemini-3.1-pro-preview-customtools",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "google",
+              "model": "gemini-3.1-pro-preview-customtools",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "google",
+              "model": "gemini-3.1-pro-preview-customtools",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "18",
+                "cache_hit_token_unit_price": "0.4",
+                "cache_write_token_unit_price": "4"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "aa57a1d7-96bd-4160-97f7-5726c21097af",
+      "source_checksum": "sha256:d772d237dacff54e154ef02236a8c5395dd96e9ec9f475d85d93761a0995c430",
+      "source_version": "2026-12-09.1"
+    },
+    {
+      "provider_code": "google",
+      "upstream_model_id": "gemini-3.5-flash",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "9",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.15",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.5",
+      "id": "89d36e2d-3efc-487d-b800-180c83eac022",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "google",
+              "model": "gemini-3.5-flash",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "google",
+              "model": "gemini-3.5-flash",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "google",
+              "model": "gemini-3.5-flash",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "google",
+              "model": "gemini-3.5-flash",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "89d36e2d-3efc-487d-b800-180c83eac022",
+      "source_checksum": "sha256:8f0dc56b795bda6d4108b0ca0738df638739518f98cad9be1e42521bd2a9c648",
+      "source_version": "2026-12-09.1"
+    },
+    {
+      "provider_code": "google",
+      "upstream_model_id": "gemini-3.5-flash-lite",
+      "currency_code": "USD",
+      "id": "27000000-0000-4000-8000-000000000004",
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "2.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.03",
+      "effective_from": "2026-08-18T00:00:00Z",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "extensions": {
+        "price_type": "standard_api",
+        "source": "vendor_published"
+      },
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.3",
+      "rules": [],
+      "source_kind": "official",
+      "source_catalog_id": "27000000-0000-4000-8000-000000000004",
+      "source_checksum": "sha256:e7adb07975cf6d558423e0c9dff1db875f8bed0ba82b8e2c5080ae7a505f2673",
+      "source_version": "2026-12-09.1"
+    },
     {
       "provider_code": "google",
       "upstream_model_id": "gemini-3.6-flash",
@@ -70,7 +261,7 @@
       "source_kind": "official",
       "source_catalog_id": "a251e08c-a512-4d7d-8ab0-afdaa7f70563",
       "source_checksum": "sha256:494869668f46a8e6ff74b69a40ff8fa5f344a2623aaf001bcc6ad59c924fc244",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -113,7 +304,7 @@
       "source_kind": "official",
       "source_catalog_id": "27000000-0000-4000-8000-000000000001",
       "source_checksum": "sha256:6d387ae418155e9d6db937b5691507b62f8f71fb90deeb0f8c8b05e0d3fd02be",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -178,7 +369,7 @@
       "source_kind": "official",
       "source_catalog_id": "144b8540-aaa0-4111-97fd-758b11ad4386",
       "source_checksum": "sha256:b56491852219c7366a5307037226aa923993ed4bff9969c31e5b28cd57d70ff0",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -243,7 +434,7 @@
       "source_kind": "official",
       "source_catalog_id": "0354cc51-e5f3-4340-81ae-d9515357672f",
       "source_checksum": "sha256:bf3c1590997a24ada5b97b729b13b4dd42cf402d49b660a899c9942a2c573f39",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -308,7 +499,7 @@
       "source_kind": "official",
       "source_catalog_id": "53d215b7-e7bf-420c-8f10-80e94c5c79b6",
       "source_checksum": "sha256:80e93d279ebc240fbeea16355eae8b85704bf1c7410c2bf7ebfb4dc4cf78ad13",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -373,7 +564,7 @@
       "source_kind": "official",
       "source_catalog_id": "eb09c56d-619f-43ce-8aee-05f89c2a6dc1",
       "source_checksum": "sha256:85a8ae95f71d366eb34db078fc0a27d4b8636a9f552ba1b0a715a3e923375a7a",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -438,7 +629,7 @@
       "source_kind": "official",
       "source_catalog_id": "199e1c56-f520-46b1-8605-94afb99b2df0",
       "source_checksum": "sha256:1f7c7ffcc5195513e920be9ade17e0b2e6abd4a4e2c8623b369b501ea5f9b4f9",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -534,7 +725,7 @@
       "source_kind": "official",
       "source_catalog_id": "776fc9b8-103a-4034-a7bc-5521031cc000",
       "source_checksum": "sha256:3df36037cf6324d62b65e18b6d7e0e2a699e0e49e9106472f9e51e1402115524",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -630,7 +821,7 @@
       "source_kind": "official",
       "source_catalog_id": "86248117-f11e-498b-987d-e48469a282a6",
       "source_checksum": "sha256:c3696d9afb0610e998f3faf8242e776266aa80d5131acd81254857065c24bd83",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -695,7 +886,7 @@
       "source_kind": "official",
       "source_catalog_id": "65bcd2ea-4c2d-4319-9397-fcfab7eaa633",
       "source_checksum": "sha256:fbbe45d67401dd4a2ed6e0916aa1e5baa4b549087d043b59edbdf9f2542502e5",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -760,7 +951,7 @@
       "source_kind": "official",
       "source_catalog_id": "2f819aca-a06b-4d60-b672-7232c1be9626",
       "source_checksum": "sha256:10c092008a56ef7bb3fbd004a6a90fc57804348732e0074672de9948e7b5e7e9",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -826,7 +1017,7 @@
       "source_kind": "official",
       "source_catalog_id": "e55a8fed-7e47-46ca-a2e8-49f5f384168e",
       "source_checksum": "sha256:daeb02f1cde06d1a023e4e792010d30bbe7bea1303260794a195f532f5d29a0a",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -892,7 +1083,7 @@
       "source_kind": "official",
       "source_catalog_id": "616671be-0f0f-4102-987a-4bb3eed4f94c",
       "source_checksum": "sha256:56f631b3b197c169fa68d751e5ac2befe1d98107abf518dd134c2886aedfb788",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -958,7 +1149,7 @@
       "source_kind": "official",
       "source_catalog_id": "73d6538a-3aaf-47e8-ab2c-db3e4927d93f",
       "source_checksum": "sha256:5922af8fdbc26f49be79707b9c6ec85fd52f26aab8c3ed010fb16f3e2443d6c8",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -1024,7 +1215,7 @@
       "source_kind": "official",
       "source_catalog_id": "1cc8df1a-f989-425c-aae5-2c183a28c452",
       "source_checksum": "sha256:05da6106d6d49cf66a7669e3f39d5ef2f5977b70cfcc2d53aa9382763067cc7b",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -1090,7 +1281,7 @@
       "source_kind": "official",
       "source_catalog_id": "98cd7dd0-dd8e-482d-b304-724ae422886f",
       "source_checksum": "sha256:84b970a08dddee7591da0435bc163c7b716dd9b78454f3269bd3b99b2567e061",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "google",
@@ -1185,234 +1376,7 @@
       "source_kind": "official",
       "source_catalog_id": "38f6ed42-ee28-4be8-a117-157c50fb4b38",
       "source_checksum": "sha256:d71d4f9b99396fab70f71416d4ffd2761d32b1ae04bbca58e2abd02b18ba39bd",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "google",
-      "upstream_model_id": "gemini-robotics-er-2-preview",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.1",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1",
-      "id": "32a8703d-5b14-47e8-911d-e66b3188db95",
-      "effective_from": "2026-12-04T05:17:38.755Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-04T05:17:38.755Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemini-robotics-er-2-preview",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemini-robotics-er-2-preview",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemini-robotics-er-2-preview",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemini-robotics-er-2-preview",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "32a8703d-5b14-47e8-911d-e66b3188db95",
-      "source_checksum": "sha256:f05e89276b57e3361d0b67f04add888cfc075a7d5a1fb300b7f41a211e13b000",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "google",
-      "upstream_model_id": "gemini-robotics-er-2-streaming-preview",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1",
-      "id": "2de5a569-9436-4922-9636-41efa2f5fb38",
-      "effective_from": "2026-12-04T05:17:38.755Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-04T05:17:38.755Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemini-robotics-er-2-streaming-preview",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemini-robotics-er-2-streaming-preview",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemini-robotics-er-2-streaming-preview",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemini-robotics-er-2-streaming-preview",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "2de5a569-9436-4922-9636-41efa2f5fb38",
-      "source_checksum": "sha256:679def36505a07b93128f48e2aaa575619989be79e3932ec6df73de055e76b0e",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "google",
-      "upstream_model_id": "gemma-3-27b-it",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0",
-      "id": "3993d113-2a8f-4152-ad21-8d7072a1950d",
-      "effective_from": "2026-12-04T05:17:38.755Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 128000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0",
-            "output_token_unit_price": "0",
-            "cache_hit_token_unit_price": "0",
-            "cache_write_token_unit_price": "0"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-04T05:17:38.755Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemma-3-27b-it",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemma-3-27b-it",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemma-3-27b-it",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "gemini",
-              "model": "gemma-3-27b-it",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 128000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0",
-                "output_token_unit_price": "0",
-                "cache_hit_token_unit_price": "0",
-                "cache_write_token_unit_price": "0"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "3993d113-2a8f-4152-ad21-8d7072a1950d",
-      "source_checksum": "sha256:e9a5098074dae819cc0dafeab98684b1f5419281903cd587ef05cc6013eea632",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     }
   ]
 }

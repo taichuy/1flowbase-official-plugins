@@ -1,12 +1,236 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-08.1",
+  "catalog_version": "2026-12-09.1",
   "currency_code": "USD",
   "page": 129,
-  "cursor": "YWZ0ZXI6NzE2NzZmOGQtMjY1Ny00MWE0LWEyN2EtMTY0MzYzZjk3MjI0",
-  "next_cursor": "YWZ0ZXI6OGY5MmMxZGEtNzljZi00ZDE3LTg1YTktNDlmY2I0ODI2OWM0",
+  "cursor": "YWZ0ZXI6NjBiMzkxY2YtY2RiNi00M2ZmLTg0ZDQtMjQ0MWMyOTE3MTFj",
+  "next_cursor": "YWZ0ZXI6ZjU3ODRhZWYtZDg2ZC00M2U0LWE5ODEtZjlhOGEzYTIwNWE0",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/130.json",
   "rules": [
+    {
+      "provider_code": "openai",
+      "upstream_model_id": "gpt-daybreak-red-latest",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "12.5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "75",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "1.25",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "15.625",
+      "id": "826e42c4-bd4e-4a15-a77d-5902d90b0f38",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "25",
+            "output_token_unit_price": "112.5",
+            "cache_hit_token_unit_price": "2.5",
+            "cache_write_token_unit_price": "31.25"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-daybreak-red-latest",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-daybreak-red-latest",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-daybreak-red-latest",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-daybreak-red-latest",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "25",
+                "output_token_unit_price": "112.5",
+                "cache_hit_token_unit_price": "2.5",
+                "cache_write_token_unit_price": "31.25"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "826e42c4-bd4e-4a15-a77d-5902d90b0f38",
+      "source_checksum": "sha256:b134a376e11ef1fc7b07210715602747117559e65148437ec66df0d7d55ce47d",
+      "source_version": "2026-12-09.1"
+    },
+    {
+      "provider_code": "openai",
+      "upstream_model_id": "gpt-rosalind-discovery",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "5",
+      "id": "0d36ab48-a184-4ae1-9586-8e2960af609d",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-rosalind-discovery",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-rosalind-discovery",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-rosalind-discovery",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-rosalind-discovery",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "0d36ab48-a184-4ae1-9586-8e2960af609d",
+      "source_checksum": "sha256:415ccafef6d536bd95c06c51743ebe3aa7e26d7f3a0cdeb9e70012fb7eb09cfd",
+      "source_version": "2026-12-09.1"
+    },
+    {
+      "provider_code": "openai",
+      "upstream_model_id": "gpt-rosalind-research",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "5",
+      "id": "71676f8d-2657-41a4-a27a-164363f97224",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-rosalind-research",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-rosalind-research",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-rosalind-research",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-rosalind-research",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "71676f8d-2657-41a4-a27a-164363f97224",
+      "source_checksum": "sha256:39de7f72361f190c92aa9e763246f753a4427d5e7a4ad679ea9bcb8d8c762fdf",
+      "source_version": "2026-12-09.1"
+    },
     {
       "provider_code": "openai",
       "upstream_model_id": "o1",
@@ -70,7 +294,7 @@
       "source_kind": "official",
       "source_catalog_id": "c748f3ca-30ea-41d4-ba13-819b8d4f21ed",
       "source_checksum": "sha256:dfe219700ea4a57c9bd64c95ca8f23732cecdd1998787735ead5727dc1317351",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -135,7 +359,7 @@
       "source_kind": "official",
       "source_catalog_id": "73a3e702-45c8-40ee-9953-195a404ca874",
       "source_checksum": "sha256:c3a1340cec72338f60f3f522e704b6b29fd4fc6930478a802576a902991ed12a",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -201,7 +425,7 @@
       "source_kind": "official",
       "source_catalog_id": "7cc8291f-093d-4f1e-a261-0abb93f14852",
       "source_checksum": "sha256:b8201f484f6b49c2848a515a0c85d23e3149395900ac245c06cdc2ca57ccc9f9",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -267,7 +491,7 @@
       "source_kind": "official",
       "source_catalog_id": "78a2501b-1582-4ddc-877c-deb4b149d31d",
       "source_checksum": "sha256:67be3fd82f345080075912a5f155abe3abbf81ba6366feac5c4e9bf60859eddd",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -332,7 +556,7 @@
       "source_kind": "official",
       "source_catalog_id": "367acd8a-4214-48b5-bad4-32b9c511abdd",
       "source_checksum": "sha256:e4a4339535aa1b84a3254a61fff8ec8fbd01a7ffb1f9700ba9d2086ddd349a70",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -397,7 +621,7 @@
       "source_kind": "official",
       "source_catalog_id": "d855eec2-c48b-45cf-a09b-9e3a3fa328f7",
       "source_checksum": "sha256:35291a7f9a366555ec33212e720c8746c53dcf8c425ee102fd4edd30a0951885",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -462,7 +686,7 @@
       "source_kind": "official",
       "source_catalog_id": "aaa37f41-332d-4c39-b1e1-dd28323c3549",
       "source_checksum": "sha256:1b75c521d3490c7fe9e81864ad3bc1039e225e1d99ece71546f4857601ca99af",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -527,7 +751,7 @@
       "source_kind": "official",
       "source_catalog_id": "3a13b32b-439a-4a29-8b05-b6f553ac291b",
       "source_checksum": "sha256:d82d5d88d75c6456080a9898619d058cdda973c7312096f58a4af392e04f002a",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -592,7 +816,7 @@
       "source_kind": "official",
       "source_catalog_id": "f623acfb-00f6-4b71-95dd-976e7aa0c0e6",
       "source_checksum": "sha256:5673b150683871eedbec63b1a32920db3a79f83210ad6180fbe7b4c8b1118a10",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -657,7 +881,7 @@
       "source_kind": "official",
       "source_catalog_id": "ce806d6b-5db6-4b8e-a377-581511c15c4f",
       "source_checksum": "sha256:986cc1601feee96ce567893e3021e35aa1c42d562d1b381b467d8c0a34d3d05c",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -723,7 +947,7 @@
       "source_kind": "official",
       "source_catalog_id": "80b81c76-fe07-46c4-a58a-47d9643aee3b",
       "source_checksum": "sha256:34957c227754a138b1cb745c678b7727ec3cbcb4f421c0970b9fadb2b66b393c",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -789,7 +1013,7 @@
       "source_kind": "official",
       "source_catalog_id": "c1e30722-f97d-490b-9ab3-66ac29507277",
       "source_checksum": "sha256:c871852dd9437836afdde596a9641d8e73d8469dffb93bdefa0a3d55fc4377f1",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -854,7 +1078,7 @@
       "source_kind": "official",
       "source_catalog_id": "ba0740a9-be25-44c9-926e-aa03a925201c",
       "source_checksum": "sha256:066c0b890e6a6c16b9b79bde8862fb2fd03e8d6f8befea467ccaca85e2bf1fd1",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -919,7 +1143,7 @@
       "source_kind": "official",
       "source_catalog_id": "4af608cc-be10-4c57-9d63-fce39ebe8359",
       "source_checksum": "sha256:4fc352b897a230499b6284c806c950449f993263569d260d6dc95c9e20c8c491",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -984,7 +1208,7 @@
       "source_kind": "official",
       "source_catalog_id": "47be0dc9-857c-47a2-b0a5-4072fec3dc7d",
       "source_checksum": "sha256:807a63ff99d092c9344c637dda64dcfade9487fcdbae4f7036f1859b3dbeeca8",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1049,7 +1273,7 @@
       "source_kind": "official",
       "source_catalog_id": "df409b21-48a3-4ab3-bb6f-4f08d9fd5758",
       "source_checksum": "sha256:94587a7efb24641d59b982ea10164cbe2154ffe4d2b1029b29f43d3f1b7e914b",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "opencode",
@@ -1113,199 +1337,7 @@
       "source_kind": "official",
       "source_catalog_id": "f5784aef-d86d-43e4-a981-f9a8a3a205a4",
       "source_checksum": "sha256:4733f9135e020a45b59ca70e19077b4ffee5c4a74369e408cc03fff02e0106e4",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "opencode",
-      "upstream_model_id": "claude-3-5-haiku",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.8",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "4",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.08",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1",
-      "id": "628e237f-344a-42e3-adbf-9cb5bbd967d7",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-3-5-haiku",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-3-5-haiku",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-3-5-haiku",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-3-5-haiku",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "628e237f-344a-42e3-adbf-9cb5bbd967d7",
-      "source_checksum": "sha256:03755b6662c93246f0da9f16ef3eb00569c3e9d14b7b27a4a120e2781a59e775",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "opencode",
-      "upstream_model_id": "claude-fable-5",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "10",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "50",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "12.5",
-      "id": "4442157e-c962-4345-91fb-f36d025f7b58",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-fable-5",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-fable-5",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-fable-5",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-fable-5",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "4442157e-c962-4345-91fb-f36d025f7b58",
-      "source_checksum": "sha256:60fc4e97b106d576d2a2b5fad8106128f01dd874f97551dc53db2ab6c0ca12b3",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "opencode",
-      "upstream_model_id": "claude-fable-5-1",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "10",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "50",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.25",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "12.5",
-      "id": "8f92c1da-79cf-4d17-85a9-49fcb48269c4",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-fable-5-1",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-fable-5-1",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-fable-5-1",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "opencode",
-              "model": "claude-fable-5-1",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "8f92c1da-79cf-4d17-85a9-49fcb48269c4",
-      "source_checksum": "sha256:94e74a13a00ca3060425e0d93a6cd09f13331678753f4cdf7e400648414765eb",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     }
   ]
 }

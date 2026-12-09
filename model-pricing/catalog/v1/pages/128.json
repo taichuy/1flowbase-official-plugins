@@ -1,12 +1,376 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-08.1",
+  "catalog_version": "2026-12-09.1",
   "currency_code": "USD",
   "page": 128,
-  "cursor": "YWZ0ZXI6MmM3N2Y2ZjAtZTk1Yi00ODE3LWFjNmQtM2QzMWFjZWEyOWJm",
-  "next_cursor": "YWZ0ZXI6NzE2NzZmOGQtMjY1Ny00MWE0LWEyN2EtMTY0MzYzZjk3MjI0",
+  "cursor": "YWZ0ZXI6OTNjZDVlYTgtYTIyNS00YmU4LTljZmQtZWRjNTNmODk2ZDEy",
+  "next_cursor": "YWZ0ZXI6NjBiMzkxY2YtY2RiNi00M2ZmLTg0ZDQtMjQ0MWMyOTE3MTFj",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/129.json",
   "rules": [
+    {
+      "provider_code": "openai",
+      "upstream_model_id": "gpt-6-astra-law",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "10",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "50",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "10",
+      "id": "6f8b6814-dea4-4444-baa7-b85e740297fd",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "20",
+            "output_token_unit_price": "75",
+            "cache_hit_token_unit_price": "2",
+            "cache_write_token_unit_price": "20"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-6-astra-law",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-6-astra-law",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-6-astra-law",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-6-astra-law",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "20",
+                "output_token_unit_price": "75",
+                "cache_hit_token_unit_price": "2",
+                "cache_write_token_unit_price": "20"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "6f8b6814-dea4-4444-baa7-b85e740297fd",
+      "source_checksum": "sha256:766903ce624ee8a77ce5f8e4dc4d9ab7519c9e3d482912c0cd595fd68fd4a7a0",
+      "source_version": "2026-12-09.1"
+    },
+    {
+      "provider_code": "openai",
+      "upstream_model_id": "gpt-6-cyber",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "20",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "100",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "25",
+      "id": "fd033f50-262f-44c0-895e-e834c098a6e7",
+      "effective_from": "2026-12-03T05:12:50.585Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "40",
+            "output_token_unit_price": "150",
+            "cache_hit_token_unit_price": "4",
+            "cache_write_token_unit_price": "50"
+          }
+        },
+        {
+          "when": {
+            "cache_write_ttl_seconds": 43200
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "50"
+          }
+        },
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            },
+            "cache_write_ttl_seconds": 43200
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "100"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-03T05:12:50.585Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-6-cyber",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-6-cyber",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-6-cyber",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-6-cyber",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "40",
+                "output_token_unit_price": "150",
+                "cache_hit_token_unit_price": "4",
+                "cache_write_token_unit_price": "50"
+              }
+            },
+            {
+              "when": {
+                "cache_write_ttl_seconds": 43200
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "50"
+              }
+            },
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                },
+                "cache_write_ttl_seconds": 43200
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "100"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "fd033f50-262f-44c0-895e-e834c098a6e7",
+      "source_checksum": "sha256:b9c5a2dda8d0695ad8d168855a39ea070aae17a10da6aec582610f9da0113109",
+      "source_version": "2026-12-09.1"
+    },
+    {
+      "provider_code": "openai",
+      "upstream_model_id": "gpt-6-luna",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "id": "2c77f6f0-e95b-4817-ac6d-3d31acea29bf",
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.1",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.01",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "extensions": {
+        "price_type": "standard_api",
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-6-luna",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-6-luna",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-6-luna",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-6-luna",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "0.2",
+                "output_token_unit_price": "0.75",
+                "cache_hit_token_unit_price": "0.02",
+                "cache_write_token_unit_price": "0.25"
+              }
+            },
+            {
+              "when": {
+                "cache_write_ttl_seconds": 43200
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "0.25"
+              }
+            },
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                },
+                "cache_write_ttl_seconds": 43200
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "0.5"
+              }
+            }
+          ]
+        }
+      },
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.125",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.2",
+            "output_token_unit_price": "0.75",
+            "cache_hit_token_unit_price": "0.02",
+            "cache_write_token_unit_price": "0.25"
+          }
+        },
+        {
+          "when": {
+            "cache_write_ttl_seconds": 43200
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "0.25"
+          }
+        },
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            },
+            "cache_write_ttl_seconds": 43200
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "0.5"
+          }
+        }
+      ],
+      "source_kind": "official",
+      "source_catalog_id": "2c77f6f0-e95b-4817-ac6d-3d31acea29bf",
+      "source_checksum": "sha256:246f1162a580f75328f3ff1d9cfc20388fa931175adac51c8cd06cbcfa527a1b",
+      "source_version": "2026-12-09.1"
+    },
     {
       "provider_code": "openai",
       "upstream_model_id": "gpt-6-rosalind",
@@ -139,7 +503,7 @@
       "source_kind": "official",
       "source_catalog_id": "e3208a77-7de2-4788-afc8-d85bbb32c2e8",
       "source_checksum": "sha256:9ba1a9f69bf3c4a61a5e2feb1047e68e3d670392fb171ba73238eddab9636437",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -274,7 +638,7 @@
       "source_kind": "official",
       "source_catalog_id": "57ae9173-d677-4db6-9f04-35ea2234eb3f",
       "source_checksum": "sha256:b76966939ccaba85992ebf96d3a92ebced72779d5c392985019b63d322f0c4cb",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -409,7 +773,7 @@
       "source_kind": "official",
       "source_catalog_id": "4c0bc019-a990-46d0-9c31-7b7bb37855a9",
       "source_checksum": "sha256:ab36b9b13066e5daf4d70c9d3bbaac0a030485d2dcc79c0018832e9c3cf38cd7",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -504,7 +868,7 @@
       "source_kind": "official",
       "source_catalog_id": "a837d8a0-e7a6-4b07-9a38-f95dda3f4429",
       "source_checksum": "sha256:fa82b2f8572493ad85655b0d77149069525de3977d5be7091552652451266fcf",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -638,7 +1002,7 @@
       "source_kind": "official",
       "source_catalog_id": "bee8d7fc-fa93-4cd3-a814-0e77f16ddb5d",
       "source_checksum": "sha256:5b29649058f961297f88cfe3313b4fecc2529a8e43e3c8e867cefb4700613606",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -772,7 +1136,7 @@
       "source_kind": "official",
       "source_catalog_id": "98b56425-745d-4cc8-8718-128b3ac4aa35",
       "source_checksum": "sha256:7f2177ee9d2567f7e74f3ddff930f0425063116062170e916eae42c84a29094d",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -906,7 +1270,7 @@
       "source_kind": "official",
       "source_catalog_id": "f2ebd43d-6f3e-445d-97d2-cd4f4eea2eee",
       "source_checksum": "sha256:ec0b2a2c47cee44bd4bebc401b31e02f944d01e418188077f374059684733210",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1040,7 +1404,7 @@
       "source_kind": "official",
       "source_catalog_id": "c0ec25a5-65d1-4448-8a1a-3061bc99b852",
       "source_checksum": "sha256:ed18228a23e20f26dfc0f9aa534ce184a9ba0f84d7fd322e9f3c077bf3a94ea0",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1174,7 +1538,7 @@
       "source_kind": "official",
       "source_catalog_id": "3cfb18ad-c9dc-49ef-aa92-26fc69615afe",
       "source_checksum": "sha256:bfa8743411136b0e20992a909a3bf8053aa830796d6870831202fd3d5ac0428b",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1308,7 +1672,7 @@
       "source_kind": "official",
       "source_catalog_id": "53783096-7d3b-4c1c-8593-76ff2c1c3967",
       "source_checksum": "sha256:d0a565b4d34cfe5708bdc0d62ca1194b8149a1989fa0a3e06b7d17a92dac26d5",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1374,7 +1738,7 @@
       "source_kind": "official",
       "source_catalog_id": "4a69c60c-8902-4394-b3a5-a568aaac768b",
       "source_checksum": "sha256:a13a25672e69d7a319aac67291d1a043ce07beb5ff07094dd9d9018d9095a58c",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1440,7 +1804,7 @@
       "source_kind": "official",
       "source_catalog_id": "73678481-f83a-4fe6-89a0-b9433e1f1238",
       "source_checksum": "sha256:40f554621a01b8ba7281d1bc3b9b65e1b13a1176cf2d9fbfdcf5de04ea188d59",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1506,7 +1870,7 @@
       "source_kind": "official",
       "source_catalog_id": "a6bd4bf0-73c1-4ffa-b250-ddd5e07f6622",
       "source_checksum": "sha256:4ad061a97d3714dad1b8c0d96dc6f0e1ba5e1eb3147d4d0bc03e44d55acc8695",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1572,7 +1936,7 @@
       "source_kind": "official",
       "source_catalog_id": "ce70caf1-24aa-4c21-9178-c0d01a259e9c",
       "source_checksum": "sha256:ac5cbbadbfb01a24990113e177bd68006c19b30055ce66ec735f141360b0a96b",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1638,7 +2002,7 @@
       "source_kind": "official",
       "source_catalog_id": "117f89a2-76c0-401d-8f1a-74e4e60b7c55",
       "source_checksum": "sha256:80161d3f4f933d52c13e87e9e806007e31063ae96bfd43a69358ec58c0b0d399",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1704,7 +2068,7 @@
       "source_kind": "official",
       "source_catalog_id": "1fbcdadc-ed6f-4c6d-a98f-cbf2a9762202",
       "source_checksum": "sha256:921af6aaa9db628f262705358265ef0eeca430a914cea3c6c1a1a7ed127a7a49",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1798,231 +2162,7 @@
       "source_kind": "official",
       "source_catalog_id": "60b391cf-cdb6-43ff-84d4-2441c291711c",
       "source_checksum": "sha256:f953742f702f489713424a8188f8f492568ff5cdb6c4e9453f99924d762ba946",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "openai",
-      "upstream_model_id": "gpt-daybreak-red-latest",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "12.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "75",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "1.25",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "15.625",
-      "id": "826e42c4-bd4e-4a15-a77d-5902d90b0f38",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "25",
-            "output_token_unit_price": "112.5",
-            "cache_hit_token_unit_price": "2.5",
-            "cache_write_token_unit_price": "31.25"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "openai",
-              "model": "gpt-daybreak-red-latest",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "openai",
-              "model": "gpt-daybreak-red-latest",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "openai",
-              "model": "gpt-daybreak-red-latest",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "openai",
-              "model": "gpt-daybreak-red-latest",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "25",
-                "output_token_unit_price": "112.5",
-                "cache_hit_token_unit_price": "2.5",
-                "cache_write_token_unit_price": "31.25"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "826e42c4-bd4e-4a15-a77d-5902d90b0f38",
-      "source_checksum": "sha256:b134a376e11ef1fc7b07210715602747117559e65148437ec66df0d7d55ce47d",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "openai",
-      "upstream_model_id": "gpt-rosalind-discovery",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5",
-      "id": "0d36ab48-a184-4ae1-9586-8e2960af609d",
-      "effective_from": "2026-12-04T05:17:38.755Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-04T05:17:38.755Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-rosalind-discovery",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-rosalind-discovery",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-rosalind-discovery",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-rosalind-discovery",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "0d36ab48-a184-4ae1-9586-8e2960af609d",
-      "source_checksum": "sha256:415ccafef6d536bd95c06c51743ebe3aa7e26d7f3a0cdeb9e70012fb7eb09cfd",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "openai",
-      "upstream_model_id": "gpt-rosalind-research",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "25",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5",
-      "id": "71676f8d-2657-41a4-a27a-164363f97224",
-      "effective_from": "2026-12-04T05:17:38.755Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-04T05:17:38.755Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-rosalind-research",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-rosalind-research",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-rosalind-research",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-rosalind-research",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "71676f8d-2657-41a4-a27a-164363f97224",
-      "source_checksum": "sha256:39de7f72361f190c92aa9e763246f753a4427d5e7a4ad679ea9bcb8d8c762fdf",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     }
   ]
 }

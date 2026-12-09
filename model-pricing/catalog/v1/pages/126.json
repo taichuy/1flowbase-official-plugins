@@ -1,12 +1,209 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-08.1",
+  "catalog_version": "2026-12-09.1",
   "currency_code": "USD",
   "page": 126,
-  "cursor": "YWZ0ZXI6OGMzOTljNDQtZjM0OC00ZTI1LTkyZTktNjVhMjIyZjkyMDBh",
-  "next_cursor": "YWZ0ZXI6Nzg4ODY1YzUtNTBlMS00N2RjLTk3MTYtNmI4Mjc1YTRjOGZh",
+  "cursor": "YWZ0ZXI6ZGM4ZTYxMTAtYzZhZi00N2EwLWIxNTUtYWY4MzUzZTlkYWU5",
+  "next_cursor": "YWZ0ZXI6NDYwNDFjNzQtNDU2Zi00ZWZkLThjN2MtMDkzZDU1ZWU5MTFk",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/127.json",
   "rules": [
+    {
+      "provider_code": "openai",
+      "upstream_model_id": "gpt-5-nano-2025-08-07",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "0.05",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "0.4",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.005",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.05",
+      "id": "84b76d2d-12a5-433a-932c-b17cc38e0c17",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-5-nano-2025-08-07",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-5-nano-2025-08-07",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-5-nano-2025-08-07",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-5-nano-2025-08-07",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "84b76d2d-12a5-433a-932c-b17cc38e0c17",
+      "source_checksum": "sha256:d3c6b7289c084817e4d2f4f64960781289db556f6501060754286b272e1224b4",
+      "source_version": "2026-12-09.1"
+    },
+    {
+      "provider_code": "openai",
+      "upstream_model_id": "gpt-5-pro",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "15",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "120",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "15",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "15",
+      "id": "6ca9dbde-f005-4229-a850-3d4cf92e73d8",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-5-pro",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-5-pro",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-5-pro",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-5-pro",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "6ca9dbde-f005-4229-a850-3d4cf92e73d8",
+      "source_checksum": "sha256:d5ab9ed8f8ccb8eb205778b27a805906fe8963d1143cb4da7ca3b6f7e166e23e",
+      "source_version": "2026-12-09.1"
+    },
+    {
+      "provider_code": "openai",
+      "upstream_model_id": "gpt-5-pro-2025-10-06",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "15",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "120",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "15",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "15",
+      "id": "8c399c44-f348-4e25-92e9-65a222f9200a",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-5-pro-2025-10-06",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-5-pro-2025-10-06",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-5-pro-2025-10-06",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "openai",
+              "model": "gpt-5-pro-2025-10-06",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": []
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "8c399c44-f348-4e25-92e9-65a222f9200a",
+      "source_checksum": "sha256:211285f71915841cb5c7281910dc4b33245e8c1bb68ac8c9a49f216101a74145",
+      "source_version": "2026-12-09.1"
+    },
     {
       "provider_code": "openai",
       "upstream_model_id": "gpt-5-search-api",
@@ -70,7 +267,7 @@
       "source_kind": "official",
       "source_catalog_id": "18dbfa24-7675-4d29-bb69-3b9398341d96",
       "source_checksum": "sha256:3a6562457de928b43d831c99bc5a548343dbdca518ca67c5765341ae18128578",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -135,7 +332,7 @@
       "source_kind": "official",
       "source_catalog_id": "7506f34c-dad1-4431-98d1-641f8e5c92bc",
       "source_checksum": "sha256:0acb71a632b9e3ebd5d6e94f15d157a147c317f82e2e9aea968d560cc36dc5a0",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -200,7 +397,7 @@
       "source_kind": "official",
       "source_catalog_id": "106bdc95-d852-44d8-af4d-b97091445a23",
       "source_checksum": "sha256:d38d433db521d92af552b32ca8566407a9029f54853c8af3df5d2ef47fa9a36e",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -265,7 +462,7 @@
       "source_kind": "official",
       "source_catalog_id": "d32680c4-20c1-4b35-aac5-23a1a310cfa7",
       "source_checksum": "sha256:9f9c8475c8f5c1fb14e8a1e543ddbf7999e0b30744f14cbf041bc600a6d7e210",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -330,7 +527,7 @@
       "source_kind": "official",
       "source_catalog_id": "50cdfae6-3f2e-4c6a-8668-e158246c66e1",
       "source_checksum": "sha256:7bc498082e5f433ff0a33f773158fbb25734988b1606336297ad03fc87760280",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -395,7 +592,7 @@
       "source_kind": "official",
       "source_catalog_id": "7e094714-9b93-4a82-a502-1fa6594b9e6f",
       "source_checksum": "sha256:7aa8016d1c5458c1fd73c4c1a67b2028cd093e32cde56207e6618a7fceb51d6d",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -460,7 +657,7 @@
       "source_kind": "official",
       "source_catalog_id": "0cd6b626-8bfb-4b5d-b47c-64675c739c5e",
       "source_checksum": "sha256:a68d831b9bc3e834587de6841fec5f8895648e5c2ad140a809518ba154bf8320",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -525,7 +722,7 @@
       "source_kind": "official",
       "source_catalog_id": "adc96206-99b3-441e-a30a-c6870be25b23",
       "source_checksum": "sha256:c7fe4b4d4c473d37512acb62432a9f64840cb25222a3fd72993c2c9067105cf4",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -590,7 +787,7 @@
       "source_kind": "official",
       "source_catalog_id": "1940beeb-6d7a-4cb4-97bd-715379f25096",
       "source_checksum": "sha256:f6a683b2f5d42a4b5074e39c35bbc581879f30d8158becf7def906c22297537a",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -655,7 +852,7 @@
       "source_kind": "official",
       "source_catalog_id": "48798765-93db-4858-9e3e-a28ccdb14c24",
       "source_checksum": "sha256:da0d63371a9561c2e29f1b95af7acbb16956f4844ffbe99369e938a60891a642",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -720,7 +917,7 @@
       "source_kind": "official",
       "source_catalog_id": "35a83334-c1d7-4f8a-992c-e5e3382ea950",
       "source_checksum": "sha256:3a85be9102dfe604b18bd68f02ffd5eacc623a8ba6abb68f7a59b7d7f30a58c2",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -785,7 +982,7 @@
       "source_kind": "official",
       "source_catalog_id": "3458c5cc-d51d-4cfc-8672-0594c4593df1",
       "source_checksum": "sha256:c0478b3c7986ed0084008cd96ca483d45aec85253f1577bf071fe464385e350e",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -851,7 +1048,7 @@
       "source_kind": "official",
       "source_catalog_id": "0e24859f-4d83-4195-b7df-2b531cdc6734",
       "source_checksum": "sha256:32bee9ccddf167793af7720d3dab9bd75070b85d7c384ead9d68ec7904498f34",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -917,7 +1114,7 @@
       "source_kind": "official",
       "source_catalog_id": "26b06a18-4eef-45f9-a77f-6b349137f6ec",
       "source_checksum": "sha256:ae5245dc49afa77b5ec845bc3ff577173a9318f614398e450f20955460193c0c",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -982,7 +1179,7 @@
       "source_kind": "official",
       "source_catalog_id": "79d93548-0144-4a3b-942f-73ce6189f50e",
       "source_checksum": "sha256:4df73f91aee4bb4f33fa0aace31286c866b66919bb95a018af4501f3394b391f",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1047,7 +1244,7 @@
       "source_kind": "official",
       "source_catalog_id": "90bcf14e-d69d-4637-891f-7d8b58c9bce1",
       "source_checksum": "sha256:2df5fc4ab62165729ba35eb1535e438e49d1e97f5f2bd10609fab2fd8803cfe8",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     },
     {
       "provider_code": "openai",
@@ -1142,232 +1339,7 @@
       "source_kind": "official",
       "source_catalog_id": "46041c74-456f-4efd-8c7c-093d55ee911d",
       "source_checksum": "sha256:ff5de1f311a3f25b92afcd61606dbad9de4bcc04361729a0cc7108e1034ec8d4",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "openai",
-      "upstream_model_id": "gpt-5.4-2026-03-05",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "15",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.25",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "f15c886f-aed8-49a0-bf91-d90f39116922",
-      "effective_from": "2026-12-04T05:17:38.755Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "5",
-            "output_token_unit_price": "22.5",
-            "cache_hit_token_unit_price": "0.5",
-            "cache_write_token_unit_price": "5"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-04T05:17:38.755Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-5.4-2026-03-05",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-5.4-2026-03-05",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-5.4-2026-03-05",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-5.4-2026-03-05",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "5",
-                "output_token_unit_price": "22.5",
-                "cache_hit_token_unit_price": "0.5",
-                "cache_write_token_unit_price": "5"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "f15c886f-aed8-49a0-bf91-d90f39116922",
-      "source_checksum": "sha256:73294617b8e5e13728d354a267385d6f7defd9e6f53f0ea96d5210f431a1c95a",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "openai",
-      "upstream_model_id": "gpt-5.4-mini",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "4.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.75",
-      "id": "6bfdd348-337a-40ec-9732-942723a691a2",
-      "effective_from": "2026-12-04T05:17:38.755Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-04T05:17:38.755Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "openai",
-              "model": "gpt-5.4-mini",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "openai",
-              "model": "gpt-5.4-mini",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "openai",
-              "model": "gpt-5.4-mini",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "openai",
-              "model": "gpt-5.4-mini",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json",
-              "fallback_from": "input"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "6bfdd348-337a-40ec-9732-942723a691a2",
-      "source_checksum": "sha256:17b9d078e012ac7d76a799e67d31cf4efe440ff9edef5b6841880a8e438dae9d",
-      "source_version": "2026-12-08.1"
-    },
-    {
-      "provider_code": "openai",
-      "upstream_model_id": "gpt-5.4-mini-2026-03-17",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.75",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "4.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.075",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.75",
-      "id": "788865c5-50e1-47dc-9716-6b8275a4c8fa",
-      "effective_from": "2026-12-04T05:17:38.755Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-04T05:17:38.755Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-5.4-mini-2026-03-17",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-5.4-mini-2026-03-17",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-5.4-mini-2026-03-17",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-5.4-mini-2026-03-17",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "788865c5-50e1-47dc-9716-6b8275a4c8fa",
-      "source_checksum": "sha256:f1fc1b87d905325a5c96548218df53b589abf982598ea6005152ebbba53e5883",
-      "source_version": "2026-12-08.1"
+      "source_version": "2026-12-09.1"
     }
   ]
 }
