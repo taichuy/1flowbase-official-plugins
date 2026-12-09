@@ -371,10 +371,11 @@ test('buildRegistryEntry strips Windows shell escapes from sha256 checksums', ()
 test('managed GitHub authentication packages retain runtime identity without model metadata', () => {
   const pluginDir = path.join(repoRoot, 'runtime-extensions', '@taichuy', 'github-login');
   const entry = buildRegistryEntry({
-    pluginDir, providerCode: 'github-login', version: '0.1.0',
+    pluginDir, providerCode: 'github-login', version: '0.1.5',
     repositoryRoot: repoRoot, artifacts: [],
   });
   assert.equal(entry.plugin_id, '1flowbase.github-login');
+  assert.equal(entry.minimum_host_version, '0.6.13');
   assert.equal(entry.plugin_type, 'runtime_extension');
   assert.equal(entry.protocol, 'stdio_json_multiplex_v1');
   assert.equal(entry.model_discovery_mode, 'not_applicable');

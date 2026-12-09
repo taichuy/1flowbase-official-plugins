@@ -6,7 +6,7 @@ GitHub managed authentication provider for `1flowbase/github-login`. It uses a G
 
 ## Setup
 
-Version **0.1.4** requires a host implementing `AuthenticationExchangeV1` and plugin ephemeral storage.
+Version **0.1.5** requires 1flowbase **0.6.13** or later for `AuthenticationExchangeV1` and plugin ephemeral storage. Upgrade the host before upgrading the plugin.
 
 1. Install the plugin and create a GitHub login entry in Authentication Center. Set `public_origin` (e.g. `https://example.com`); the entry’s callback is `{{public_origin}}/api/public/auth/entries/{{id}}/callback`.
 2. Create an OAuth App under GitHub **Settings → Developer settings → OAuth Apps**. Copy Host's read-only callback URL into **Authorization callback URL** exactly.
