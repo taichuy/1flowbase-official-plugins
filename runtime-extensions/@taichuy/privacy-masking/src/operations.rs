@@ -395,6 +395,7 @@ async fn preview(host: &dyn PrivacyHost, body: PreviewBody) -> Result<Value> {
                 enabled: true,
                 priority: 1,
             }],
+            output_bindings: vec![],
             subject_bindings: Vec::new(),
         }
     } else {
