@@ -5,12 +5,11 @@ mod store;
 mod workspace_lock;
 
 use runtime_extension_sdk::{
-    MultiplexEmitter, MultiplexHostService, PluginDataError, PluginDataOperation,
-    PluginDataOperationResult, PluginDataRequest, PluginDataResponse,
-    PrivacyMaskingBuiltinRuleDescriptorDto, PrivacyMaskingCallerDto, PrivacyMaskingClient,
-    PrivacyMaskingClientError, PrivacyMaskingLogsPage, PrivacyMaskingLogsQuery,
-    PrivacyMaskingPreviewResult, PrivacyMaskingSubjectsPage, PrivacyMaskingSyncReceipt,
-    PrivacyMaskingWorkspacePolicyDto,
+    MultiplexEmitter, PluginDataClientError, PluginDataOperation, PluginDataOperationResult,
+    PluginDataRequest, PrivacyMaskingBuiltinRuleDescriptorDto, PrivacyMaskingCallerDto,
+    PrivacyMaskingClient, PrivacyMaskingClientError, PrivacyMaskingLogsPage,
+    PrivacyMaskingLogsQuery, PrivacyMaskingPreviewResult, PrivacyMaskingSubjectsPage,
+    PrivacyMaskingSyncReceipt, PrivacyMaskingWorkspacePolicyDto,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -125,27 +124,19 @@ impl PrivacyHost for MultiplexHost {
         operations: Vec<PluginDataOperation>,
     ) -> BoxFuture<'_, Vec<PluginDataOperationResult>> {
         Box::pin(async move {
-            let count = operations.len();
-            let request = serde_json::to_value(PluginDataRequest {
-                idempotency_key: None,
-                operations,
-            })
-            .map_err(|_| fail("plugin_data_request"))?;
-            let response = self
+            let result = self
                 .emitter
-                .callback(MultiplexHostService::PluginDataV1, request)
+                .plugin_data(PluginDataRequest {
+                    idempotency_key: None,
+                    operations,
+                })
                 .await
-                .map_err(|_| fail("plugin_data_transport"))?;
-            if let Some(error) = response.get("error").filter(|v| !v.is_null()) {
-                let error: PluginDataError = serde_json::from_value(error.clone())
-                    .map_err(|_| fail("plugin_data_response"))?;
-                return Err(fail(&error.code));
-            }
-            let result: PluginDataResponse = serde_json::from_value(response["result"].clone())
-                .map_err(|_| fail("plugin_data_response"))?;
-            if result.results.len() != count {
-                return Err(fail("plugin_data_response"));
-            }
+                .map_err(|error| match error {
+                    PluginDataClientError::Host(error) => fail(&error.code),
+                    PluginDataClientError::Transport(_) => fail("plugin_data_transport"),
+                    PluginDataClientError::InvalidRequest => fail("plugin_data_request"),
+                    PluginDataClientError::InvalidResponse => fail("plugin_data_response"),
+                })?;
             Ok(result.results)
         })
     }
