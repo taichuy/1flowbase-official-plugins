@@ -99,7 +99,7 @@ async function installSettingsFixture(page) {
 export async function assertActiveTabIndicator(page) {
   const panel = page.getByTestId('privacy-masking-settings');
   const active = panel.locator('[role="tab"][aria-selected="true"]');
-  const indicator = panel.locator('.ant-tabs-ink-bar');
+  const indicator = panel.locator('[class*="-tabs-ink-bar"]');
   await active.waitFor({ state: 'visible', timeout: 5000 });
   const deadline = Date.now() + 5000;
   while (Date.now() < deadline) {
@@ -121,7 +121,7 @@ async function exerciseSettingsTabs(page, withFixture) {
   const panel = page.getByTestId('privacy-masking-settings');
   await panel.waitFor({ timeout: 15000 });
   await page.getByTestId('privacy-tab-rules').waitFor();
-  assert.equal(await panel.locator('[role="tab"] .ant-badge').count(), 0, 'tabs must not render count badges');
+  assert.equal(await panel.locator('[role="tab"] [class*="-badge"]').count(), 0, 'tabs must not render count badges');
   await assertActiveTabIndicator(page);
 
   await page.getByTestId('privacy-add-rule-btn').click();
@@ -145,30 +145,27 @@ async function exerciseSettingsTabs(page, withFixture) {
   await subjects.waitFor();
   await assertActiveTabIndicator(page);
   if (withFixture) {
-    const empty = subjects.getByText(/暂无脱敏主体绑定|No masking subject bindings/);
-    const add = subjects.getByRole('button', { name: /新建主体|Add Masking Subject/ });
-    const typeFilter = subjects.getByRole('combobox', { name: /主体类型|Subject Kind/ });
-    await typeFilter.waitFor();
-    const columns = subjects.getByRole('button', { name: /列设置|Columns/ });
-    const [filterBox, columnsBox] = await Promise.all([typeFilter.boundingBox(), columns.boundingBox()]);
-    assert.ok(filterBox && columnsBox && Math.abs(filterBox.y - columnsBox.y) < 10 && columnsBox.x > filterBox.x,
-      'subject kind filter sits beside column settings');
     const dialog = page.getByRole('dialog');
-    const pick = dialog.getByRole('combobox', { name: /选择主体|Select Subject/ });
     const save = dialog.getByRole('button', { name: /保存并同步|Save/ });
-    await empty.waitFor();
-    await add.click();
-    await pick.fill('Same-label');
-    await page.getByRole('option', { name: /Same-label model/ }).waitFor({ state: 'attached' });
-    await pick.press('Enter');
+    const model = subjects.getByRole('row').filter({ hasText: 'Same-label model' });
+    await model.waitFor();
+    const create = subjects.getByRole('button', { name: /新建主体|Add Masking Subject/ });
+    await create.waitFor();
+    const search = subjects.getByPlaceholder(/搜索名称|Search by name/);
+    await search.fill('same-label');
+    await subjects.getByText('Distinct-label model').waitFor({ state: 'hidden' });
     const waitForOperation = (method, operation) => page.waitForResponse((response) => (
       response.request().method() === method && new URL(response.url()).pathname === `${apiRoot}${operation}`
     ));
     const [saveResponse] = await Promise.all([
       waitForOperation('PUT', 'subjects/model_provider_instance/same-label'),
-      save.click(),
+      model.getByRole('switch').first().click(),
     ]);
     assert.ok(saveResponse.ok());
+    assert.deepEqual(saveResponse.request().postDataJSON(), {
+      subject_name: 'Same-label model', enabled: true, create_only: true,
+      restore_output: true, rule_mode: 'all_enabled', rule_ids: [],
+    });
     const pendingPublication = (await saveResponse.json()).data.publication;
     assert.deepEqual(pendingPublication, { saved: true, pending: true, revision: 1, published_revision: 0 });
     await dialog.waitFor({ state: 'hidden' });
@@ -213,47 +210,33 @@ async function exerciseSettingsTabs(page, withFixture) {
     await enabled.click();
     await row.getByRole('switch', { checked: false }).waitFor();
 
-    await add.click();
-    await pick.fill('Same-label');
-    await page.getByText(/没有可添加的主体|No subjects available to add/).waitFor();
-    await dialog.getByRole("button", { name: /^(Close|关闭)$/i }).click();
-    await dialog.waitFor({ state: "hidden" });
     await row.getByRole('button', { name: /配置|Configure/ }).click();
     await dialog.getByRole('button', { name: /清除绑定|Clear Binding/ }).click();
-    const confirm = page.getByRole('button', { name: /^(确\s*定|OK)$/ }).last();
-    await confirm.click();
+    await page.getByRole('button', { name: /^(确\s*定|OK)$/ }).last().click();
     await dialog.waitFor({ state: 'hidden' });
-    await empty.waitFor();
-    await add.click();
-    await pick.fill('Same-label');
-    await page.getByRole('option', { name: /Same-label model/ }).waitFor({ state: 'attached' });
-    await pick.fill('Candidate flow');
-    await page.getByRole('option', { name: /Candidate flow/ }).waitFor({ state: 'attached' });
-    await pick.press('Enter');
+    await row.getByText(/未配置|Not configured/).waitFor();
+    await subjects.getByRole('checkbox', { name: 'Same-label model' }).check();
+    await subjects.getByRole('checkbox', { name: 'Distinct-label model' }).check();
+    await subjects.getByRole('button', { name: /批量配置|Configure selected/ }).click();
     await save.click();
     await dialog.waitFor({ state: 'hidden' });
-    await subjects.getByRole('row').filter({ hasText: 'Candidate flow' }).waitFor();
-    await add.click();
-    await pick.fill('Same-label');
-    await page.getByRole('option', { name: /Same-label model/ }).waitFor({ state: 'attached' });
-    await pick.press('Enter');
+    await row.getByRole('switch', { checked: true }).first().waitFor();
+    await create.click();
+    assert.equal(await save.isDisabled(), true);
+    const picker = dialog.getByRole('combobox').first();
+    await picker.fill('Case-variant');
+    await picker.press('Enter');
+    await dialog.getByRole('switch').first().waitFor();
+    await dialog.getByRole('radio', { name: /Agent-Flow/ }).check();
+    assert.equal(await save.isDisabled(), true);
+    await picker.fill('Candidate flow');
+    await picker.press('Enter');
     await save.click();
     await dialog.waitFor({ state: 'hidden' });
-    const flowRow = subjects.getByRole('row').filter({ hasText: 'Candidate flow' });
-    const table = subjects.getByRole('table');
-    await table.getByRole('row').filter({ hasText: 'Same-label model' }).waitFor();
-    await flowRow.waitFor();
-    assert.equal(await table.count(), 1);
-    const chooseType = async (label) => {
-      await typeFilter.click();
-      await page.locator('[class*="-select-item-option-content"]').getByText(label, { exact: true }).click();
-    };
-    await chooseType(/^(模型实例|Model Instances)$/);
-    await flowRow.waitFor({ state: 'hidden' });
-    await row.waitFor();
-    await chooseType(/^(主体类型：全部|Subject Kind：All)$/);
-    await flowRow.waitFor();
-    await row.waitFor();
+    await row.waitFor({ state: 'hidden' });
+    const flow = subjects.getByRole('row').filter({ hasText: 'Candidate flow' });
+
+    await flow.getByRole('switch', { checked: true }).first().waitFor();
   }
 
   await page.getByRole('tab', { name: /脱敏日志|Masking Logs/ }).click();
