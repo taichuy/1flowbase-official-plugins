@@ -1,12 +1,104 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-09.1",
+  "catalog_version": "2026-12-12.1",
   "currency_code": "USD",
   "page": 138,
-  "cursor": "YWZ0ZXI6NzU1NzQzMjctNTk0Ni00OGQ0LWJlMGQtNWQ2YjJkOGVjOGJl",
-  "next_cursor": "YWZ0ZXI6MjU5MDAyMjMtZTA3MC00Y2ViLWI1YmUtYWM0NmMyYTdlNGIz",
+  "cursor": "YWZ0ZXI6ZjczMGNjMTMtMzdmOC00NTZjLTliODctOTcxZmQ3OWU5ZDA2",
+  "next_cursor": "YWZ0ZXI6N2Q0ZWUwNGYtZjI2Zi00ZDdhLWFhMGYtMWE1ZTkwN2IzZWNj",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/139.json",
   "rules": [
+    {
+      "provider_code": "orcarouter",
+      "upstream_model_id": "google/gemini-3.1-pro-preview",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "12",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "0.375",
+      "id": "75574327-5946-48d4-be0d-5d6b2d8ec8be",
+      "effective_from": "2026-11-30T15:41:15.292Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 200000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "4",
+            "output_token_unit_price": "18",
+            "cache_hit_token_unit_price": "0.4"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-11-30T15:41:15.292Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "orcarouter",
+              "model": "google/gemini-3.1-pro-preview",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "orcarouter",
+              "model": "google/gemini-3.1-pro-preview",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "orcarouter",
+              "model": "google/gemini-3.1-pro-preview",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "orcarouter",
+              "model": "google/gemini-3.1-pro-preview",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 200000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "4",
+                "output_token_unit_price": "18",
+                "cache_hit_token_unit_price": "0.4"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "75574327-5946-48d4-be0d-5d6b2d8ec8be",
+      "source_checksum": "sha256:3017b2937a39c5b0db43218e80abab37b78c476521ae1f8db8c703936c33f234",
+      "source_version": "2026-12-12.1"
+    },
     {
       "provider_code": "orcarouter",
       "upstream_model_id": "google/gemini-3.5-flash",
@@ -69,7 +161,7 @@
       "source_kind": "official",
       "source_catalog_id": "d3108ed5-6339-4597-8f63-79d61a31a314",
       "source_checksum": "sha256:b2d48a240dd01c9a779ab9156b544022580d1e52c9f106176ddc91313792d8ad",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -133,7 +225,7 @@
       "source_kind": "official",
       "source_catalog_id": "67f48767-56df-49d9-9c64-60b6fa6c919c",
       "source_checksum": "sha256:51a20f6d8b0ddb7b724c8a4b365bc8973bee33e9463cde400dc732ee5cc7e2d4",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -197,7 +289,7 @@
       "source_kind": "official",
       "source_catalog_id": "b2e574e3-d35f-4591-8d3a-3c700128331e",
       "source_checksum": "sha256:ab4fdff124d40be31f679def9af12f52484a0c49ef13a247e8f858915c3a630c",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -261,7 +353,7 @@
       "source_kind": "official",
       "source_catalog_id": "c7303cfe-74e4-41e1-bb94-d62b7b80c9f2",
       "source_checksum": "sha256:de773f7d0454381ade98053672f9afcbbfc977a07a48ffc71c4d071ffd843fbf",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -325,7 +417,7 @@
       "source_kind": "official",
       "source_catalog_id": "9da295a6-76bd-4984-b42f-2284fb21c76c",
       "source_checksum": "sha256:379d58933deb4fb74668967c741455202ebc09b278edc9e29ec7106b8aba0076",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -417,7 +509,7 @@
       "source_kind": "official",
       "source_catalog_id": "e849df46-42c5-44fd-b595-0248aec1be34",
       "source_checksum": "sha256:8bd6ba52deaf65970b29ede49c34474ffeac575c29ae6463affdd53e809aef88",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -509,7 +601,7 @@
       "source_kind": "official",
       "source_catalog_id": "eaec49b1-bd86-4522-8271-d88fc9d68f84",
       "source_checksum": "sha256:02300303308a3554e08bb27f720fb2875a2c0c6494c46a2b030be376ffefba0b",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -601,7 +693,7 @@
       "source_kind": "official",
       "source_catalog_id": "303c29f7-517d-4bc7-ac10-4a20baba2bc0",
       "source_checksum": "sha256:69728e7fb5e45ed999037c08c29e066f3b7e505210fb53ed64c436a6f995c969",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -693,7 +785,7 @@
       "source_kind": "official",
       "source_catalog_id": "9a914a73-d788-456c-837b-c2d5f520bbfa",
       "source_checksum": "sha256:d813b940fb180f97773af673dd09bc7fd6bc765d7508d27ba7c242e94074d454",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -785,7 +877,7 @@
       "source_kind": "official",
       "source_catalog_id": "fd9c77be-51df-4379-a3d5-660a8cd9d000",
       "source_checksum": "sha256:3fd0cc9bb22ff41c5b9508ddc99f89b3bb095b01a7138fbd18c7f41827af619c",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -877,7 +969,7 @@
       "source_kind": "official",
       "source_catalog_id": "44a29acb-7ce2-465d-8f9c-e38372c988f0",
       "source_checksum": "sha256:2990760f572a4b302fd5edcb120ce31fc5a898e06171da19874ee1768f529488",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -969,7 +1061,7 @@
       "source_kind": "official",
       "source_catalog_id": "13887fb5-b415-4c6a-bba1-ceb6df197974",
       "source_checksum": "sha256:09080429b15e1ff6588c849af528ba069c8c67063129337d3bee8627641018f0",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -1061,7 +1153,7 @@
       "source_kind": "official",
       "source_catalog_id": "04b2752a-d720-4b16-9736-772765d5591c",
       "source_checksum": "sha256:14a2de73f91e6274ca594d4d647fb4f3da0cad0f0625ee7be9a3ee36b77b547f",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -1153,7 +1245,7 @@
       "source_kind": "official",
       "source_catalog_id": "ff55c9d6-55b8-49a3-8a52-f40ef3ed345b",
       "source_checksum": "sha256:eb435e642283703d9ded788483e94967e486247d307a82720710ac43339599ba",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -1245,7 +1337,7 @@
       "source_kind": "official",
       "source_catalog_id": "83a02286-c504-44e1-a059-cff0f2a5e2af",
       "source_checksum": "sha256:b2c663af73cac57bc2af705c765e1cc2da68e87b6c79c4098e8e77a907dc6bcb",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -1339,7 +1431,7 @@
       "source_kind": "official",
       "source_catalog_id": "848884c4-8696-4c7e-9cdf-56d21b39c0fc",
       "source_checksum": "sha256:246d6115b6624c489b520d5495b02bc71b1d73e363d116ebed5c2fca7bd1835e",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -1457,7 +1549,7 @@
       "source_kind": "official",
       "source_catalog_id": "59faa8be-dece-4ab9-9f6d-bb53958ad374",
       "source_checksum": "sha256:c107bd9bf090cfd1251acda6364ea2f9b53fc7615e14bad95f1cfbefa6698557",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -1521,7 +1613,7 @@
       "source_kind": "official",
       "source_catalog_id": "cc7f4598-9057-4462-9c8a-c9d1d1e508cc",
       "source_checksum": "sha256:add9fda55d3844b407e541a933bf1e58e85bf5d122ccc1be924e7d8df78ec5d5",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     },
     {
       "provider_code": "orcarouter",
@@ -1585,71 +1677,7 @@
       "source_kind": "official",
       "source_catalog_id": "7d4ee04f-f26f-4d7a-aa0f-1a5e907b3ecc",
       "source_checksum": "sha256:d398e0019c074feac5b7c907c70fc8247c5cfc1d9283c4d117706746c91dbd59",
-      "source_version": "2026-12-09.1"
-    },
-    {
-      "provider_code": "orcarouter",
-      "upstream_model_id": "qwen/qwen3.8-max",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "6",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.25",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "25900223-e070-4ceb-b5be-ac46c2a7e4b3",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "orcarouter",
-              "model": "qwen/qwen3.8-max",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "orcarouter",
-              "model": "qwen/qwen3.8-max",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "orcarouter",
-              "model": "qwen/qwen3.8-max",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "orcarouter",
-              "model": "qwen/qwen3.8-max",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "25900223-e070-4ceb-b5be-ac46c2a7e4b3",
-      "source_checksum": "sha256:103663d5bc5944fcd5d66eb535a0c82f04a1fbe81ab052ff9b0ff3b6e06d0843",
-      "source_version": "2026-12-09.1"
+      "source_version": "2026-12-12.1"
     }
   ]
 }
