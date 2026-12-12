@@ -96,6 +96,7 @@ fn legacy_fixture() -> PrivacyMaskingWorkspacePolicyDto {
         enabled: true,
         allowlist: vec!["untouched".into()],
         rules,
+        output_bindings: vec![],
         subject_bindings: vec![binding],
     }
 }
