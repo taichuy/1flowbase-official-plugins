@@ -204,7 +204,7 @@ test('AC-CAT-RUNTIME derives identity from publisher namespace and slot classifi
         plugin_id: 'acme.alpha', publisher_namespace: 'acme', manifest_locator: manifestLocators.get('alpha'), provider_code: 'alpha',
         plugin_type: 'model_provider', display_name: 'Alpha', latest_version: '1.0.0',
         minimum_host_version: '0.3.0', protocol: 'alpha', model_discovery_mode: 'hybrid',
-        slot_codes: ['data_source'], keywords: ['warehouse'], artifacts: [],
+        slot_codes: ['data_source'], required_permissions: ['service.execute'], keywords: ['warehouse'], artifacts: [],
       },
       {
         plugin_id: '1flowbase.beta', publisher_namespace: '1flowbase', manifest_locator: manifestLocators.get('beta'), provider_code: 'beta',
@@ -220,6 +220,8 @@ test('AC-CAT-RUNTIME derives identity from publisher namespace and slot classifi
     { id: 'runtime-extensions:1flowbase/beta', organization: '1flowbase', slot_codes: ['model_provider'] },
     { id: 'runtime-extensions:acme/alpha', organization: 'acme', slot_codes: ['data_source'] },
   ]);
+  assert.equal(entries[0].source.required_permissions, undefined);
+  assert.deepEqual(entries[1].source.required_permissions, ['service.execute']);
   assert.equal(entries[0].source.locator, manifestLocators.get('beta'));
   assert.equal(entries[1].source.locator, manifestLocators.get('alpha'));
   assert.equal(fs.existsSync(path.join(repoRoot, entries[0].source.locator)), true);
@@ -398,7 +400,12 @@ test('AC-CAT-1 source locators resolve independently from publisher-based runtim
           );
           assert.equal(entry.download_locator.artifacts.length, 6);
         } else if (entry.source.distribution_kind !== 'client_collector') {
-          assert.equal(entry.organization, '1flowbase');
+          const manifest = buildRegistryEntry({
+            pluginDir: path.dirname(path.join(repositoryRoot, entry.source.locator)),
+            providerCode: entry.artifact, version: entry.version, artifacts: [],
+          });
+          assert.equal(entry.organization, manifest.publisher_namespace, entry.id);
+          assert.equal(entry.id, `runtime-extensions:${manifest.publisher_namespace}/${entry.artifact}`);
         }
         continue;
       }

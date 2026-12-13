@@ -46,6 +46,42 @@ function readListField(content, fieldName) {
   return normalizeList(values);
 }
 
+// Display metadata only. The host verifies the packaged manifest for authorization.
+export function contributionPermissions(content) {
+  if (content.trimStart().startsWith('{')) {
+    const contributions = JSON.parse(content).managed?.module?.contributions ?? [];
+    return normalizeList(contributions.flatMap((item) => item.required_permissions ?? []));
+  }
+  // Match the managed module only; ignore comments and derive block depth from its keys.
+  const lines = content.split(/\r?\n/).map((line) => line.replace(/(?:^|\s+)#.*$/, '').trimEnd()).filter(Boolean);
+  const permissions = [];
+  const parents = [];
+  for (let i = 0; i < lines.length; i++) {
+    const text = lines[i].trimStart();
+    const depth = lines[i].length - text.length;
+    // A sequence marker can align with its parent key, unlike a sibling mapping.
+    const sequence = /^-(?:\s|$)/.test(text);
+    while (parents.length && (parents.at(-1).depth > depth ||
+      (parents.at(-1).depth === depth && !sequence))) parents.pop();
+    const field = text.match(/^(?:-\s+)?required_permissions:\s*(.*)$/);
+    if (field && parents.map(({ key }) => key).join('.') === 'managed.module.contributions') {
+      let list = field[1];
+      if (list.startsWith('[')) {
+        while (!list.endsWith(']') && i + 1 < lines.length) list += ' ' + lines[++i].trim();
+        if (!list.endsWith(']')) throw new Error('unterminated required_permissions');
+        permissions.push(...list.slice(1, -1).split(','));
+      } else if (!list) {
+        while (i + 1 < lines.length && lines[i + 1].search(/\S/) >= depth && /^\s*-\s/.test(lines[i + 1])) {
+          permissions.push(lines[++i].trim().slice(1));
+        }
+      }
+    } else if (text.endsWith(':')) {
+      parents.push({ depth, key: text.slice(0, -1) });
+    }
+  }
+  return normalizeList(permissions.map((value) => value.trim().replace(/^(['"])(.*)\1$/, '$2')));
+}
+
 function readRuntimeField(content, fieldName, fallback = '') {
   if (content.trimStart().startsWith('{')) {
     return String(JSON.parse(content).runtime?.[fieldName] ?? fallback);
@@ -324,6 +360,7 @@ export function buildRegistryEntry({ pluginDir, providerCode, version, artifacts
     manifest_locator: repositoryLocator(repositoryRoot, manifestPath),
     provider_code: providerCode,
     slot_codes: slotCodes,
+    required_permissions: contributionPermissions(manifest),
     keywords: readListField(manifest, 'keywords'),
     display_name:
       readField(providerYaml, 'display_name', '') ||

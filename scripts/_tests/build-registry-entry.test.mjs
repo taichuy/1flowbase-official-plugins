@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { buildRegistryEntry } from '../build-registry-entry.mjs';
+import { buildRegistryEntry, contributionPermissions } from '../build-registry-entry.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..');
 
@@ -21,16 +21,28 @@ test('published browser manifest builds a managed-service catalog entry without 
   assert.deepEqual(entry.slot_codes, []);
 });
 
+test('registry projects contribution permissions without inventing runtime slots', () => {
+  for (const [providerCode, permission] of [['privacy-masking', 'privacy.policy.sync'], ['wechat-chat-channels', 'notification.receive']]) {
+    const entry = buildRegistryEntry({
+      pluginDir: path.join(repoRoot, 'runtime-extensions/@taichuy', providerCode),
+      providerCode, version: '0.1.0', artifacts: [],
+    });
+    assert.equal(entry.required_permissions.filter((p) => p === permission).length, 1);
+    assert.deepEqual(entry.slot_codes, []);
+  }
+});
+
 test('managed-service JSON retains runtime identity without notification or authentication contributions', (t) => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'managed-service-registry-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   writeFileSync(path.join(root, 'manifest.yaml'), JSON.stringify({
     manifest_version: 2, plugin_id: 'browser', publisher_namespace: 'acme',
     consumption_kind: 'runtime_extension', slot_codes: [],
-    managed: { module: {} }, managed_service: { service_code: 'browser' },
+    managed: { module: { contributions: [{ required_permissions: ['service.execute'] }] } }, managed_service: { service_code: 'browser' },
     runtime: { protocol: 'stdio_json_multiplex_v1', entry: 'bin/browser' },
   }));
   const entry = buildRegistryEntry({ pluginDir: root, providerCode: 'browser', version: '1.0.0', repositoryRoot: root, artifacts: [] });
+  assert.deepEqual(entry.required_permissions, ['service.execute']);
   assert.equal(entry.plugin_id, 'acme.browser');
   assert.equal(entry.plugin_type, 'runtime_extension');
   assert.equal(entry.protocol, 'stdio_json_multiplex_v1');
@@ -417,4 +429,24 @@ test('Umami inline managed contributions register as a runtime extension', () =>
     providerCode: 'umami', version: '0.1.10', artifacts: [],
   });
   assert.equal(entry.plugin_type, 'runtime_extension');
+});
+
+test('display permissions follow the managed module through YAML comments and indentation', () => {
+  const yaml = `managed:
+    module:
+        contributions: # permissions
+            - contribution_id: redactor
+              required_permissions: ["privacy.policy.sync", service.execute] # inline
+            - contribution_id: more
+              required_permissions: # list
+                  - 'service.execute'
+                  - privacy.logs.read # audit
+    execution_bindings:
+        - required_permissions: [unrelated]
+`;
+  const expected = ['privacy.logs.read', 'privacy.policy.sync', 'service.execute'];
+  assert.deepEqual(contributionPermissions(yaml), expected);
+  // YAML permits a block sequence at the same indentation as its parent key.
+  assert.deepEqual(contributionPermissions(yaml.replace(/^ {12}/gm, '        ')), expected);
+  assert.deepEqual(contributionPermissions(yaml.replace(/^ {18}-/gm, '              -')), expected);
 });
