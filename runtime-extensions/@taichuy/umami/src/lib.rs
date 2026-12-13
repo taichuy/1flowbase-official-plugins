@@ -10,7 +10,13 @@ use std::{
     collections::HashMap,
     rc::{Rc, Weak},
 };
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, RwLock};
+
+#[derive(Default)]
+struct HostLocks {
+    access: RwLock<()>,
+    auth: Mutex<()>,
+}
 
 #[derive(Debug)]
 pub(crate) struct Failure(pub &'static str);
@@ -39,16 +45,16 @@ struct InvocationInput {
 /// Only locks live in the worker. Tokens belong exclusively to Host ephemeral storage.
 #[derive(Clone, Default)]
 pub struct Runtime {
-    locks: Rc<RefCell<HashMap<String, Weak<Mutex<()>>>>>,
+    locks: Rc<RefCell<HashMap<String, Weak<HostLocks>>>>,
 }
 impl Runtime {
-    fn host_lock(&self, key: &str) -> Rc<Mutex<()>> {
+    fn host_lock(&self, key: &str) -> Rc<HostLocks> {
         let mut locks = self.locks.borrow_mut();
         locks.retain(|_, value| value.strong_count() > 0);
         if let Some(lock) = locks.get(key).and_then(Weak::upgrade) {
             return lock;
         }
-        let lock = Rc::new(Mutex::new(()));
+        let lock = Rc::new(HostLocks::default());
         locks.insert(key.to_owned(), Rc::downgrade(&lock));
         lock
     }
@@ -68,10 +74,11 @@ impl Runtime {
                 .or_else(|| input.body.get("host_id").and_then(Value::as_str))
                 .unwrap_or("hosts");
             let lock = self.host_lock(key);
-            // Intentionally async: serialize same-host mutation/authentication and reread
-            // Host ephemeral storage after acquiring the lock to coalesce login attempts.
-            let _guard = lock.lock().await;
             let ctx = remote::Context::new(emitter);
+            if let Some(id) = request.input.handler.strip_prefix("upstream.") {
+                return remote::upstream(&ctx, id, input, &lock).await;
+            }
+            let _guard = lock.access.write().await;
             match request.input.handler.as_str() {
                 "hosts.list" => hosts::list(&ctx, input).await,
                 "hosts.create" => hosts::save(&ctx, input, false).await,
@@ -79,9 +86,6 @@ impl Runtime {
                 "hosts.delete" => hosts::delete(&ctx, input).await,
                 "hosts.test_draft" => hosts::test_draft(&ctx, input).await,
                 "hosts.test" => hosts::test(&ctx, input).await,
-                handler if handler.starts_with("upstream.") => {
-                    remote::upstream(&ctx, &handler[9..], input).await
-                }
                 _ => Err(Failure("invalid_input")),
             }
         }

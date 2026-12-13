@@ -58,15 +58,17 @@ impl Context {
             .await
             .map_err(|_| Failure("umami_storage_error"))
     }
-    async fn token(&self, host: &Host) -> Result<String> {
-        if let Some(token) = self
+    async fn cached_token(&self, host: &Host) -> Result<Option<String>> {
+        Ok(self
             .ephemeral
             .get(host.token_key())
             .await
             .map_err(|_| Failure("umami_storage_error"))?
             .and_then(|v| v.get("token").and_then(Value::as_str).map(str::to_owned))
-            .filter(|s| !s.is_empty())
-        {
+            .filter(|s| !s.is_empty()))
+    }
+    async fn token(&self, host: &Host) -> Result<String> {
+        if let Some(token) = self.cached_token(host).await? {
             return Ok(token);
         }
         self.renew(host).await
@@ -117,6 +119,55 @@ impl Context {
             .ok_or(Failure("umami_authentication_failed"))?;
         Ok(Login { token, user })
     }
+    async fn probe(&self, url: Url, token: &str) -> Option<Value> {
+        let response = self.request("GET", url, Some(token), None).await.ok()?;
+        if !(200..300).contains(&response.status) {
+            return None;
+        }
+        decode_json(&response).ok()
+    }
+
+    // Test only the first site. Do not return site identities or analytics from a connection operation.
+    pub async fn diagnostics(&self, host: &Host, login: Login) -> Value {
+        let mut result = json!({"success":true,"authenticated":true,"user":login.user,"report_status":"websites_failed"});
+        let Ok(url) = build_url(
+            &host.base_url,
+            "/api/websites",
+            &Value::Null,
+            &json!({"page":1,"pageSize":1}),
+        ) else {
+            return result;
+        };
+        let Some(list) = self.probe(url, &login.token).await else {
+            return result;
+        };
+        let (Some(count), Some(sites)) = (list["count"].as_u64(), list["data"].as_array()) else {
+            return result;
+        };
+        if (count == 0) != sites.is_empty() {
+            return result;
+        }
+        result["website_count"] = json!(count);
+        let Some(site) = sites.first() else {
+            result["report_status"] = json!("no_websites");
+            return result;
+        };
+        result["report_status"] = json!("stats_failed");
+        let Ok(now) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) else {
+            return result;
+        };
+        let day = std::time::Duration::from_secs(24 * 60 * 60);
+        let query = json!({"startAt":now.saturating_sub(day).as_millis(),"endAt":now.as_millis()});
+        let Ok(url) = build_url(&host.base_url, "/api/websites/{id}/stats", site, &query) else {
+            return result;
+        };
+        if let Some(stats) = self.probe(url, &login.token).await {
+            if stats["pageviews"].is_number() && stats["visitors"].is_number() {
+                result["report_status"] = json!("readable");
+            }
+        }
+        result
+    }
     async fn request(
         &self,
         method: &str,
@@ -127,7 +178,10 @@ impl Context {
         let origin = url.origin().ascii_serialization();
         let mut headers = BTreeMap::from([
             ("accept".into(), "application/json".into()),
-            ("user-agent".into(), "1flowbase-umami/0.1.0".into()),
+            (
+                "user-agent".into(),
+                concat!("1flowbase-umami/", env!("CARGO_PKG_VERSION")).into(),
+            ),
             ("origin".into(), origin.clone()),
             ("referer".into(), format!("{origin}/login")),
         ]);
@@ -230,7 +284,12 @@ struct Operation {
     path: String,
     auth: String,
 }
-pub(crate) async fn upstream(ctx: &Context, id: &str, input: Payload) -> Result<Value> {
+pub(super) async fn upstream(
+    ctx: &Context,
+    id: &str,
+    input: Payload,
+    locks: &crate::HostLocks,
+) -> Result<Value> {
     let operations: Vec<Operation> =
         serde_json::from_str(include_str!("../_assets/api/operations.json"))
             .map_err(|_| Failure("invalid_input"))?;
@@ -238,6 +297,12 @@ pub(crate) async fn upstream(ctx: &Context, id: &str, input: Payload) -> Result<
         .into_iter()
         .find(|op| op.operation_id == id)
         .ok_or(Failure("invalid_input"))?;
+    // Keep the host snapshot stable through egress, but share it across reads.
+    let (_read, _write) = if operation.method == "GET" {
+        (Some(locks.access.read().await), None)
+    } else {
+        (None, Some(locks.access.write().await))
+    };
     let host = store::get(ctx, required_string(&input.path, "host_id")?).await?;
     if !host.enabled {
         return Err(Failure("host_disabled"));
@@ -254,6 +319,7 @@ pub(crate) async fn upstream(ctx: &Context, id: &str, input: Payload) -> Result<
     let token = if operation.auth == "none" {
         None
     } else {
+        let _auth = locks.auth.lock().await;
         Some(ctx.token(&host).await?)
     };
     let mut response = ctx
@@ -261,20 +327,31 @@ pub(crate) async fn upstream(ctx: &Context, id: &str, input: Payload) -> Result<
         .await?;
     if response.status == 401 {
         if let Some(token) = token {
-            let verify_url = build_url(
-                &host.base_url,
-                "/api/auth/verify",
-                &Value::Null,
-                &Value::Null,
-            )?;
-            let verify = ctx.request("POST", verify_url, Some(&token), None).await?;
-            if (200..300).contains(&verify.status) {
-                return Err(Failure("umami_permission_denied"));
-            }
-            // Only an explicit authentication failure permits one login and replay.
-            if verify.status == 401 {
-                ctx.invalidate(&host).await?;
-                let new_token = ctx.renew(&host).await?;
+            let replacement = {
+                let _auth = locks.auth.lock().await;
+                // A sibling may have renewed while this GET was in flight.
+                match ctx.cached_token(&host).await? {
+                    Some(current) if current != token => Some(current),
+                    _ => {
+                        let verify_url = build_url(
+                            &host.base_url,
+                            "/api/auth/verify",
+                            &Value::Null,
+                            &Value::Null,
+                        )?;
+                        let verify = ctx.request("POST", verify_url, Some(&token), None).await?;
+                        match verify.status {
+                            200..=299 => return Err(Failure("umami_permission_denied")),
+                            401 => {
+                                ctx.invalidate(&host).await?;
+                                Some(ctx.renew(&host).await?)
+                            }
+                            _ => None,
+                        }
+                    }
+                }
+            };
+            if let Some(new_token) = replacement {
                 response = ctx
                     .request(&operation.method, url, Some(&new_token), body)
                     .await?;

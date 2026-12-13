@@ -62,14 +62,21 @@ fn draft(body: &Value, old: Option<&Host>) -> Result<Host> {
         credential_id: old.map(|h| h.credential_id.clone()).unwrap_or_default(),
     })
 }
-async fn password(ctx: &Context, body: &Value, old: Option<&Host>) -> Result<String> {
+async fn password(
+    ctx: &Context,
+    target: &Host,
+    body: &Value,
+    old: Option<&Host>,
+) -> Result<String> {
     if let Some(value) = body.get("password") {
         let value = value.as_str().ok_or(Failure("invalid_input"))?;
         if !value.is_empty() {
             return Ok(value.to_owned());
         }
     }
-    let host = old.ok_or(Failure("password_required"))?;
+    let host = old
+        .filter(|saved| saved.base_url == target.base_url)
+        .ok_or(Failure("password_required"))?;
     ctx.password(host).await
 }
 pub(crate) async fn save(ctx: &Context, input: Payload, update: bool) -> Result<Value> {
@@ -95,7 +102,7 @@ pub(crate) async fn save(ctx: &Context, input: Payload, update: bool) -> Result<
         return Err(Failure("invalid_input"));
     }
     if changed {
-        let password = password(ctx, &input.body, old.as_ref()).await?;
+        let password = password(ctx, &host, &input.body, old.as_ref()).await?;
         let login = ctx.login(&host, &password).await?;
         host.credential_id = format!("umami-{}", Uuid::new_v4());
         ctx.credentials
@@ -144,9 +151,9 @@ pub(crate) async fn test_draft(ctx: &Context, input: Payload) -> Result<Value> {
         None => None,
     };
     let host = draft(&input.body, old.as_ref())?;
-    let password = password(ctx, &input.body, old.as_ref()).await?;
+    let password = password(ctx, &host, &input.body, old.as_ref()).await?;
     let login = ctx.login(&host, &password).await?;
-    Ok(json!({"success":true,"authenticated":true,"user":login.user}))
+    Ok(ctx.diagnostics(&host, login).await)
 }
 pub(crate) async fn test(ctx: &Context, input: Payload) -> Result<Value> {
     let host = store::get(ctx, required_string(&input.path, "host_id")?).await?;
@@ -155,5 +162,5 @@ pub(crate) async fn test(ctx: &Context, input: Payload) -> Result<Value> {
     }
     let login = ctx.login(&host, &ctx.password(&host).await?).await?;
     ctx.cache(&host, &login.token).await?;
-    Ok(json!({"success":true,"authenticated":true,"user":login.user}))
+    Ok(ctx.diagnostics(&host, login).await)
 }

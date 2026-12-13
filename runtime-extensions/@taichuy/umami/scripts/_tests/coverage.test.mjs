@@ -112,3 +112,14 @@ test('connection password is write only and saved login does not accept or expos
 test('generated artifacts are deterministic and have no stale snapshots', () => {
   assert.equal(generate(pluginRoot, { check: true }).registered_operations, 208);
 });
+
+test('installed package, runtime lock, managed module and MCP bundle share the Cargo version', () => {
+  const read = file => fs.readFileSync(path.join(pluginRoot, file), 'utf8');
+  const version = read('Cargo.toml').match(/^version = "([^"]+)"/m)[1];
+  assert.equal(read('Cargo.lock').match(/^name = "umami"\nversion = "([^"]+)"/m)[1], version);
+  assert.ok(lines.includes(`version: ${version}`));
+  assert.equal(managed.module.module_version, version);
+  assert.equal(bundle.bundle_version, version);
+  assert.ok(lines.includes('icon: _assets/icon.svg'));
+  assert.ok(fs.statSync(path.join(pluginRoot, '_assets/icon.svg')).isFile());
+});

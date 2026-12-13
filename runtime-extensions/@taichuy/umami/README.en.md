@@ -4,12 +4,20 @@
 
 Manage shared Umami connections in 1flowbase, then use the registered HTTP interfaces or the dedicated MCP instance to operate Umami.
 
+## Reports and realtime
+
+Select the active visitor count to open Realtime. Add filters manually or from ranking rows. Switch ranking tabs and use View more to expand a breakdown. Choose a custom date range or click a monthly or daily bar to drill down; Back to range restores the previous interval.
+
+Open `/settings/umami` and use Manage connections to enable a host. Pick a website and date range, switch between hourly, daily and monthly buckets and filter via ranking rows. Dates use browser time; changes show differences from the prior period. Realtime ignores historical filters and refreshes every 10 seconds while mounted, distinguishing 5-minute active visitors from 30-minute activity.
+
+Report readers need `umami.hosts.list`, `umami.api.listWebsites` and relevant read permissions, not write access. Agents discover `hosts_list` → `list_websites` → `get_website_stats` on the single `umami` MCP instance registered at activation. It includes management tools; grant analytics accounts only the necessary read permissions.
+
 ## Setup
 
-1. Install and activate the plugin, then open **Umami** in Settings (`/settings/umami`). The Host must include `PluginEphemeralV1` and MCP support for whole request bodies.
+1. Install and activate the plugin, then open **Umami** in Settings (`/settings/umami`). The plugin request bridge must support `cache: no-store` for fresh reports. The Host must include `PluginEphemeralV1` and MCP support for whole request bodies.
 2. Create a connection with a name, base URL, username, and password. Use `https://analytics.example.com`, or include a deployment base path such as `https://example.com/analytics`. Do not enter the `/websites` page URL.
-3. Optionally test the draft before saving. Testing does not save the draft or password. The backend authenticates changed connection details independently when saving.
-4. Leave the password blank when editing to keep the saved password. Disabled connections cannot execute upstream operations. Updating or deleting a connection clears its temporary authentication.
+3. Testing checks login, the website list and the first site’s last 24 hours of stats (`report_status`). Empty lists or zero traffic do not prevent saving. Testing does not save the draft or password. The backend authenticates changed connection details independently when saving.
+4. Re-enter the password if the normalized URL changes, including the deployment path. Disabled connections cannot execute upstream operations. Updating or deleting a connection clears its temporary authentication.
 5. Connect your MCP client to the automatically created `umami` instance. Call `hosts_list` to obtain a `host_id`, then discover the operation groups.
 
 The settings page uses the Host DataTable, request bridge, and operation permissions. System root has access; other users need the corresponding current role permissions. Lists expose only whether a password is configured, never the password, credential identifier, or authentication token.
@@ -71,6 +79,6 @@ cargo test --locked
 
 Extraction never executes Umami route handlers. Routes and contracts must match individually. The date enum is extracted from source; callbacks used only for runtime timezone validation are not executed. Snapshots retain the version, commit, original routes, and source files. Every packaged MCP file has a SHA-256 digest. `ui/_tests/run.mjs` exercises the real page using existing Host frontend modules and local Chrome, without building the entire frontend.
 
-Use a temporary Cargo patch to the assembly SDK for local development; do not commit absolute paths. Production dependencies must pin a reachable Host revision containing the required capabilities. To release a new plugin version, update `version` in the generator and regenerate. Existing official-repository CI/release workflows verify platform release artifacts.
+Use a temporary Cargo patch to the assembly SDK for local development; do not commit absolute paths. Production dependencies must pin a reachable Host revision containing the required capabilities. To release a new plugin version, update `Cargo.toml` and `Cargo.lock` and regenerate. Existing official-repository CI/release workflows verify platform release artifacts.
 
 Upstream contract snapshots are derived from MIT-licensed Umami. Its license is included in `_assets/api/LICENSE.umami`. Plugin code uses the repository's Apache-2.0 license.

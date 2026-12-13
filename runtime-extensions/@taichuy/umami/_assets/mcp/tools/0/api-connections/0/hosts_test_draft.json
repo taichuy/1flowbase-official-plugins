@@ -2,7 +2,7 @@
   "tool_id": "plugin.umami.hosts_test_draft",
   "name": "hosts_test_draft",
   "short_description": "Test Umami connection draft",
-  "full_description": "Authenticate a draft without saving the connection or password. An existing host_id may supply the saved password.",
+  "full_description": "Authenticate a draft without saving the connection or password. Reuse credentials only for the same deployment URL. Check report_status for first-site stats access.",
   "execution_target": {
     "kind": "interface_wrapper",
     "interface_id": "umami.hosts.test_draft"
@@ -30,7 +30,7 @@
         "type": "string",
         "writeOnly": true,
         "format": "password",
-        "description": "Write-only credential. Omit when editing to retain the saved password."
+        "description": "Write-only credential. May be omitted only for the same deployment URL."
       },
       "host_id": {
         "type": "string",
@@ -96,13 +96,13 @@
         "name": "password",
         "field_type": "string",
         "parameter_type": "json_body",
-        "description": "Write-only credential. Omit when editing to retain the saved password.",
+        "description": "Write-only credential. May be omitted only for the same deployment URL.",
         "required": false,
         "schema": {
           "type": "string",
           "writeOnly": true,
           "format": "password",
-          "description": "Write-only credential. Omit when editing to retain the saved password."
+          "description": "Write-only credential. May be omitted only for the same deployment URL."
         }
       },
       {
@@ -167,7 +167,7 @@
           "path": "password"
         },
         "required": false,
-        "description": "Write-only credential. Omit when editing to retain the saved password."
+        "description": "Write-only credential. May be omitted only for the same deployment URL."
       },
       {
         "interface_param": "host_id",
@@ -186,6 +186,19 @@
     "properties": {
       "success": {
         "type": "boolean"
+      },
+      "report_status": {
+        "type": "string",
+        "enum": [
+          "websites_failed",
+          "no_websites",
+          "stats_failed",
+          "readable"
+        ]
+      },
+      "website_count": {
+        "type": "integer",
+        "minimum": 0
       },
       "authenticated": {
         "const": true

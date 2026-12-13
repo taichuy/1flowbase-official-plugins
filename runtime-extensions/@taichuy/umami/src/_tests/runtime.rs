@@ -16,6 +16,7 @@ struct HostSimulator {
     login_count: usize,
     verify_count: usize,
     upstream_count: usize,
+    probes: VecDeque<(u16, Value)>,
     statuses: VecDeque<u16>,
     verify_status: u16,
     two_factor: bool,
@@ -124,7 +125,10 @@ impl HostSimulator {
             MultiplexHostService::HttpEgressV1 => {
                 let url = request["url"].as_str().unwrap();
                 let origin = url::Url::parse(url).unwrap().origin().ascii_serialization();
-                assert_eq!(request["headers"]["user-agent"], "1flowbase-umami/0.1.0");
+                assert_eq!(
+                    request["headers"]["user-agent"],
+                    format!("1flowbase-umami/{}", env!("CARGO_PKG_VERSION"))
+                );
                 assert_eq!(request["headers"]["origin"], origin);
                 assert_eq!(request["headers"]["referer"], format!("{origin}/login"));
                 if matches!(
@@ -175,6 +179,12 @@ impl HostSimulator {
                         },
                         json!({"id":"u1"}),
                     )
+                } else if let Some((status, data)) = self.probes.pop_front() {
+                    assert!(request["headers"]["authorization"]
+                        .as_str()
+                        .unwrap()
+                        .starts_with("Bearer private-token-"));
+                    http(status, data)
                 } else {
                     self.upstream_count += 1;
                     http(
@@ -601,9 +611,21 @@ async fn concurrent_same_host_calls_singleflight_login_and_explicit_login_hides_
                 .await;
             }
             let mut complete = 0;
+            // Hold both initial GETs at the egress boundary, then expire their shared token.
+            sim.borrow_mut().statuses.extend([401, 401]);
+            let mut pending = Vec::new();
             while complete < 2 {
                 let mut line = String::new();
-                assert!(reader.read_line(&mut line).await.unwrap() > 0);
+                assert!(
+                    tokio::time::timeout(
+                        std::time::Duration::from_secs(2),
+                        reader.read_line(&mut line)
+                    )
+                    .await
+                    .expect("second read blocked behind first GET")
+                    .unwrap()
+                        > 0
+                );
                 let frame: MultiplexEnvelope<MultiplexWorkerMessage> =
                     serde_json::from_str(&line).unwrap();
                 match frame.message {
@@ -613,16 +635,23 @@ async fn concurrent_same_host_calls_singleflight_login_and_explicit_login_hides_
                         service,
                         request,
                     } => {
+                        let before = sim.borrow().upstream_count;
                         let response = sim.borrow_mut().callback(service, request);
-                        send(
-                            &mut write,
-                            MultiplexHostMessage::CallbackResult {
-                                call_id,
-                                callback_id,
-                                response,
-                            },
-                        )
-                        .await;
+                        let reply = MultiplexHostMessage::CallbackResult {
+                            call_id,
+                            callback_id,
+                            response,
+                        };
+                        if before < 2 && sim.borrow().upstream_count != before {
+                            pending.push(reply);
+                            if pending.len() == 2 {
+                                for reply in pending.drain(..) {
+                                    send(&mut write, reply).await;
+                                }
+                            }
+                        } else {
+                            send(&mut write, reply).await;
+                        }
                     }
                     MultiplexWorkerMessage::Response { response, .. } => {
                         assert_eq!(response["result"]["success"], true);
@@ -633,8 +662,8 @@ async fn concurrent_same_host_calls_singleflight_login_and_explicit_login_hides_
             }
             write.shutdown().await.unwrap();
             runner.await.unwrap().unwrap();
-            assert_eq!(sim.borrow().login_count, 2);
-            assert_eq!(sim.borrow().upstream_count, 2);
+            assert_eq!(sim.borrow().login_count, 3);
+            assert_eq!(sim.borrow().upstream_count, 4);
             let result = call(
                 sim.clone(),
                 invocation(
@@ -679,6 +708,80 @@ async fn egress_headers_follow_saved_origin_with_scheme_port_and_base_path() {
                     &format!("{}api/websites", base_url)
                 );
             }
+        })
+        .await;
+}
+#[tokio::test]
+async fn probe_reports_and_bind_password_to_deployment() {
+    tokio::task::LocalSet::new()
+        .run_until(async {
+            let sim = Rc::new(RefCell::new(HostSimulator::default()));
+            let id = create(sim.clone()).await;
+            let mut draft = body();
+            draft.as_object_mut().unwrap().remove("password");
+            for url in [
+                "https://other.example/base",
+                "https://analytics.example/other",
+            ] {
+                draft["base_url"] = json!(url);
+                let mut test = draft.clone();
+                test["host_id"] = json!(id);
+                for req in [
+                    invocation("hosts.test_draft", Value::Null, Value::Null, test),
+                    invocation(
+                        "hosts.update",
+                        json!({"host_id":id}),
+                        Value::Null,
+                        draft.clone(),
+                    ),
+                ] {
+                    assert_eq!(
+                        call(sim.clone(), req).await["error"]["code"],
+                        "password_required"
+                    );
+                }
+            }
+            assert_eq!(sim.borrow().observed_urls.len(), 1);
+            let sites = json!({"count":3,"data":[{"id":"site1"}]});
+            for (responses, status, count) in [
+                (vec![(403, json!({}))], "websites_failed", Value::Null),
+                (
+                    vec![(200, json!({"count":0,"data":[]}))],
+                    "no_websites",
+                    json!(0),
+                ),
+                (
+                    vec![(200, sites.clone()), (403, json!({}))],
+                    "stats_failed",
+                    json!(3),
+                ),
+                (
+                    vec![(200, sites), (200, json!({"pageviews":0,"visitors":0}))],
+                    "readable",
+                    json!(3),
+                ),
+            ] {
+                sim.borrow_mut().probes = responses.into();
+                let result = call(
+                    sim.clone(),
+                    invocation(
+                        "hosts.test",
+                        json!({"host_id":id}),
+                        Value::Null,
+                        Value::Null,
+                    ),
+                )
+                .await;
+                assert_eq!(result["report_status"], status);
+                assert_eq!(result["website_count"], count);
+                assert!(sim.borrow().probes.is_empty());
+            }
+            assert!(sim
+                .borrow()
+                .observed_urls
+                .last()
+                .unwrap()
+                .contains("/base/api/websites/site1/stats?"));
         })
         .await;
 }

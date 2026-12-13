@@ -2,7 +2,7 @@
   "tool_id": "plugin.umami.hosts_update",
   "name": "hosts_update",
   "short_description": "Update Umami connection",
-  "full_description": "Update a shared connection. Omit password to retain it. Changed connection details are authenticated before saving.",
+  "full_description": "Update a shared connection. Changing the deployment URL requires a password. Changed connection details are authenticated before saving.",
   "execution_target": {
     "kind": "interface_wrapper",
     "interface_id": "umami.hosts.update"
@@ -35,7 +35,7 @@
         "type": "string",
         "writeOnly": true,
         "format": "password",
-        "description": "Write-only credential. Omit when editing to retain the saved password."
+        "description": "Write-only credential. May be omitted only for the same deployment URL."
       }
     },
     "required": [
@@ -109,13 +109,13 @@
         "name": "password",
         "field_type": "string",
         "parameter_type": "json_body",
-        "description": "Write-only credential. Omit when editing to retain the saved password.",
+        "description": "Write-only credential. May be omitted only for the same deployment URL.",
         "required": false,
         "schema": {
           "type": "string",
           "writeOnly": true,
           "format": "password",
-          "description": "Write-only credential. Omit when editing to retain the saved password."
+          "description": "Write-only credential. May be omitted only for the same deployment URL."
         }
       }
     ],
@@ -178,7 +178,7 @@
           "path": "password"
         },
         "required": false,
-        "description": "Write-only credential. Omit when editing to retain the saved password."
+        "description": "Write-only credential. May be omitted only for the same deployment URL."
       }
     ]
   },

@@ -2,7 +2,7 @@
   "tool_id": "plugin.umami.hosts_test",
   "name": "hosts_test",
   "short_description": "Test saved Umami connection",
-  "full_description": "Authenticate the saved enabled connection and refresh its ephemeral session.",
+  "full_description": "Authenticate the saved enabled connection and refresh its ephemeral session. Check report_status for first-site stats access.",
   "execution_target": {
     "kind": "interface_wrapper",
     "interface_id": "umami.hosts.test"
@@ -54,6 +54,19 @@
     "properties": {
       "success": {
         "type": "boolean"
+      },
+      "report_status": {
+        "type": "string",
+        "enum": [
+          "websites_failed",
+          "no_websites",
+          "stats_failed",
+          "readable"
+        ]
+      },
+      "website_count": {
+        "type": "integer",
+        "minimum": 0
       },
       "authenticated": {
         "const": true

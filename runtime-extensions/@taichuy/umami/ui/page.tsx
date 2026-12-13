@@ -1,14 +1,26 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Button, Drawer, Dropdown, Form, Grid, Input, Modal, Space, Switch, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Empty, Pagination, Select, Spin, Tabs, theme, Drawer, Dropdown, Form, Grid, Input, Modal, Space, Switch, Tag, Typography } from 'antd';
 import { DataTable, DataTableColumnSettings, DataTableLayout, usePersistedDataTableConfiguration } from '@1flowbase/data-table';
-import { draftBody, hostsApi, type HostDraft, type HostList, type HostSummary } from './api';
+import { draftBody, hostsApi, type ConnectionCheck, type HostDraft, type HostList, type HostSummary } from './api';
 import { copy, errorText, type Copy } from './copy';
+import { Reports } from './reports';
 
 type Context = { ui: { locale?: string }; currentUser?: { isRoot?: boolean; permissions?: readonly string[] } };
 type Column = { key: string; title: string; width: number; dataIndex?: keyof HostSummary; sizing?: 'fill'; mobileRole?: 'title' | 'actions'; render?: (value: unknown, host: HostSummary) => React.ReactNode };
-type Feedback = { error?: string; notice?: keyof Copy };
+type Feedback = { error?: string; notice?: keyof Copy; check?: ConnectionCheck };
 
-export default function UmamiSettingsPage({ ctx }: { ctx: Context }) {
+function serviceAddress(value?: string) {
+  if (!value || !/^https?:\/\//i.test(value.trim())) return;
+  try {
+    const url = new URL(value.trim());
+    if (url.username || url.password || /[?#]/.test(url.href)) return;
+    const path = url.pathname.replace(/\/+$/, '');
+    const root = path.replace(/\/(?:login|api|websites(?:\/.*)?)$/i, '');
+    return { base: url.origin + path, suggestion: path !== root ? url.origin + root : undefined };
+  } catch { return; }
+}
+
+function Connections({ ctx }: { ctx: Context }) {
   const t = copy[ctx.ui.locale?.toLowerCase().startsWith('zh') ? 'zh' : 'en'];
   const can = (operation: string) => ctx.currentUser?.isRoot === true || ctx.currentUser?.permissions?.includes(`umami.hosts.${operation}`) === true;
   const canList = can('list');
@@ -19,6 +31,8 @@ export default function UmamiSettingsPage({ ctx }: { ctx: Context }) {
   const [search, setSearch] = useState('');
   const [searchDraft, setSearchDraft] = useState('');
   const [editing, setEditing] = useState<HostSummary>();
+  const address = serviceAddress(Form.useWatch('base_url', form));
+  const changedAddress = !!editing && !!address && address.base !== editing.base_url;
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState<HostSummary>();
   const [busy, setBusy] = useState(false);
@@ -37,8 +51,8 @@ export default function UmamiSettingsPage({ ctx }: { ctx: Context }) {
     const publish = draft ? setDraftFeedback : setFeedback;
     setBusy(true); publish({});
     try {
-      await action(active.signal);
-      if (mounted.current && !active.signal.aborted && (!draft || revision === draftRevision.current) && success) publish({ notice: success });
+      const result = await action(active.signal);
+      if (mounted.current && !active.signal.aborted && (!draft || revision === draftRevision.current) && success) publish(success === 'tested' ? { check: result as ConnectionCheck } : { notice: success });
     } catch (failure) {
       if (mounted.current && !active.signal.aborted && (!draft || revision === draftRevision.current)) {
         // Render only localized stable codes, never provider messages, response bodies, or credentials.
@@ -108,6 +122,11 @@ export default function UmamiSettingsPage({ ctx }: { ctx: Context }) {
   const configuration = usePersistedDataTableConfiguration({ columns, storageKey: '1flowbase.umami.hosts.columns.v1' });
   const feedbackView = (value: Feedback) => <div aria-live="polite" style={{ marginBlock: 12 }}>
     {value.error && <Alert type="error" showIcon message={errorText(value.error, t)} />}
+    {value.check && <Alert type={value.check.report_status === 'readable' ? 'success' : 'warning'} showIcon message={t.tested} description={<>
+      <div>{t.connected}</div>
+      {value.check.website_count !== undefined && <div>{t.sitesRead} {value.check.website_count}</div>}
+      <div>{t[value.check.report_status]}</div>
+    </>} />}
     {value.notice && <Alert type="success" showIcon message={t[value.notice]} />}
   </div>;
 
@@ -142,9 +161,14 @@ export default function UmamiSettingsPage({ ctx }: { ctx: Context }) {
         }, editing ? 'updated' : 'created');
       }}>
         <Form.Item name="name" label={t.name} rules={[{ required: true, whitespace: true, message: t.required }]}><Input autoComplete="off" /></Form.Item>
-        <Form.Item name="base_url" label={t.base_url} rules={[{ required: true, whitespace: true, message: t.required }]}><Input autoComplete="url" inputMode="url" /></Form.Item>
+        <Form.Item name="base_url" label={t.base_url} extra={<>
+          {t.urlHelp}
+          {address?.suggestion && <Alert style={{ marginTop: 8, overflowWrap: 'anywhere' }} type="warning" message={<>{t.suggest} {address.suggestion} <Button type="link" size="small" onClick={() => {
+            form.setFieldValue('base_url', address.suggestion); draftRevision.current++; setDraftFeedback({}); setFeedback({});
+          }}>{t.useUrl}</Button></>} />}
+        </>} rules={[{ required: true, whitespace: true, message: t.required }, { validator: (_, value) => !value?.trim() || serviceAddress(value) ? Promise.resolve() : Promise.reject(new Error(t.invalidUrl)) }]}><Input placeholder="https://umami.example.com" autoComplete="url" inputMode="url" /></Form.Item>
         <Form.Item name="username" label={t.username} rules={[{ required: true, whitespace: true, message: t.required }]}><Input autoComplete="off" /></Form.Item>
-        <Form.Item name="password" label={t.password} extra={editing ? t.passwordHelp : t.passwordCreateHelp} rules={editing ? [] : [{ required: true, message: t.passwordRequired }]}><Input.Password autoComplete="new-password" /></Form.Item>
+        <Form.Item name="password" label={t.password} dependencies={['base_url']} extra={changedAddress ? t.reenter : editing ? t.passwordHelp : t.passwordCreateHelp} rules={editing && !changedAddress ? [] : [{ required: true, message: t.passwordRequired }]}><Input.Password autoComplete="new-password" /></Form.Item>
         <Form.Item name="enabled" label={t.status} valuePropName="checked"><Switch aria-label={t.status} checkedChildren={t.enabled} unCheckedChildren={t.disabled} /></Form.Item>
         <Space wrap><Button type="primary" htmlType="submit" aria-label={t.save} loading={busy} disabled={!can(editing ? 'update' : 'create')} style={touchStyle}>{t.save}</Button>
           {can('test_draft') && <Button disabled={busy} style={touchStyle} onClick={() => void testDraft()}>{t.testDraft}</Button>}
@@ -164,5 +188,20 @@ export default function UmamiSettingsPage({ ctx }: { ctx: Context }) {
       <Typography.Paragraph strong>{deleting?.name}</Typography.Paragraph><Typography.Paragraph>{t.deleteHelp}</Typography.Paragraph>
       {deleting && feedbackView(feedback)}
     </Modal>
+  </section>;
+}
+
+
+export default function UmamiSettingsPage({ ctx }: { ctx: Context }) {
+  const [manage, setManage] = useState(false);
+  const zh = ctx.ui.locale?.toLowerCase().startsWith('zh');
+  const can = (id: string) => ctx.currentUser?.isRoot || ctx.currentUser?.permissions?.includes(id);
+  if (!can('umami.hosts.list') || !can('umami.api.listWebsites')) return <Connections ctx={ctx} />;
+  return <section style={{ padding: 16, minWidth: 0, height: '100%', overflow: 'auto', boxSizing: 'border-box' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <Typography.Title level={4} style={{ margin: 0 }}>Umami</Typography.Title>
+      <Button onClick={() => setManage(!manage)}>{manage ? (zh ? '返回报表' : 'Back to reports') : (zh ? '连接管理' : 'Manage connections')}</Button>
+    </div>
+    {manage ? <Connections ctx={ctx} /> : <Reports ctx={ctx} manage={() => setManage(true)} />}
   </section>;
 }
