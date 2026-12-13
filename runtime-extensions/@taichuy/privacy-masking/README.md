@@ -10,6 +10,12 @@
 
 从 0.1.4 起，插件通过通用 PluginData v1 管理设置、自定义规则与已修改的内置规则、主体绑定及规则选择，宿主只接收完整策略用于执行。只读操作可直接展示非空的旧 `workspace_config.policy_json`，不申请写权限；首次进入编辑写操作或重试发布时在工作区锁下迁移。校验后在同一事务标记迁移完成并清除旧文档，不自动发布；空白工作区也不会自动发布默认策略。新设置写入 `workspace_settings`；旧 `workspace_config` 为回退保留（旧字段为 NOT NULL），正常编辑不写入它。
 
+## 采集日志脱敏（`agent_logs`）
+
+`GET …/subjects` 的 `agent_logs` 返回已有绑定，`GET …/subjects?view=candidates` 返回未绑定项（`binding: null`）。在 `…/subjects/agent_logs/{subject_id}` 使用 `PUT` 保存或 `DELETE` 删除绑定。`all` 表示全部采集来源。日志只做单向脱敏，`restore_output` 始终为 `false`。
+
+所有采集来源共用一个全局主体。请先将宿主升级到支持 `agent_logs` 采集脱敏的构建，再安装本版本。历史日志不变。
+
 ## 打包与安装（Linux x86-64）
 
 将插件仓库与匹配版本的宿主仓库相邻检出。宿主目录须命名为 `1flowbase`，以便 Cargo 解析相对路径。准备 Rust（含 `x86_64-unknown-linux-gnu` target）、Node.js 和 `tar`。在本插件目录 `runtime-extensions/@taichuy/privacy-masking` 执行：
@@ -28,7 +34,7 @@ sha256sum "$out/1flowbase@privacy-masking@0.1.4@linux-amd64.1flowbasepkg"
 1. 使用有安装权限的账户进入 **设置 → 扩展中心**，上传 `.1flowbasepkg`。上述命令产出未签名的开发包；仅在隔离验证环境按宿主给出的风险提示确认，正式部署应使用可信签名包。**同族升级上传可能切换当前版本；先确认下文的切换条件。**
 2. 由 **Root** 在扩展中心对该安装版本显式启用，并审核和授权相应托管贡献：`privacy.subjects.read`（读取主体、内置规则和调用上下文）、`privacy.policy.sync`（同步策略及预览）、`privacy.logs.read`（读取审计日志）。同时按清单授权该贡献的基础权限：`service.execute`，以及适用的 `plugin_data.owned.read` 或 `plugin_data.owned.write`（写授权已含读）。启用后进入 **设置 → 隐私脱敏**，确认当前工作区正确。
 
-## 双主体验证
+## 模型与 Agent-Flow 主体验证
 
 1. 使用测试工作区、测试模型实例和回显型测试供应商。开启脱敏，启用邮箱内置规则；先用规则页的 **在线试一试** 检查合成测试地址 `privacy-check@acme-corp.org` 会被换成占位符，不需要使用真实凭证。内置邮箱规则会自动放行 RFC 2606 保留的 `example.com`、`example.net`、`example.org` 和以 `.example`、`.test`、`.invalid`、`.localhost` 结尾的域名，因此不要用这些域名验证脱敏。
 2. 在 **脱敏主体 → 模型实例** 选择该模型实例并开启脱敏，确认 **双向还原** 默认开启。用同一测试地址直接调用该实例，确认外部请求只携带占位符，回显的占位符在用户侧还原为测试值。
@@ -36,7 +42,7 @@ sha256sum "$out/1flowbase@privacy-masking@0.1.4@linux-amd64.1flowbasepkg"
 
 ## 停用、撤权与回滚
 
-- Root 停用安装或撤销 `privacy.policy.sync` 后，宿主清除该安装发布的运行策略；新调用应立即停止应用该策略，无需重启或等待缓存过期。撤销 `privacy.subjects.read` 或 `privacy.logs.read` 会立即拒绝受该权限保护的操作，不等同于清除已发布策略。重新启用时重新核对授权，在目标工作区显式保存配置以发布新的策略，再重复双主体验证。
+- Root 停用安装或撤销 `privacy.policy.sync` 后，宿主清除该安装发布的运行策略；新调用应立即停止应用该策略，无需重启或等待缓存过期。撤销 `privacy.subjects.read` 或 `privacy.logs.read` 会立即拒绝受该权限保护的操作，不等同于清除已发布策略。重新启用时重新核对授权，在目标工作区显式保存配置以发布新的策略，再重复模型与 Agent-Flow 主体验证。
 - 保存配置先提交插件数据并递增 `revision`，再同步宿主。同步失败或无法确认 `published_revision` 时，页面显示「已保存，未生效」，可按「重试发布」；无需重填。收到同步失败并不代表编辑已回滚。工作区锁只串行化同一 Linux 网络命名空间内的插件进程，不是分布式锁。关联切换使用 revision 指针与事务 Upsert，不依赖 SQL 复合 unique 或外键。
 
 ### 管理操作：导入与回退

@@ -1,11 +1,11 @@
 manifest_version: 2
 schema_version: 1flowbase.plugin.manifest/v2
 plugin_id: privacy-masking
-version: 0.1.9
+version: 0.1.10
 publisher_namespace: 1flowbase
 vendor: 1flowbase
 display_name: Privacy Masking
-description: Configurable privacy redaction rules, model instance and agent-flow subject bindings, bidirectional placeholder restoration, and zero-plaintext audit logs.
+description: Configurable privacy redaction rules, model instance, agent-flow and global agent log bindings, bidirectional placeholder restoration, and zero-plaintext audit logs.
 icon: _assets/icon.svg
 source_kind: official_registry
 trust_level: verified_official
@@ -14,7 +14,7 @@ execution_mode: process_per_call
 slot_codes: []
 binding_targets: [system]
 selection_mode: assignment_then_select
-minimum_host_version: 0.6.8
+minimum_host_version: 0.6.13
 contract_version: 1flowbase.extension-bus/v1
 permissions:
   network: none
@@ -88,7 +88,7 @@ managed:
   module:
     bus_version: v1
     module_id: privacy-masking
-    module_version: 0.1.9
+    module_version: 0.1.10
     module_kind: runtime
     contributions:
       - contribution_id: privacy-masking.state_get
@@ -326,14 +326,14 @@ managed_service:
       summary: List masking bindings or unbound candidates
       description: Return saved workspace masking bindings by default, including disabled bindings. Use view=candidates to return only unbound workspace objects.
       input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{"view":{"type":"string","enum":["candidates"]}},"additionalProperties":false},"body":{"type":"object","properties":{},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
-      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"model_provider_instances":{"type":"array","items":{"type":"object"}},"agent_flows":{"type":"array","items":{"type":"object"}}},"required":["success"],"additionalProperties":false}
+      output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"model_provider_instances":{"type":"array","items":{"type":"object"}},"agent_flows":{"type":"array","items":{"type":"object"}},"agent_logs":{"type":"array","items":{"type":"object","properties":{"subject_id":{"type":"string"},"name":{"type":"string"},"binding":{"anyOf":[{"type":"object"},{"type":"null"}]}},"required":["subject_id","name","binding"],"additionalProperties":false}}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.subject_binding_upsert
       contribution_id: privacy-masking.subject_binding_upsert
       method: PUT
       path: /api/console/managed-services/privacy-masking/subjects/{subject_kind}/{subject_id}
       summary: Upsert subject masking binding
-      description: Enable or configure privacy masking for a model provider instance or agent-flow and synchronize to the host kernel. Use create_only to reject overwriting an existing binding.
-      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{"subject_kind":{"type":"string","enum":["model_provider_instance","agent_flow"]},"subject_id":{"type":"string","minLength":1}},"required":["subject_kind","subject_id"],"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"create_only":{"type":"boolean"},"subject_name":{"type":"string"},"enabled":{"type":"boolean"},"restore_output":{"type":"boolean"},"rule_mode":{"type":"string","enum":["all_enabled","selected_rules"]},"rule_ids":{"type":"array","items":{"type":"string"}}},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
+      description: Enable or configure privacy masking for a model provider instance, agent-flow or one-way agent log subject and synchronize to the host kernel. Use create_only to reject overwriting an existing binding.
+      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{"subject_kind":{"type":"string","enum":["model_provider_instance","agent_flow","agent_logs"]},"subject_id":{"type":"string","minLength":1}},"required":["subject_kind","subject_id"],"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"create_only":{"type":"boolean"},"subject_name":{"type":"string"},"enabled":{"type":"boolean"},"restore_output":{"type":"boolean"},"rule_mode":{"type":"string","enum":["all_enabled","selected_rules"]},"rule_ids":{"type":"array","items":{"type":"string"}}},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
       output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"binding":{"type":"object"},"sync":{"anyOf":[{"type":"object"},{"type":"null"}]},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.subject_binding_delete
       contribution_id: privacy-masking.subject_binding_delete
@@ -341,7 +341,7 @@ managed_service:
       path: /api/console/managed-services/privacy-masking/subjects/{subject_kind}/{subject_id}
       summary: Delete subject masking binding
       description: Remove a subject's privacy masking binding and synchronize to the host kernel.
-      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{"subject_kind":{"type":"string","enum":["model_provider_instance","agent_flow"]},"subject_id":{"type":"string","minLength":1}},"required":["subject_kind","subject_id"],"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
+      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{"subject_kind":{"type":"string","enum":["model_provider_instance","agent_flow","agent_logs"]},"subject_id":{"type":"string","minLength":1}},"required":["subject_kind","subject_id"],"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
       output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"sync":{"anyOf":[{"type":"object"},{"type":"null"}]},"publication":{"type":"object","properties":{"saved":{"type":"boolean"},"pending":{"type":"boolean"},"revision":{"type":"integer"},"published_revision":{"type":"integer"},"error_code":{"type":"string"}},"required":["saved","pending","revision","published_revision"],"additionalProperties":false}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.logs_query
       contribution_id: privacy-masking.logs_query
@@ -349,7 +349,7 @@ managed_service:
       path: /api/console/managed-services/privacy-masking/logs/query
       summary: Query privacy masking audit logs
       description: Query structured zero-plaintext privacy masking audit logs for the current workspace with keyset pagination.
-      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"subject_kind":{"anyOf":[{"type":"string","enum":["model_provider_instance","agent_flow"]},{"type":"null"}]},"subject_id":{"anyOf":[{"type":"string"},{"type":"null"}]},"placeholder_kind":{"anyOf":[{"type":"string"},{"type":"null"}]},"rule_id":{"anyOf":[{"type":"string"},{"type":"null"}]},"flow_run_id":{"anyOf":[{"type":"string"},{"type":"null"}]},"limit":{"anyOf":[{"type":"integer","minimum":1,"maximum":200},{"type":"null"}]},"cursor":{"anyOf":[{"type":"string"},{"type":"null"}]}},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
+      input_schema: {"type":"object","properties":{"path":{"type":"object","properties":{},"additionalProperties":false},"query":{"type":"object","properties":{},"additionalProperties":false},"body":{"type":"object","properties":{"subject_kind":{"anyOf":[{"type":"string","enum":["model_provider_instance","agent_flow","agent_logs"]},{"type":"null"}]},"subject_id":{"anyOf":[{"type":"string"},{"type":"null"}]},"placeholder_kind":{"anyOf":[{"type":"string"},{"type":"null"}]},"rule_id":{"anyOf":[{"type":"string"},{"type":"null"}]},"flow_run_id":{"anyOf":[{"type":"string"},{"type":"null"}]},"limit":{"anyOf":[{"type":"integer","minimum":1,"maximum":200},{"type":"null"}]},"cursor":{"anyOf":[{"type":"string"},{"type":"null"}]}},"additionalProperties":false}},"required":["path","query","body"],"additionalProperties":false}
       output_schema: {"type":"object","properties":{"success":{"type":"boolean"},"error":{"type":"object"},"items":{"type":"array","items":{"type":"object"}},"next_cursor":{"anyOf":[{"type":"string"},{"type":"null"}]}},"required":["success"],"additionalProperties":false}
     - interface_id: privacy-masking.publish_retry
       contribution_id: privacy-masking.publish_retry

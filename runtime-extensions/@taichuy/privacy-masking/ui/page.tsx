@@ -10,7 +10,7 @@ import {
 } from '@1flowbase/data-table';
 import { request } from '@1flowbase/plugin-settings';
 
-type SubjectKind = 'model_provider_instance' | 'agent_flow';
+type SubjectKind = 'model_provider_instance' | 'agent_flow' | 'agent_logs';
 type SubjectFilter = SubjectKind;
 type RuleKind = 'builtin' | 'custom_regex';
 type RuleMode = 'all_enabled' | 'selected_rules';
@@ -46,6 +46,9 @@ interface ModelInstanceSubject {
 interface AgentFlowSubject {
   application_id: string; name: string; status: string | null; binding: SubjectBinding | null;
 }
+interface AgentLogSubject {
+  subject_id: string; name: string; binding: SubjectBinding | null;
+}
 interface UnifiedSubjectRow {
   subject_kind: SubjectKind; subject_id: string; name: string;
   metaText: string; statusTag?: { label: string; color: string }; binding: SubjectBinding | null;
@@ -78,7 +81,7 @@ interface StateResponse extends PublicationResponse {
   rules?: MaskingRule[]; builtin_catalog?: BuiltinDescriptor[]; subject_bindings?: SubjectBinding[];
 }
 interface SubjectsResponse extends ApiEnvelope {
-  model_provider_instances?: ModelInstanceSubject[]; agent_flows?: AgentFlowSubject[];
+  model_provider_instances?: ModelInstanceSubject[]; agent_flows?: AgentFlowSubject[]; agent_logs?: AgentLogSubject[];
 }
 interface LogsResponse extends ApiEnvelope { items?: LogEntry[]; next_cursor?: string | null; }
 interface PreviewResponse extends ApiEnvelope {
@@ -129,6 +132,8 @@ const COPY = {
     previewRestoredLabel: '双向还原结果（返回给用户）', previewHitsTitle: '命中明细',
     previewNoHits: '未命中任何已启用规则',
     subjectModelInstances: '模型实例', subjectAgentFlows: 'Agent-Flow',
+    subjectAgentLogs: 'Agent 日志采集', allSources: '全部来源', oneWay: '仅脱敏，不还原',
+    agentLogsHint: '所有来源统一使用此规则。仅对今后采集的日志单向脱敏，不支持还原，不修改历史日志。',
     colSubjectName: '主体', colMaskingSwitch: '脱敏开关', colRestoreSwitch: '双向还原', colRuleScope: '生效规则',
     restoreOnTip: '开启：输出自动还原并正常入库；关闭：保留占位符脱敏入库',
     restoreOn: '双向还原', restoreOff: '脱敏入库',
@@ -165,6 +170,7 @@ const COPY = {
       builtin_rule_cannot_delete: '内置规则不支持删除，可通过开关停用。',
       privacy_rule_fields_required: '请填写完整的规则名称、占位符类型与正则表达式。',
       privacy_policy_revision_conflict: '配置已被其他操作更新，请刷新后重试。',
+      privacy_agent_logs_rules_required: '请至少选择一条采集脱敏规则。',
       privacy_subject_binding_exists: '该主体已有脱敏绑定，请关闭后刷新列表。',
       privacy_masking_invalid_uuid: 'Flow Run ID 需为有效的 UUID 格式。',
       default: '操作失败，请检查配置后重试。',
@@ -207,6 +213,8 @@ const COPY = {
     previewRestoredLabel: 'Restored Output (Returned to User)', previewHitsTitle: 'Matched Rules',
     previewNoHits: 'No enabled rules matched',
     subjectModelInstances: 'Model Instances', subjectAgentFlows: 'Agent-Flows',
+    subjectAgentLogs: 'Agent log collection', allSources: 'All sources', oneWay: 'One-way masking',
+    agentLogsHint: 'One policy covers all sources. Only newly collected logs are masked. Masking is irreversible and historical logs stay unchanged.',
     colSubjectName: 'Subject', colMaskingSwitch: 'Masking', colRestoreSwitch: 'Restore Output', colRuleScope: 'Rule Scope',
     restoreOnTip: 'ON: auto-restore streams & DB persistence; OFF: keep masked placeholders in DB',
     restoreOn: 'Bidirectional', restoreOff: 'Masked Storage',
@@ -243,6 +251,7 @@ const COPY = {
       builtin_rule_cannot_delete: 'Built-in rules cannot be deleted; disable the toggle instead.',
       privacy_rule_fields_required: 'Rule name, placeholder kind, and pattern are required.',
       privacy_policy_revision_conflict: 'The configuration was updated. Refresh and try again.',
+      privacy_agent_logs_rules_required: 'Select at least one collection rule.',
       privacy_subject_binding_exists: 'This subject already has a masking binding. Close and refresh the list.',
       privacy_masking_invalid_uuid: 'Flow Run ID must be a valid UUID.',
       default: 'Operation failed. Please check your input and try again.',
@@ -258,8 +267,27 @@ function formatTimestamp(raw: string): string {
   return Number.isNaN(date.getTime()) ? raw : date.toLocaleString();
 }
 
-function subjectRowsFor(kind: SubjectKind | 'all', models: ModelInstanceSubject[], flows: AgentFlowSubject[], unavailable: string): UnifiedSubjectRow[] {
-  if (kind === 'all') return [...subjectRowsFor('model_provider_instance', models, flows, unavailable), ...subjectRowsFor('agent_flow', models, flows, unavailable)];
+function agentLogSubjects(available: AgentLogSubject[] = [], saved: AgentLogSubject[] = []): AgentLogSubject[] {
+  const global = saved.find(log => log.subject_id === 'all') ?? available.find(log => log.subject_id === 'all');
+  return global ? [global] : [];
+}
+
+type SubjectPatch = Partial<Pick<SubjectBinding, 'enabled' | 'restore_output' | 'rule_mode' | 'rule_ids'>>;
+function subjectPayload(row: UnifiedSubjectRow, patch: SubjectPatch) {
+  return {
+    subject_name: row.name,
+    ...(!row.binding && { create_only: true, restore_output: true, rule_mode: 'all_enabled', rule_ids: [] }),
+    ...patch,
+    ...(row.subject_kind === 'agent_logs' && { restore_output: false }),
+  };
+}
+
+function subjectRowsFor(kind: SubjectKind, models: ModelInstanceSubject[], flows: AgentFlowSubject[], logs: AgentLogSubject[],
+  { unavailableSubject: unavailable, allSources }: Pick<typeof COPY.zh | typeof COPY.en, 'unavailableSubject' | 'allSources'>): UnifiedSubjectRow[] {
+  if (kind === 'agent_logs') return logs.map(log => ({
+    ...log, subject_kind: kind, name: log.subject_id === 'all' ? allSources : log.name,
+    metaText: '',
+  }));
   return kind === 'model_provider_instance' ? models.map((m) => ({
     subject_kind: kind, subject_id: m.instance_id, name: m.display_name, binding: m.binding,
     metaText: !m.provider_code ? unavailable : [m.provider_code, m.protocol].filter((part, index) =>
@@ -309,7 +337,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
   const [previewRestore, setPreviewRestore] = useState(true);
   const [previewResult, setPreviewResult] = useState<PreviewResult | null>(null);
 
-  const kinds = { model_provider_instance: t.subjectModelInstances, agent_flow: t.subjectAgentFlows };
+  const kinds = { model_provider_instance: t.subjectModelInstances, agent_flow: t.subjectAgentFlows, agent_logs: t.subjectAgentLogs };
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -319,6 +347,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
   const [subjectsPage, setSubjectsPage] = useState(1);
   const [subjectsPageSize, setSubjectsPageSize] = useState(20);
   const [modelInstances, setModelInstances] = useState<ModelInstanceSubject[]>([]);
+  const [agentLogs, setAgentLogs] = useState<AgentLogSubject[]>([]);
   const [agentFlows, setAgentFlows] = useState<AgentFlowSubject[]>([]);
   const [subjectsLoaded, setSubjectsLoaded] = useState(false);
   const [subjectDrawer, setSubjectDrawer] = useState<UnifiedSubjectRow | null>(null);
@@ -387,6 +416,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
       const flows = [...available.agent_flows ?? [], ...saved.agent_flows ?? []];
       setModelInstances([...new Map(models.map(m => [m.instance_id, m])).values()]);
       setAgentFlows([...new Map(flows.map(f => [f.application_id, f])).values()]);
+      setAgentLogs(agentLogSubjects(available.agent_logs, saved.agent_logs));
       setSubjectsLoaded(true);
     } catch (err) { setErrorMessage(explainError(err)); }
     finally { setLoading(false); }
@@ -522,18 +552,14 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
     finally { setBusyKey(null); }
   };
 
-  const updateSubjects = async (rows: UnifiedSubjectRow[], patch: Partial<Pick<SubjectBinding, 'enabled' | 'restore_output' | 'rule_mode' | 'rule_ids'>>) => {
+  const updateSubjects = async (rows: UnifiedSubjectRow[], patch: SubjectPatch) => {
     setBusyKey(`subj:${rows[0].subject_kind}:${rows[0].subject_id}`);
     setErrorMessage(null);
     let saved = 0;
     try {
       for (const row of rows) {
         const resp = await callApi<PublicationResponse>(
-          `subjects/${encodeURIComponent(row.subject_kind)}/${encodeURIComponent(row.subject_id)}`, 'PUT', {
-            subject_name: row.name,
-            ...(!row.binding && { create_only: true, restore_output: true, rule_mode: 'all_enabled', rule_ids: [] }),
-            ...patch,
-          });
+          `subjects/${encodeURIComponent(row.subject_kind)}/${encodeURIComponent(row.subject_id)}`, 'PUT', subjectPayload(row, patch));
         saved++;
         if (saved === rows.length) applyPublication(resp.publication, resp.sync);
         else setPublication(resp.publication);
@@ -551,7 +577,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
     setErrorMessage(null); setSubjectDrawer(row);
     subjectForm.setFieldsValue({
       enabled: row.binding?.enabled ?? true,
-      restore_output: row.binding?.restore_output ?? true,
+      restore_output: row.subject_kind !== 'agent_logs' && (row.binding?.restore_output ?? true),
       rule_mode: row.binding?.rule_mode ?? 'all_enabled',
       rule_ids: row.binding?.rule_ids ?? [],
     });
@@ -637,7 +663,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
   );
 
   const resetSelection = () => { setSubjectsPage(1); setSelectedIds([]); };
-  const rows = subjectRowsFor(subjectFilter, modelInstances, agentFlows, t.unavailableSubject);
+  const rows = subjectRowsFor(subjectFilter, modelInstances, agentFlows, agentLogs, t);
   const subjectRows = rows.filter(row => {
     const binding = row.binding;
     const state = !binding ? 'new' : binding.enabled ? 'on' : 'off';
@@ -660,7 +686,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
     }
     closeEditor();
   };
-  const objectsForCreate = !createKind ? [] : subjectRowsFor(createKind, modelInstances, agentFlows, t.unavailableSubject);
+  const objectsForCreate = !createKind ? [] : subjectRowsFor(createKind, modelInstances, agentFlows, agentLogs, t);
   const candidates = objectsForCreate.filter(row => !row.binding);
   const selectCandidate = (id: string) => {
     const row = candidates.find(item => item.subject_id === id);
@@ -845,6 +871,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
       width: 175,
       minWidth: 150,
       render: (_value, rec) => {
+        if (rec.subject_kind === 'agent_logs') return <Typography.Text type="secondary">{t.oneWay}</Typography.Text>;
         if (!rec.binding) return '—';
         const restoreOn = rec.binding.restore_output;
         return (
@@ -918,7 +945,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
               {rec.subject_name}
             </Typography.Text>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {rec.subject_kind === 'agent_flow' ? t.subjectAgentFlows : t.subjectModelInstances}
+              {kinds[rec.subject_kind]}
             </Typography.Text>
           </Flex>
           <Typography.Text type="secondary" ellipsis style={{ display: 'block', marginTop: 4, fontSize: 13, lineHeight: '20px' }}>
@@ -1216,6 +1243,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
                     </Button>
                   ))}
                 </Flex>
+                {subjectFilter === 'agent_logs' && <Alert type="info" showIcon title={t.agentLogsHint} style={{ marginBottom: 12 }} />}
                 <DataTableLayout>
                   <DataTable
                     columns={subjectColumns}
@@ -1477,11 +1505,13 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
             {!candidates.length ? <Alert type="info" title={objectsForCreate.length ? t.allConfigured : t.noneAvailable} /> :
               <Select key={createKind} aria-label={t.pickSubject} placeholder={t.searchTargets}
                 showSearch={{ optionFilterProp: 'label' }} value={subjectDrawer?.subject_id}
-                options={candidates.map(row => ({ value: row.subject_id, label: `${row.name} · ${row.subject_id}` }))}
+                options={candidates.map(row => ({ value: row.subject_id, label: row.subject_kind === 'agent_logs' ? row.name : `${row.name} · ${row.subject_id}` }))}
                 onChange={selectCandidate} />}
           </Form.Item>
         </Form> : <Typography.Paragraph strong>{batch ? chosen.map(r => r.name).join(' · ') : subjectDrawer?.name}</Typography.Paragraph>}
-        {batch && <Alert type="info" title={t.bulkHint} style={{ marginBottom: 16 }} />}
+        {(createKind ?? subjectDrawer?.subject_kind) === 'agent_logs'
+          ? <Alert type="info" title={t.agentLogsHint} style={{ marginBottom: 16 }} />
+          : batch && <Alert type="info" title={t.bulkHint} style={{ marginBottom: 16 }} />}
         {subjectDrawer && !batch && !createKind ? (
           <Descriptions size="small" column={1} style={{ marginBottom: 16 }}>
             <Descriptions.Item label={t.fieldSubjectId}>
@@ -1491,7 +1521,9 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
         ) : null}
         {subjectDrawer && <Form form={subjectForm} disabled={subjectBusy} layout="vertical">
           <Form.Item name="enabled" label={t.colMaskingSwitch} valuePropName="checked"><Switch /></Form.Item>
-          <Form.Item name="restore_output" label={t.colRestoreSwitch} extra={t.restoreOnTip} valuePropName="checked"><Switch /></Form.Item>
+          {subjectDrawer.subject_kind !== 'agent_logs' && (
+            <Form.Item name="restore_output" label={t.colRestoreSwitch} extra={t.restoreOnTip} valuePropName="checked"><Switch /></Form.Item>
+          )}
           <Form.Item name="rule_mode" label={t.fieldRuleMode}>
             <Radio.Group>
               <Space orientation="vertical">
@@ -1525,7 +1557,7 @@ export default function PrivacyMaskingSettingsPage({ ctx }: { ctx?: SettingsPage
               <Descriptions.Item label={t.logFieldTime}><span style={TABULAR_NUMS}>{formatTimestamp(detailLog.created_at)}</span></Descriptions.Item>
               <Descriptions.Item label={t.logFieldSubject}>
                 <Space>
-                  <Tag>{detailLog.subject_kind === 'agent_flow' ? t.subjectAgentFlows : t.subjectModelInstances}</Tag>
+                  <Tag>{kinds[detailLog.subject_kind]}</Tag>
                   <span>{detailLog.subject_name}</span>
                   <Typography.Text type="secondary">({detailLog.subject_id})</Typography.Text>
                 </Space>

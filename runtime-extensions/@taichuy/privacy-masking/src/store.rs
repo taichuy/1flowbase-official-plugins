@@ -285,6 +285,7 @@ async fn read_normalized(host: &dyn PrivacyHost, workspace: &str, config: &Row) 
         }
     }
     for binding in &mut policy.subject_bindings {
+        normalize_log_binding(binding)?;
         binding.rule_ids.sort_unstable();
         if binding.rule_ids.windows(2).any(|ids| ids[0] == ids[1]) {
             return Err(fail_status("privacy_policy_store_conflict", 409));
@@ -334,6 +335,19 @@ fn sort_rules(policy: &mut Policy) {
             .cmp(&b.priority)
             .then_with(|| a.rule_id.cmp(&b.rule_id))
     });
+}
+
+pub(crate) const ALL_LOGS_NAME: &str = "全部采集来源";
+
+fn normalize_log_binding(binding: &mut Binding) -> Result<()> {
+    if binding.subject_kind == PrivacyMaskingSubjectKind::AgentLogs {
+        if !PrivacyMaskingSubjectKind::valid_agent_log_id(&binding.subject_id) {
+            return Err(fail_status("privacy_subject_id_invalid", 400));
+        }
+        binding.restore_output = false;
+        binding.subject_name = ALL_LOGS_NAME.to_owned();
+    }
+    Ok(())
 }
 
 fn sort_bindings(policy: &mut Policy) {
@@ -515,6 +529,7 @@ fn validate_snapshot(
     let mut subjects = HashSet::new();
     let mut binding_ids = HashSet::new();
     for binding in &mut policy.subject_bindings {
+        normalize_log_binding(binding)?;
         if binding.subject_id.trim().is_empty()
             || binding.binding_id.trim().is_empty()
             || !subjects.insert((binding.subject_kind, binding.subject_id.clone()))

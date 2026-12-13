@@ -1,7 +1,7 @@
 //! Managed service operation handlers for `@taichuy/privacy-masking`.
 use crate::{
     fail_status,
-    store::{self, Edit},
+    store::{self, Edit, ALL_LOGS_NAME},
     PrivacyHost, Result,
 };
 use runtime_extension_sdk::{
@@ -180,18 +180,12 @@ pub(crate) async fn execute(
             subjects_list(host, candidates).await
         }
         "subject_binding_upsert" => {
-            let kind_raw = path_str(&payload, "subject_kind")?;
-            let subject_kind = PrivacyMaskingSubjectKind::parse(kind_raw)
-                .ok_or_else(|| fail_status("privacy_subject_kind_invalid", 400))?;
-            let subject_id = path_str(&payload, "subject_id")?.to_string();
-            subject_binding_upsert(host, subject_kind, &subject_id, parse_body(&payload)?).await
+            let (subject_kind, subject_id) = subject_path(&payload)?;
+            subject_binding_upsert(host, subject_kind, subject_id, parse_body(&payload)?).await
         }
         "subject_binding_delete" => {
-            let kind_raw = path_str(&payload, "subject_kind")?;
-            let subject_kind = PrivacyMaskingSubjectKind::parse(kind_raw)
-                .ok_or_else(|| fail_status("privacy_subject_kind_invalid", 400))?;
-            let subject_id = path_str(&payload, "subject_id")?.to_string();
-            subject_binding_delete(host, subject_kind, &subject_id).await
+            let (subject_kind, subject_id) = subject_path(&payload)?;
+            subject_binding_delete(host, subject_kind, subject_id).await
         }
         "logs_query" => logs_query(host, parse_body(&payload)?).await,
         _ => Err(fail_status("privacy_masking_unknown_handler", 404)),
@@ -416,6 +410,21 @@ async fn preview(host: &dyn PrivacyHost, body: PreviewBody) -> Result<Value> {
     }))
 }
 
+const ALL_LOGS: &str = PrivacyMaskingSubjectKind::AGENT_LOG_ALL_ID;
+
+fn subject_path(payload: &Value) -> Result<(PrivacyMaskingSubjectKind, &str)> {
+    let kind = PrivacyMaskingSubjectKind::parse(path_str(payload, "subject_kind")?)
+        .ok_or_else(|| fail_status("privacy_subject_kind_invalid", 400))?;
+    let id = path_str(payload, "subject_id")?;
+    if kind == PrivacyMaskingSubjectKind::AgentLogs
+        && (payload.pointer("/path/subject_id").and_then(Value::as_str) != Some(id)
+            || id != ALL_LOGS)
+    {
+        return Err(fail_status("privacy_subject_id_invalid", 400));
+    }
+    Ok((kind, id))
+}
+
 async fn subjects_list(host: &dyn PrivacyHost, candidates: bool) -> Result<Value> {
     let loaded = store::read_workspace_policy(host).await?;
     let subjects = host.list_subjects().await?;
@@ -466,6 +475,12 @@ async fn subjects_list(host: &dyn PrivacyHost, candidates: bool) -> Result<Value
         })
         .collect();
 
+    let mut agent_logs = Vec::new();
+    let global = bindings.remove(&(PrivacyMaskingSubjectKind::AgentLogs, ALL_LOGS.to_owned()));
+    if global.is_none() == candidates {
+        agent_logs.push(json!({"subject_id": ALL_LOGS,"name": ALL_LOGS_NAME,"binding": global}));
+    }
+
     // A persisted binding can outlive its target. Keep it visible for cleanup.
     if !candidates {
         for binding in &loaded.policy.subject_bindings {
@@ -478,6 +493,7 @@ async fn subjects_list(host: &dyn PrivacyHost, candidates: bool) -> Result<Value
                 &binding.subject_name
             };
             match binding.subject_kind {
+                PrivacyMaskingSubjectKind::AgentLogs => {}
                 PrivacyMaskingSubjectKind::ModelProviderInstance => {
                     model_provider_instances.push(json!({
                         "instance_id": binding.subject_id,
@@ -502,7 +518,8 @@ async fn subjects_list(host: &dyn PrivacyHost, candidates: bool) -> Result<Value
     Ok(json!({
         "success": true,
         "model_provider_instances": model_provider_instances,
-        "agent_flows": agent_flows
+        "agent_flows": agent_flows,
+        "agent_logs": agent_logs
     }))
 }
 
@@ -512,6 +529,8 @@ async fn subject_binding_upsert(
     subject_id: &str,
     body: UpsertSubjectBindingBody,
 ) -> Result<Value> {
+    let log_name =
+        (subject_kind == PrivacyMaskingSubjectKind::AgentLogs).then(|| ALL_LOGS_NAME.to_owned());
     let mut loaded = store::load_workspace_policy(host).await?;
 
     let existing = loaded
@@ -541,13 +560,17 @@ async fn subject_binding_upsert(
         }
         updated
     } else {
-        let subjects = host.list_subjects().await?;
         let exists = match subject_kind {
-            PrivacyMaskingSubjectKind::ModelProviderInstance => subjects
+            PrivacyMaskingSubjectKind::AgentLogs => log_name.is_some(),
+            PrivacyMaskingSubjectKind::ModelProviderInstance => host
+                .list_subjects()
+                .await?
                 .model_provider_instances
                 .iter()
                 .any(|s| s.instance_id == subject_id),
-            PrivacyMaskingSubjectKind::AgentFlow => subjects
+            PrivacyMaskingSubjectKind::AgentFlow => host
+                .list_subjects()
+                .await?
                 .agent_flows
                 .iter()
                 .any(|s| s.application_id == subject_id),
@@ -568,6 +591,16 @@ async fn subject_binding_upsert(
         }
     };
 
+    if let Some(name) = log_name {
+        if binding.enabled
+            && binding.rule_mode == PrivacyMaskingRuleMode::SelectedRules
+            && binding.rule_ids.is_empty()
+        {
+            return Err(fail_status("privacy_agent_logs_rules_required", 400));
+        }
+        binding.subject_name = name;
+        binding.restore_output = false;
+    }
     binding.rule_ids.sort_unstable();
     binding.rule_ids.dedup();
     if let Some(index) = existing {

@@ -10,6 +10,12 @@ Official `1flowbase` control-plane plugin for hot-path privacy redaction with th
 
 Starting with 0.1.4, the plugin owns workspace settings, custom rules and modified builtins, subject bindings, and rule selections through generic PluginData v1. The Host receives only complete snapshots for execution. Read-only operations can display a non-empty legacy `workspace_config.policy_json` without write permission. The first edit operation or publication retry migrates it under the workspace lock. After validation it commits the migration marker and removes the legacy document in the same transaction, without publishing. An empty workspace does not publish defaults automatically. New settings are stored in `workspace_settings`; edits do not touch the legacy `workspace_config`, whose fields remain NOT NULL for rollback.
 
+## Agent log masking (`agent_logs`)
+
+`GET …/subjects` lists saved `agent_logs` bindings. `GET …/subjects?view=candidates` lists unbound entries with `binding: null`. Use `PUT` or `DELETE` on `…/subjects/agent_logs/{subject_id}`. The global ID `all` covers every collection source. Log masking is one-way: `restore_output` is always `false`.
+
+One global subject covers every source. Upgrade the host to a build supporting `agent_logs` masking before installing this version. Existing logs are unchanged.
+
 ## Build and install (Linux x86-64)
 
 Check out the plugin repository next to the matching Host repository, named `1flowbase` so Cargo can resolve the relative SDK dependency. Install Rust with the `x86_64-unknown-linux-gnu` target, Node.js, and `tar`. Run the following from `runtime-extensions/@taichuy/privacy-masking`:
@@ -28,7 +34,7 @@ sha256sum "$out/1flowbase@privacy-masking@0.1.4@linux-amd64.1flowbasepkg"
 1. With an account that can install plugins, open **Settings → Extension Center** and upload the `.1flowbasepkg`. The command above produces an unsigned development package. Only acknowledge the Host's risk prompts in an isolated test environment; use a trusted, signed package for production. **A same-family upload may switch the active version; confirm the cutover conditions below first.**
 2. In the Extension Center, a **Root** user must explicitly enable the installed version and review and grant permissions to its managed contributions: `privacy.subjects.read` (subjects, built-in rules, and caller context), `privacy.policy.sync` (policy sync and preview), and `privacy.logs.read` (audit logs). Grant the baseline contribution permissions declared in the manifest as applicable: `service.execute` and either `plugin_data.owned.read` or `plugin_data.owned.write` as applicable (write includes read). Then open **Settings → Privacy Masking** and verify the active workspace.
 
-## Verify both subject types
+## Verify model and Agent-Flow subjects
 
 1. Use a test workspace, a test model instance, and an upstream test provider that echoes input. Enable masking and the built-in email rule. In **Masking Rules → Live Preview**, check that the synthetic address `privacy-check@acme-corp.org` becomes a placeholder. No real credentials are needed. The built-in email rule leaves RFC 2606 reserved domains (`example.com`, `example.net`, `example.org`, and domains ending in `.example`, `.test`, `.invalid`, or `.localhost`) unmasked, so do not use them for this check.
 2. In **Masking Subjects → Add Masking Subject**, select the test model instance and enable masking and confirm that output restoration is on by default. Call that instance directly with the same test address. Verify that the upstream request contains the placeholder instead of the test value, and that the echoed placeholder is restored in the user-visible response.

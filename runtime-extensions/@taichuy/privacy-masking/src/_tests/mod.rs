@@ -1,3 +1,4 @@
+mod agent_logs;
 mod fake_host;
 mod persistence;
 
