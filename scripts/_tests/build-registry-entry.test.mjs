@@ -410,3 +410,11 @@ test('GitHub public login ships the same bilingual block as its editable source'
     assert.ok(source.includes(`en="${en}" zh="${zh}"`), en);
   }
 });
+
+test('Umami inline managed contributions register as a runtime extension', () => {
+  const entry = buildRegistryEntry({
+    pluginDir: path.join(repoRoot, 'runtime-extensions/@taichuy/umami'),
+    providerCode: 'umami', version: '0.1.10', artifacts: [],
+  });
+  assert.equal(entry.plugin_type, 'runtime_extension');
+});

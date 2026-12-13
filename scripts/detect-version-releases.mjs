@@ -51,20 +51,26 @@ function parseManifestSlotCodes(content) {
   return values;
 }
 
-function hasManagedServiceOperations(content) {
+function hasBoundOperation(managed) {
+  const contributions = managed?.module?.contributions;
+  const bindings = managed?.execution_bindings;
+  return Array.isArray(contributions) && Array.isArray(bindings)
+    && contributions.some(contribution => contribution.point_id === '1flowbase.managed-service.operation'
+      && typeof contribution.contribution_id === 'string'
+      && bindings.some(binding => binding.contribution_id === contribution.contribution_id));
+}
+
+export function hasManagedServiceOperations(content) {
   if (content.trimStart().startsWith('{')) {
     const manifest = JSON.parse(content);
     if (manifest.manifest_version !== 2 || manifest.consumption_kind !== 'runtime_extension') return false;
-    const contributions = manifest.managed?.module?.contributions;
-    const bindings = manifest.managed?.execution_bindings;
-    return Array.isArray(contributions) && Array.isArray(bindings)
-      && contributions.some(contribution => contribution.point_id === '1flowbase.managed-service.operation'
-        && typeof contribution.contribution_id === 'string'
-        && bindings.some(binding => binding.contribution_id === contribution.contribution_id));
+    return hasBoundOperation(manifest.managed);
   }
   if (!/^manifest_version:\s*2\s*$/m.test(content)
       || !/^consumption_kind:\s*runtime_extension\s*$/m.test(content)) return false;
   const lines = content.split(/\r?\n/);
+  const inline = content.match(/^managed:[ \t]*(\{.*\})[ \t]*$/m);
+  if (inline) return hasBoundOperation(JSON.parse(inline[1]));
   const start = lines.findIndex(line => /^managed:\s*$/.test(line));
   if (start < 0) return false;
   const block = [];

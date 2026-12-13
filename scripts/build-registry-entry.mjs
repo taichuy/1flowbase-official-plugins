@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { hasManagedServiceOperations } from './detect-version-releases.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -77,7 +78,7 @@ function pluginTypeForSlots(slotCodes, manifest) {
       && /^consumption_kind:\s*runtime_extension\s*$/m.test(manifest)
       && (/^(?:notification_types|authentication_providers):\s*\n\s+-\s/m.test(manifest)
           || /^managed_service:\s*$/m.test(manifest))
-      && /^managed:\s*$/m.test(manifest)) {
+      && (/^managed:\s*$/m.test(manifest) || hasManagedServiceOperations(manifest))) {
     return 'runtime_extension';
   }
   if (slotCodes.length === 0) {

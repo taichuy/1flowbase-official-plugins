@@ -358,3 +358,18 @@ test('Git-backed detection propagates real blob read failures instead of reporti
     return true;
   });
 });
+
+test('inline managed operations require a matching execution binding', () => {
+  const detect = id => detectVersionReleases([{
+    path: 'runtime-extensions/@taichuy/example/manifest.yaml',
+    afterContent: `manifest_version: 2
+version: 1.0.0
+consumption_kind: runtime_extension
+slot_codes: []
+managed: {"module":{"contributions":[{"contribution_id":"read","point_id":"1flowbase.managed-service.operation"}]},"execution_bindings":[{"contribution_id":"${id}"}]}
+managed_service:
+  scope: system`,
+  }]);
+  assert.equal(detect('read').length, 1);
+  assert.equal(detect('other').length, 0);
+});
