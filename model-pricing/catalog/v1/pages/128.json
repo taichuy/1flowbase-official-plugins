@@ -1,12 +1,107 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-13.1",
+  "catalog_version": "2026-12-15.1",
   "currency_code": "USD",
   "page": 128,
-  "cursor": "YWZ0ZXI6OTNjZDVlYTgtYTIyNS00YmU4LTljZmQtZWRjNTNmODk2ZDEy",
-  "next_cursor": "YWZ0ZXI6YTZiZDRiZjAtNzNjMS00ZmZhLWIyNTAtZGRkNWUwN2Y2NjIy",
+  "cursor": "YWZ0ZXI6ZTc4MzU3OTEtMTAzMS00ZDFjLTg0YWUtY2E4OGQ4YTFhNzFm",
+  "next_cursor": "YWZ0ZXI6NzM2Nzg0ODEtZjgzYS00ZmU2LTg5YTAtYjk0MzNlMWYxMjM4",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/129.json",
   "rules": [
+    {
+      "provider_code": "openai",
+      "upstream_model_id": "gpt-6-astra-healthcare",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "10",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "50",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "10",
+      "id": "93cd5ea8-a225-4be8-9cfd-edc53f896d12",
+      "effective_from": "2026-12-04T05:17:38.755Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "20",
+            "output_token_unit_price": "75",
+            "cache_hit_token_unit_price": "2",
+            "cache_write_token_unit_price": "20"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-04T05:17:38.755Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-6-astra-healthcare",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-6-astra-healthcare",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-6-astra-healthcare",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "openai",
+              "model": "gpt-6-astra-healthcare",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "20",
+                "output_token_unit_price": "75",
+                "cache_hit_token_unit_price": "2",
+                "cache_write_token_unit_price": "20"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "93cd5ea8-a225-4be8-9cfd-edc53f896d12",
+      "source_checksum": "sha256:f4774baf6c0a6a289b949a50c67605d9c46c6189df5c26f5695f3a41214a5103",
+      "source_version": "2026-12-15.1"
+    },
     {
       "provider_code": "openai",
       "upstream_model_id": "gpt-6-astra-law",
@@ -100,7 +195,7 @@
       "source_kind": "official",
       "source_catalog_id": "6f8b6814-dea4-4444-baa7-b85e740297fd",
       "source_checksum": "sha256:766903ce624ee8a77ce5f8e4dc4d9ab7519c9e3d482912c0cd595fd68fd4a7a0",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -234,7 +329,7 @@
       "source_kind": "official",
       "source_catalog_id": "fd033f50-262f-44c0-895e-e834c098a6e7",
       "source_checksum": "sha256:b9c5a2dda8d0695ad8d168855a39ea070aae17a10da6aec582610f9da0113109",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -369,7 +464,7 @@
       "source_kind": "official",
       "source_catalog_id": "2c77f6f0-e95b-4817-ac6d-3d31acea29bf",
       "source_checksum": "sha256:246f1162a580f75328f3ff1d9cfc20388fa931175adac51c8cd06cbcfa527a1b",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -463,7 +558,7 @@
       "source_kind": "official",
       "source_catalog_id": "67b0d246-87fa-4b1a-b9e5-e543f0800d42",
       "source_checksum": "sha256:4f383352bc1e294cbb1c2c93bd8c21ca774a0891a71d40c00aa98fe8dd954be3",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -597,7 +692,7 @@
       "source_kind": "official",
       "source_catalog_id": "e3208a77-7de2-4788-afc8-d85bbb32c2e8",
       "source_checksum": "sha256:9ba1a9f69bf3c4a61a5e2feb1047e68e3d670392fb171ba73238eddab9636437",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -732,7 +827,7 @@
       "source_kind": "official",
       "source_catalog_id": "57ae9173-d677-4db6-9f04-35ea2234eb3f",
       "source_checksum": "sha256:b76966939ccaba85992ebf96d3a92ebced72779d5c392985019b63d322f0c4cb",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -867,7 +962,7 @@
       "source_kind": "official",
       "source_catalog_id": "4c0bc019-a990-46d0-9c31-7b7bb37855a9",
       "source_checksum": "sha256:ab36b9b13066e5daf4d70c9d3bbaac0a030485d2dcc79c0018832e9c3cf38cd7",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -962,7 +1057,7 @@
       "source_kind": "official",
       "source_catalog_id": "a837d8a0-e7a6-4b07-9a38-f95dda3f4429",
       "source_checksum": "sha256:fa82b2f8572493ad85655b0d77149069525de3977d5be7091552652451266fcf",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -1096,7 +1191,7 @@
       "source_kind": "official",
       "source_catalog_id": "bee8d7fc-fa93-4cd3-a814-0e77f16ddb5d",
       "source_checksum": "sha256:5b29649058f961297f88cfe3313b4fecc2529a8e43e3c8e867cefb4700613606",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -1190,7 +1285,7 @@
       "source_kind": "official",
       "source_catalog_id": "85fce05b-db86-4b2e-924b-88e30384d2c0",
       "source_checksum": "sha256:d8f256faaff7feb54a725aa8c0662cb37d4c640786c2c6f53ab1545cefb94f30",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -1324,7 +1419,7 @@
       "source_kind": "official",
       "source_catalog_id": "98b56425-745d-4cc8-8718-128b3ac4aa35",
       "source_checksum": "sha256:7f2177ee9d2567f7e74f3ddff930f0425063116062170e916eae42c84a29094d",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -1458,7 +1553,7 @@
       "source_kind": "official",
       "source_catalog_id": "f2ebd43d-6f3e-445d-97d2-cd4f4eea2eee",
       "source_checksum": "sha256:ec0b2a2c47cee44bd4bebc401b31e02f944d01e418188077f374059684733210",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -1592,7 +1687,7 @@
       "source_kind": "official",
       "source_catalog_id": "c0ec25a5-65d1-4448-8a1a-3061bc99b852",
       "source_checksum": "sha256:ed18228a23e20f26dfc0f9aa534ce184a9ba0f84d7fd322e9f3c077bf3a94ea0",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -1726,7 +1821,7 @@
       "source_kind": "official",
       "source_catalog_id": "3cfb18ad-c9dc-49ef-aa92-26fc69615afe",
       "source_checksum": "sha256:bfa8743411136b0e20992a909a3bf8053aa830796d6870831202fd3d5ac0428b",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -1860,7 +1955,7 @@
       "source_kind": "official",
       "source_catalog_id": "53783096-7d3b-4c1c-8593-76ff2c1c3967",
       "source_checksum": "sha256:d0a565b4d34cfe5708bdc0d62ca1194b8149a1989fa0a3e06b7d17a92dac26d5",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -1994,7 +2089,7 @@
       "source_kind": "official",
       "source_catalog_id": "9dfc7856-eae9-4c89-986c-9341003f0b86",
       "source_checksum": "sha256:96b32daa7d943a2e7066720c661a58206802dd0999c7084039d86b2a5e52e240",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -2088,7 +2183,7 @@
       "source_kind": "official",
       "source_catalog_id": "4c4f7a71-974f-4e57-8b81-e0aba12729d7",
       "source_checksum": "sha256:848ee4fdd4f203d35c7360db0254279b8a4e55974ee9c23468c54323dd801471",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -2154,7 +2249,7 @@
       "source_kind": "official",
       "source_catalog_id": "4a69c60c-8902-4394-b3a5-a568aaac768b",
       "source_checksum": "sha256:a13a25672e69d7a319aac67291d1a043ce07beb5ff07094dd9d9018d9095a58c",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     },
     {
       "provider_code": "openai",
@@ -2220,73 +2315,7 @@
       "source_kind": "official",
       "source_catalog_id": "73678481-f83a-4fe6-89a0-b9433e1f1238",
       "source_checksum": "sha256:40f554621a01b8ba7281d1bc3b9b65e1b13a1176cf2d9fbfdcf5de04ea188d59",
-      "source_version": "2026-12-13.1"
-    },
-    {
-      "provider_code": "openai",
-      "upstream_model_id": "gpt-audio-2025-08-28",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "10",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "2.5",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "a6bd4bf0-73c1-4ffa-b250-ddd5e07f6622",
-      "effective_from": "2026-12-04T05:17:38.755Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-12-04T05:17:38.755Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-audio-2025-08-28",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-audio-2025-08-28",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-audio-2025-08-28",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "openai",
-              "model": "gpt-audio-2025-08-28",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-              "fallback_from": "input"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "a6bd4bf0-73c1-4ffa-b250-ddd5e07f6622",
-      "source_checksum": "sha256:4ad061a97d3714dad1b8c0d96dc6f0e1ba5e1eb3147d4d0bc03e44d55acc8695",
-      "source_version": "2026-12-13.1"
+      "source_version": "2026-12-15.1"
     }
   ]
 }
