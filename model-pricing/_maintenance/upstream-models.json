@@ -3653,6 +3653,20 @@
       "upstream_model_id": "gemini-decision-1"
     },
     {
+      "model": "google/gemini-decision-2",
+      "pricing": {
+        "litellm": {
+          "input_cost_per_token": 1e-7,
+          "output_cost_per_token": 0
+        },
+        "models_dev": null
+      },
+      "provider_code": "google",
+      "reason": "unsupported-model-meter",
+      "status": "unavailable",
+      "upstream_model_id": "gemini-decision-2"
+    },
+    {
       "model": "google/gemini-embedding-001",
       "pricing": {
         "litellm": {
@@ -4260,6 +4274,20 @@
       "provider_code": "google",
       "status": "synchronized",
       "upstream_model_id": "lyria-3.5-pro-preview"
+    },
+    {
+      "model": "google/lyria-4",
+      "pricing": {
+        "litellm": {
+          "input_cost_per_token": 0,
+          "output_cost_per_image": 0.1,
+          "output_cost_per_token": 0
+        },
+        "models_dev": null
+      },
+      "provider_code": "google",
+      "status": "synchronized",
+      "upstream_model_id": "lyria-4"
     },
     {
       "model": "google/lyria-realtime-exp",
@@ -5911,6 +5939,7 @@
           "output_cost_per_token": 3e-7
         },
         "models_dev": {
+          "cache_read": 0.01,
           "input": 0.1,
           "output": 0.3
         }
@@ -5928,6 +5957,7 @@
           "output_cost_per_token": 3e-7
         },
         "models_dev": {
+          "cache_read": 0.01,
           "input": 0.1,
           "output": 0.3
         }
@@ -8483,7 +8513,33 @@
     {
       "model": "openai/gpt-6-luna-healthcare",
       "pricing": {
-        "litellm": null,
+        "litellm": {
+          "cache_creation_input_token_cost": 1.25e-7,
+          "cache_creation_input_token_cost_above_12hr": 2.5e-7,
+          "cache_creation_input_token_cost_above_12hr_above_272k_tokens": 5e-7,
+          "cache_creation_input_token_cost_above_12hr_above_272k_tokens_priority": 0.000001,
+          "cache_creation_input_token_cost_above_12hr_priority": 5e-7,
+          "cache_creation_input_token_cost_above_272k_tokens": 2.5e-7,
+          "cache_creation_input_token_cost_above_272k_tokens_priority": 5e-7,
+          "cache_creation_input_token_cost_priority": 2.5e-7,
+          "cache_read_input_token_cost": 1e-8,
+          "cache_read_input_token_cost_above_272k_tokens": 2e-8,
+          "cache_read_input_token_cost_above_272k_tokens_priority": 4e-8,
+          "cache_read_input_token_cost_priority": 2e-8,
+          "input_cost_per_token": 1e-7,
+          "input_cost_per_token_above_272k_tokens": 2e-7,
+          "input_cost_per_token_above_272k_tokens_priority": 4e-7,
+          "input_cost_per_token_priority": 2e-7,
+          "output_cost_per_token": 5e-7,
+          "output_cost_per_token_above_272k_tokens": 7.5e-7,
+          "output_cost_per_token_above_272k_tokens_priority": 0.0000015,
+          "output_cost_per_token_priority": 0.000001,
+          "search_context_cost_per_query": {
+            "search_context_size_high": 0.01,
+            "search_context_size_low": 0.01,
+            "search_context_size_medium": 0.01
+          }
+        },
         "models_dev": {
           "cache_read": 0.01,
           "cache_write": 0.125,
@@ -8832,7 +8888,33 @@
     {
       "model": "openai/gpt-6.1-terra-healthcare",
       "pricing": {
-        "litellm": null,
+        "litellm": {
+          "cache_creation_input_token_cost": 0.00000125,
+          "cache_creation_input_token_cost_above_12hr": 0.0000025,
+          "cache_creation_input_token_cost_above_12hr_above_272k_tokens": 0.000005,
+          "cache_creation_input_token_cost_above_12hr_above_272k_tokens_priority": 0.00001,
+          "cache_creation_input_token_cost_above_12hr_priority": 0.000005,
+          "cache_creation_input_token_cost_above_272k_tokens": 0.0000025,
+          "cache_creation_input_token_cost_above_272k_tokens_priority": 0.000005,
+          "cache_creation_input_token_cost_priority": 0.0000025,
+          "cache_read_input_token_cost": 5e-8,
+          "cache_read_input_token_cost_above_272k_tokens": 1e-7,
+          "cache_read_input_token_cost_above_272k_tokens_priority": 2e-7,
+          "cache_read_input_token_cost_priority": 1e-7,
+          "input_cost_per_token": 0.000001,
+          "input_cost_per_token_above_272k_tokens": 0.000002,
+          "input_cost_per_token_above_272k_tokens_priority": 0.000004,
+          "input_cost_per_token_priority": 0.000002,
+          "output_cost_per_token": 0.000005,
+          "output_cost_per_token_above_272k_tokens": 0.0000075,
+          "output_cost_per_token_above_272k_tokens_priority": 0.000015,
+          "output_cost_per_token_priority": 0.00001,
+          "search_context_cost_per_query": {
+            "search_context_size_high": 0.01,
+            "search_context_size_low": 0.01,
+            "search_context_size_medium": 0.01
+          }
+        },
         "models_dev": {
           "cache_read": 0.05,
           "cache_write": 1.25,
@@ -9229,7 +9311,29 @@
     {
       "model": "openai/gpt-6.3-astra-healthcare",
       "pricing": {
-        "litellm": null,
+        "litellm": {
+          "cache_creation_input_token_cost": 0.00001,
+          "cache_creation_input_token_cost_above_12hr": 0.00002,
+          "cache_creation_input_token_cost_above_12hr_above_272k_tokens": 0.00004,
+          "cache_creation_input_token_cost_above_272k_tokens": 0.00002,
+          "cache_read_input_token_cost": 4e-7,
+          "cache_read_input_token_cost_above_272k_tokens": 8e-7,
+          "cache_read_input_token_cost_above_272k_tokens_priority": 0.0000016,
+          "cache_read_input_token_cost_priority": 8e-7,
+          "input_cost_per_token": 0.000008,
+          "input_cost_per_token_above_272k_tokens": 0.000016,
+          "input_cost_per_token_above_272k_tokens_priority": 0.000032,
+          "input_cost_per_token_priority": 0.000016,
+          "output_cost_per_token": 0.00004,
+          "output_cost_per_token_above_272k_tokens": 0.00006,
+          "output_cost_per_token_above_272k_tokens_priority": 0.00012,
+          "output_cost_per_token_priority": 0.00008,
+          "search_context_cost_per_query": {
+            "search_context_size_high": 0.01,
+            "search_context_size_low": 0.01,
+            "search_context_size_medium": 0.01
+          }
+        },
         "models_dev": {
           "cache_read": 0.4,
           "cache_write": 10,
@@ -11465,6 +11569,21 @@
       "upstream_model_id": "doubao-seed-2-1-turbo-260628"
     },
     {
+      "model": "volcengine/doubao-seed-2-2-turbo-261215",
+      "pricing": {
+        "litellm": null,
+        "models_dev": {
+          "cache_read": 0.02238,
+          "input": 0.44765,
+          "input_audio": 6.71468,
+          "output": 2.23823
+        }
+      },
+      "provider_code": "volcengine",
+      "status": "synchronized",
+      "upstream_model_id": "doubao-seed-2-2-turbo-261215"
+    },
+    {
       "model": "volcengine/doubao-seed-character-260628",
       "pricing": {
         "litellm": null,
@@ -11494,9 +11613,10 @@
       "pricing": {
         "litellm": null,
         "models_dev": {
-          "cache_read": 0.17812,
-          "input": 0.8906,
-          "output": 4.45301
+          "cache_read": 0.02238,
+          "input": 0.44765,
+          "input_audio": 6.71468,
+          "output": 2.23823
         }
       },
       "provider_code": "volcengine",
