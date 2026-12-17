@@ -3,9 +3,10 @@ use anyhow::{ensure, Result};
 use codex_logs_collector::CodexAdapter;
 use std::{collections::BTreeMap, io::Read, path::PathBuf, time::Duration};
 mod hooks;
+mod panel;
 const HELP: &str = concat!(
     "codex-logs-collector ", env!("CARGO_PKG_VERSION"),
-    "\n\nconfigure --endpoint URL --source PATH --config PATH [--key-stdin]\n",
+    "\n\nmcp | panel --no-open | plugin-hook\nconfigure --endpoint URL --source PATH --config PATH [--key-stdin]\n",
     "import --config PATH [--batch-bytes BYTES]\nwatch --config PATH [--batch-bytes BYTES] (manual fallback)\n",
     "hook --config PATH (Codex JSON on stdin)\nflush --config PATH\n",
     "install-hooks|uninstall-hooks --config PATH [--codex-home PATH]\n",
@@ -95,6 +96,17 @@ async fn run() -> Result<()> {
         return Ok(());
     }
     let command = args[0].as_str();
+    if args == ["mcp"] {
+        return panel::mcp(codex_home()?).await;
+    }
+    if args == ["panel"] || args == ["panel", "--no-open"] {
+        return panel::serve(codex_home()?).await;
+    }
+    if args == ["plugin-hook"] {
+        panel::hook(codex_home()?).await?;
+        println!("{{}}");
+        return Ok(());
+    }
     ensure!(
         matches!(
             command,

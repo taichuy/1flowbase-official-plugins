@@ -1,5 +1,9 @@
 # 1flowbase Official Plugins
 
+## Codex App
+
+[1FlowBase Agent Logs 本地插件](codex-plugins/agent-logs/README.md) 支持本机项目自动同步、历史会话选择及原采集 CLI 接管。
+
 ## Collector icons / 采集器图标
 
 采集器的 `_assets/icon.svg` 由目录生成器嵌入 `source.icon`，作为可独立更新的展示资源；不进入已签名的采集器分发包，也不要求升级 CLI 版本。

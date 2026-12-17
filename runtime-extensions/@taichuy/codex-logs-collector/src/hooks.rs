@@ -38,7 +38,7 @@ struct Input {
     turn_id: Option<String>,
 }
 
-async fn await_terminal(path: &Path, turn: &str) -> Result<bool> {
+pub(super) async fn await_terminal(path: &Path, turn: &str) -> Result<bool> {
     let deadline = Instant::now() + SETTLE_BUDGET;
     let file = match fs::File::open(path) {
         Ok(file) => file,
@@ -246,7 +246,7 @@ pub fn register(config: &Path, home: &Path, install: bool) -> Result<()> {
     if install {
         println!("Codex hooks installed. Review and trust these handlers in Codex /hooks. No background service is registered. Use import for historical backfill.");
     } else {
-        println!("This installation's Codex hooks removed; other handlers retained.");
+        eprintln!("This installation's Codex hooks removed; other handlers retained.");
     }
     Ok(())
 }
