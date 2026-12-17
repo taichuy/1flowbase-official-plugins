@@ -1,6 +1,7 @@
 //! The public tool only opens the view. Private state stays in component-only metadata.
 use super::*;
 use std::io::Write;
+use tokio::io::AsyncBufReadExt;
 
 const URI: &str = "ui://agent-logs/manager-v8.html";
 const MIME: &str = "text/html;profile=mcp-app";
@@ -21,7 +22,11 @@ fn tools() -> Value {
           "_meta":{"ui":{"visibility":["app"]},"openai/visibility":"private","openai/widgetAccessible":true}}
     ]})
 }
-async fn handle(panel: &Panel, access: &str, msg: &Value) -> Result<Value, i32> {
+async fn handle(
+    panel: &tokio::sync::Mutex<Panel>,
+    access: &str,
+    msg: &Value,
+) -> Result<Value, i32> {
     let params = &msg["params"];
     Ok(match msg["method"].as_str().unwrap_or_default() {
         "initialize" => json!({"protocolVersion":match params["protocolVersion"].as_str(){
@@ -46,6 +51,8 @@ async fn handle(panel: &Panel, access: &str, msg: &Value) -> Result<Value, i32> 
                 json!({"isError":true,"content":[{"type":"text","text":"请从本机插件重新打开管理界面"}]})
             } else {
                 let data = panel
+                    .lock()
+                    .await
                     .request(args.clone())
                     .await
                     .unwrap_or_else(|e| json!({"error":e.to_string()}));
@@ -57,10 +64,12 @@ async fn handle(panel: &Panel, access: &str, msg: &Value) -> Result<Value, i32> 
     })
 }
 pub async fn run(home: PathBuf) -> Result<()> {
-    let panel = Panel::new(home)?;
+    let panel = std::sync::Arc::new(tokio::sync::Mutex::new(Panel::new(home)?));
+    // Keep stdout exclusively for JSON-RPC. EOF drops the listener and its tasks.
+    let _listener = server::start_mcp(panel.clone()).await;
     let token = agent_logs_collector::panel_nonce();
-    for line in std::io::stdin().lock().lines() {
-        let line = line?;
+    let mut input = tokio::io::BufReader::new(tokio::io::stdin()).lines();
+    while let Some(line) = input.next_line().await? {
         if line.trim().is_empty() {
             continue;
         }
