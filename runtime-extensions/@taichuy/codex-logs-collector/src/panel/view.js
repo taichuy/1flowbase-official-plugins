@@ -73,7 +73,7 @@ async function mount() {
     }
   });
   const init = await rpc("ui/initialize", {
-    appInfo: { name: "Agent Logs", version: "0.8.0" },
+    appInfo: { name: "Agent Logs", version: "0.8.1" },
     appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] },
     protocolVersion: "2026-01-26",
   });
