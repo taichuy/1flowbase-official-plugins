@@ -41,7 +41,7 @@ impl Config {
         Ok(())
     }
 }
-fn validate_endpoint(endpoint: &str) -> Result<()> {
+pub(crate) fn validate_endpoint(endpoint: &str) -> Result<()> {
     let url = reqwest::Url::parse(endpoint).map_err(|_| anyhow::anyhow!("Invalid endpoint URL"))?;
     ensure!(
         matches!(url.scheme(), "http" | "https") && url.host_str().is_some(),

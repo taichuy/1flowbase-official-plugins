@@ -87,6 +87,8 @@ impl Fixture {
                         continue;
                     }
                 };
+                // Winsock inherits nonblocking mode from the listener. This mock reads synchronously.
+                socket.set_nonblocking(false).unwrap();
                 socket
                     .set_read_timeout(Some(Duration::from_secs(2)))
                     .unwrap();
