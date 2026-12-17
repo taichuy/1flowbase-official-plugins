@@ -67,7 +67,8 @@ jobs:
   build:
     needs: verify
     if: needs.verify.outputs.has_builds == 'true'
-    runs-on: ${{ matrix.runs_on }}
+    # Keep both Darwin targets on the Intel pool when hosted ARM workers are saturated.
+    runs-on: ${{ matrix.os == 'darwin' && 'macos-15-intel' || matrix.runs_on }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.verify.outputs.matrix) }}
