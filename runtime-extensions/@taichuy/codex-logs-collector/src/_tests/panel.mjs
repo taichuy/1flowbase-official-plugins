@@ -276,3 +276,89 @@ test("MCP Apps surface never lists private data in model content", async (t) => 
   assert.deepEqual(state._meta.data.targets, []);
   assert.ok(!JSON.stringify(state.content).includes("sessions"));
 });
+test("MCP owns one stable loopback panel across idle stdin, restarts and competing clients", async (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "logs-lifetime-"));
+  const env = { ...process.env, CODEX_HOME: home, LOCALAPPDATA: home, XDG_DATA_HOME: home };
+  const bin = process.env.FLOWBASE_COLLECTOR_TEST_BINARY;
+  const active = new Set();
+  t.after(async () => {
+    for (const child of active) {
+      if (child.exitCode === null) {
+        const closed = once(child, "exit");
+        child.kill();
+        await closed;
+      }
+    }
+    fs.rmSync(home, { recursive: true, force: true });
+  });
+  async function start() {
+    const child = spawn(bin, ["mcp"], { env });
+    active.add(child);
+    child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize" }) + "\n");
+    const [data] = await once(child.stdout, "data");
+    assert.equal(JSON.parse(data).id, 1);
+    return child;
+  }
+  async function stop(child) {
+    const closed = once(child, "exit");
+    child.stdin.end();
+    assert.equal((await closed)[0], 0);
+    active.delete(child);
+  }
+  const address = () => {
+    const probe = spawnSync(bin, ["panel", "--no-open"], { env, timeout: 3000 });
+    assert.equal(probe.status, 0, "panel should reuse the MCP listener and exit");
+    return new URL(probe.stdout.toString().trim());
+  };
+  const first = await start();
+  const url = address();
+  assert.equal(url.hostname, "127.0.0.1");
+  const check = async () => {
+    assert.ok(address().href === url.href);
+    const res = await fetch(url.origin + "/api", {
+      method: "POST", headers: { origin: url.origin, "x-panel": url.hash.slice(1), "content-type": "application/json" },
+      body: JSON.stringify({ action: "list" }), signal: AbortSignal.timeout(3000),
+    });
+    assert.deepEqual((await res.json()).targets, []);
+  };
+  await check();
+  const second = await start();
+  await check();
+  await stop(first);
+  for (let i = 0; i < 50; i++) {
+    if (await fetch(url.origin).then(r => r.ok, () => false)) break;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  await check();
+  await stop(second);
+  await assert.rejects(fetch(url.origin));
+  const restarted = await start();
+  await check();
+  await stop(restarted);
+
+  // A different application can take the previous port between launches.
+  const other = createServer((req, res) => res.end("unrelated"));
+  other.listen(Number(url.port), "127.0.0.1");
+  await once(other, "listening");
+  t.after(() => other.close());
+  const moved = await start();
+  const next = address();
+  assert.notEqual(next.port, url.port);
+  assert.ok(next.hash !== url.hash);
+  assert.equal((await fetch(next.origin + "/api", {
+    method: "POST", headers: { origin: next.origin, "x-panel": url.hash.slice(1), "content-type": "application/json" },
+    body: JSON.stringify({ action: "list" }),
+  })).status, 403);
+  await stop(moved);
+
+  const standalone = spawn(bin, ["panel", "--no-open"], { env });
+  active.add(standalone);
+  const [data] = await once(standalone.stdout, "data");
+  assert.ok(data.toString().trim() === next.href);
+  const closed = once(standalone, "exit", { signal: AbortSignal.timeout(6000) });
+  const plugin = await start();
+  assert.equal((await closed)[0], 0);
+  active.delete(standalone);
+  assert.ok(address().href === next.href);
+  await stop(plugin);
+});
