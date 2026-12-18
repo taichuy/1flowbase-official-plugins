@@ -1,0 +1,92 @@
+{
+  "schema_version": "1flowbase.model-pricing-source/v2",
+  "provider_code": "volcengine",
+  "upstream_model_id": "doubao-seed-character-251128",
+  "currency_code": "USD",
+  "effective_to": null,
+  "timezone": "UTC",
+  "weekday_mask": 127,
+  "local_time_start": null,
+  "local_time_end": null,
+  "priority": 0,
+  "enabled": true,
+  "input_token_unit_size": 1000000,
+  "input_token_unit_price": "0.11917",
+  "output_token_unit_size": 1000000,
+  "output_token_unit_price": "0.29793",
+  "cache_hit_token_unit_size": 1000000,
+  "cache_hit_token_unit_price": "0.02383",
+  "cache_write_token_unit_size": 1000000,
+  "cache_write_token_unit_price": "0.11917",
+  "id": "e7dd9ad5-65ab-4da6-847b-c6583119eb90",
+  "effective_from": "2026-12-18T15:50:32.472Z",
+  "rules": [
+    {
+      "when": {
+        "input_tokens": {
+          "operator": "gt",
+          "value": 32768
+        }
+      },
+      "overrides": {
+        "input_token_unit_price": "0.17876",
+        "output_token_unit_price": "0.89378",
+        "cache_hit_token_unit_price": "0.02383",
+        "cache_write_token_unit_price": "0.17876"
+      }
+    }
+  ],
+  "extensions": {
+    "source": "community_pricing",
+    "price_sync": {
+      "synced_at": "2026-12-18T15:50:32.472Z",
+      "meters": {
+        "input": {
+          "source": "models.dev",
+          "provider": "volcengine",
+          "model": "doubao-seed-character-251128",
+          "field": "cost.input",
+          "url": "https://models.dev/api.json"
+        },
+        "output": {
+          "source": "models.dev",
+          "provider": "volcengine",
+          "model": "doubao-seed-character-251128",
+          "field": "cost.output",
+          "url": "https://models.dev/api.json"
+        },
+        "cache_hit": {
+          "source": "models.dev",
+          "provider": "volcengine",
+          "model": "doubao-seed-character-251128",
+          "field": "cost.cache_read",
+          "url": "https://models.dev/api.json"
+        },
+        "cache_write": {
+          "source": "models.dev",
+          "provider": "volcengine",
+          "model": "doubao-seed-character-251128",
+          "field": "cost.input",
+          "url": "https://models.dev/api.json",
+          "fallback_from": "input"
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 32768
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "0.17876",
+            "output_token_unit_price": "0.89378",
+            "cache_hit_token_unit_price": "0.02383",
+            "cache_write_token_unit_price": "0.17876"
+          }
+        }
+      ]
+    }
+  }
+}
