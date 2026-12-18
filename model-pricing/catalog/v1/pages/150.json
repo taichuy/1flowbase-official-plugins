@@ -1,12 +1,200 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-18.2",
+  "catalog_version": "2026-12-18.3",
   "currency_code": "USD",
   "page": 150,
-  "cursor": "YWZ0ZXI6MTA1NDkyZTItMTgwNS00NjY2LTg0NDctNzZkNTVhOTM5NmU1",
-  "next_cursor": "YWZ0ZXI6MTQ4MTY3Y2MtYTE0NS00NDNlLTk2OWItYmY0MmI3YzgxYjNi",
+  "cursor": "YWZ0ZXI6ZmNjMDViNDctODAwNS00NmE0LTgxNTktNjQ5ZGMxNDY5MjAw",
+  "next_cursor": "YWZ0ZXI6MzZjYzk1NGQtNDVkNC00NTJiLTg3ZDItYjMwMmUwZWY4MGY4",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/151.json",
   "rules": [
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "gpt-6.1-terra",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "5",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.05",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.25",
+      "id": "503701f5-e6db-4562-94ca-751087a22d16",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "2",
+            "output_token_unit_price": "7.5",
+            "cache_hit_token_unit_price": "0.1",
+            "cache_write_token_unit_price": "2.5"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "gpt-6.1-terra",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "gpt-6.1-terra",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "gpt-6.1-terra",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "gpt-6.1-terra",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "2",
+                "output_token_unit_price": "7.5",
+                "cache_hit_token_unit_price": "0.1",
+                "cache_write_token_unit_price": "2.5"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "503701f5-e6db-4562-94ca-751087a22d16",
+      "source_checksum": "sha256:e24f1e0a15c8b2f66184752ba9675e758fb20ebd17bc8a41249c120888f82200",
+      "source_version": "2026-12-18.3"
+    },
+    {
+      "provider_code": "requesty",
+      "upstream_model_id": "gpt-6.1-terra@eu",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "1.2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "6",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.06",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "1.5",
+      "id": "105492e2-1805-4666-8447-76d55a9396e5",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "input_tokens": {
+              "operator": "gt",
+              "value": 272000
+            }
+          },
+          "overrides": {
+            "input_token_unit_price": "2.4",
+            "output_token_unit_price": "9",
+            "cache_hit_token_unit_price": "0.12",
+            "cache_write_token_unit_price": "3"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "gpt-6.1-terra@eu",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "gpt-6.1-terra@eu",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "gpt-6.1-terra@eu",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "requesty",
+              "model": "gpt-6.1-terra@eu",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "input_tokens": {
+                  "operator": "gt",
+                  "value": 272000
+                }
+              },
+              "overrides": {
+                "input_token_unit_price": "2.4",
+                "output_token_unit_price": "9",
+                "cache_hit_token_unit_price": "0.12",
+                "cache_write_token_unit_price": "3"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "105492e2-1805-4666-8447-76d55a9396e5",
+      "source_checksum": "sha256:1d59dfecadc637bbfc915a2f8ffd92d2a00462411f473ec26e9377e34c5e4486",
+      "source_version": "2026-12-18.3"
+    },
     {
       "provider_code": "requesty",
       "upstream_model_id": "gpt-6.1-terra@us",
@@ -99,7 +287,7 @@
       "source_kind": "official",
       "source_catalog_id": "0324c3d5-de34-4143-adea-b5ba147c1a0e",
       "source_checksum": "sha256:5fdc52b7b1ee562392b60d027a52be74bbdf25dbceb9ed1117f55f0cca880834",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -193,7 +381,7 @@
       "source_kind": "official",
       "source_catalog_id": "e239e023-fdcd-4fdb-b859-094196f430ce",
       "source_checksum": "sha256:351d575c028b32483c8f167a35c749b9682ef3a235cd45c181846930cbcd7995",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -287,7 +475,7 @@
       "source_kind": "official",
       "source_catalog_id": "2c316f3c-7dd9-403b-a008-8e9f7d76ce41",
       "source_checksum": "sha256:f2ce19fe253e5f3c8dc3eb80ed8c269cf5c939448351bd2d1a9ace1bbdb70bc0",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -381,7 +569,7 @@
       "source_kind": "official",
       "source_catalog_id": "1fd74639-1c4d-49f6-a17c-b1337ab85ea5",
       "source_checksum": "sha256:4f0685155e9a6279d99bbea3c5a47f6f2f7097b61618201f5eafaffb6f108fcd",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -475,7 +663,7 @@
       "source_kind": "official",
       "source_catalog_id": "b1c9cdaa-49f6-458f-8539-15f79befe548",
       "source_checksum": "sha256:d361955b2800f6c624d21665f262cd8d1a733432765b1c3006b7bade1e68e2e9",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -569,7 +757,7 @@
       "source_kind": "official",
       "source_catalog_id": "3f38266c-9ccb-448b-9e42-04d2cb2be2b7",
       "source_checksum": "sha256:54b790740bcc9b1f0e808011283fa67de6f2135bad08d1293d297b6ba6593a83",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -663,7 +851,7 @@
       "source_kind": "official",
       "source_catalog_id": "68d25e19-babb-4886-84e7-2cc8cf49bd2d",
       "source_checksum": "sha256:75b0fbe24b495574b7e2d8b5d197b749d856779a4fef7e17e3454f723871a8e8",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -757,7 +945,7 @@
       "source_kind": "official",
       "source_catalog_id": "7efe36df-4d33-4317-b6d1-bfc672e42751",
       "source_checksum": "sha256:a8a02d969b47599d275771c16e08b3c5d312c38900ae9cd3a38573f33b1df337",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -851,7 +1039,7 @@
       "source_kind": "official",
       "source_catalog_id": "b5ec1650-52bf-48cd-8d09-75f5b75b153b",
       "source_checksum": "sha256:9761d99398e73dac1d6f51ce50ddfae8a2fad30c6949e231b97bfd5696475cad",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -945,7 +1133,7 @@
       "source_kind": "official",
       "source_catalog_id": "8383a5af-8726-4917-b9c6-69d4b134f08f",
       "source_checksum": "sha256:de34601e237bc9319d260e6516ee942bc349a14ff2da1a3dedbdc797e1ad04cd",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -1039,7 +1227,7 @@
       "source_kind": "official",
       "source_catalog_id": "123738a6-f826-4689-9609-0f548c074c80",
       "source_checksum": "sha256:34f0127df120980b9f31414a1b7c888f72efda78f39e4a11f52e513d75f643f6",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -1103,7 +1291,7 @@
       "source_kind": "official",
       "source_catalog_id": "51ab8831-3606-4199-bcce-057d0ea5794f",
       "source_checksum": "sha256:3562ca59bd2499c4297bba5a5745050e13e6cfff50c6e9db44ea4e6cc54198b8",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -1167,7 +1355,7 @@
       "source_kind": "official",
       "source_catalog_id": "b5078a33-59e1-43c2-8699-13824dd93725",
       "source_checksum": "sha256:07f2bbb1ab8d6ec34f5f1405eea4bdacabeaf2873440c65b77b58a8db2c7520b",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -1231,7 +1419,7 @@
       "source_kind": "official",
       "source_catalog_id": "8ae157fa-56fe-4c15-bb5d-438d1a78f67a",
       "source_checksum": "sha256:6bc9480857e938b1e38506b736a82e66e392641c13c61c7291583de1047ce6b1",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -1295,7 +1483,7 @@
       "source_kind": "official",
       "source_catalog_id": "0ae9feda-a578-493b-9b79-ba5158b93166",
       "source_checksum": "sha256:c06b5d689741c41cc123d96266ba59e73bbd3b1248c8b6b51d86b37b97696673",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -1359,7 +1547,7 @@
       "source_kind": "official",
       "source_catalog_id": "7e2cb79f-66d2-4406-bb69-05775df19877",
       "source_checksum": "sha256:52c553f18fc1f9a1289c67e78930de8e99647ac804dd5dce6ea41928f5ecd533",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -1423,7 +1611,7 @@
       "source_kind": "official",
       "source_catalog_id": "dfce0212-ede3-47ca-9760-8613fe22bde3",
       "source_checksum": "sha256:83ad606d7b7493670c135e5194ed1a192847957a7bcde2fd6999fc756a77799b",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     },
     {
       "provider_code": "requesty",
@@ -1487,135 +1675,7 @@
       "source_kind": "official",
       "source_catalog_id": "36cc954d-45d4-452b-87d2-b302e0ef80f8",
       "source_checksum": "sha256:66c0a87b52069967549f96405664794acba36fce5efc8cd0e4c3a7a1b33c284d",
-      "source_version": "2026-12-18.2"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "kimi-k3@us",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "3.3",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "16.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.33",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "4.125",
-      "id": "aaa3ec66-72b0-4b1c-842b-fece4ff083f9",
-      "effective_from": "2026-11-28T16:57:34.317Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-28T16:57:34.317Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "kimi-k3@us",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "kimi-k3@us",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "kimi-k3@us",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "kimi-k3@us",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "aaa3ec66-72b0-4b1c-842b-fece4ff083f9",
-      "source_checksum": "sha256:6cef1c31d58e680386d2e9ba49348eb53488e0f8f78ef6bd4db745e65f8d1d17",
-      "source_version": "2026-12-18.2"
-    },
-    {
-      "provider_code": "requesty",
-      "upstream_model_id": "qwen3.6-plus",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.5",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "3",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.05",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.625",
-      "id": "148167cc-a145-443e-969b-bf42b7c81b3b",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "qwen3.6-plus",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "qwen3.6-plus",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "qwen3.6-plus",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "requesty",
-              "model": "qwen3.6-plus",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "148167cc-a145-443e-969b-bf42b7c81b3b",
-      "source_checksum": "sha256:e20538e11c15936ac1daf106c7a6dc8839a52186d308d06afc822f0c202c3f4c",
-      "source_version": "2026-12-18.2"
+      "source_version": "2026-12-18.3"
     }
   ]
 }
