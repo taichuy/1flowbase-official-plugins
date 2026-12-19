@@ -6,6 +6,8 @@
 
 客户端无需安装 Node.js、Rust 或检出任何仓库。此目录使用 `collector-manifest.json`，由 1flowbase 现有扩展目录保留签名分发包，服务器不会执行采集器。
 
+0.8.1 将 `session_meta.base_instructions.text` 作为基础系统指令，并保留 `system` 与 `developer` 的来源名称。请先升级支持旧事件重放的服务端，再升级采集器。二级对话按原始消息顺序展示已记录的指令，需具备指令读取权限。旧轨迹已保留相关脱敏字段时无需重传；不会恢复被脱敏或未记录的内容。
+
 ## 安装
 
 先在 Agent Logs 应用的 **采集 CLI** 页面将分发包安装到当前 1flowbase 节点；这只保留下载资产，不表示客户端在线。随后选择 Codex，可以粘贴应用 Key 或快速生成 Key，再使用“复制命令”；真实 Key 通过 `FLOWBASE_AGENT_LOGS_API_KEY` 环境变量交给安装器，页面预览会遮住 Key。未填写时，安装器在本地终端提示输入。Key 保存在仅当前用户可访问的配置中；上传时仅向指定 1flowbase 端点发送 Bearer 凭据。应用 API 页面可管理或撤销 Key。
