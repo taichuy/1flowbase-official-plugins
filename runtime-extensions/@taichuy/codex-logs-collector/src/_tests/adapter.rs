@@ -508,3 +508,43 @@ fn completed_user_item_owns_its_native_turn_even_before_turn_context() {
         assert_eq!(e.kind, Kind::Context);
     }
 }
+
+#[test]
+fn instruction_sources_keep_original_rollout_and_identity() {
+    let a = adapter();
+    let mut context = a.create_context(&meta()).unwrap();
+    for (line, source, body) in [
+        (
+            row(
+                "session_meta",
+                json!({"id":"child-session", "base_instructions":{"text":"foundation"}}),
+            ),
+            "base_instructions",
+            "foundation",
+        ),
+        (
+            row(
+                "response_item",
+                json!({"type":"message","role":"developer","content":[{"text":"rules"}]}),
+            ),
+            "developer",
+            "rules",
+        ),
+        (
+            row(
+                "response_item",
+                json!({"type":"message","role":"system","content":"policy"}),
+            ),
+            "system",
+            "policy",
+        ),
+    ] {
+        let event = convert(&a, &mut context, line.clone());
+        assert_eq!(event.raw, line);
+        assert_eq!(event.kind, Kind::System);
+        assert_eq!(event.name.as_deref(), Some(source));
+        assert_eq!(event.content.as_deref(), Some(body));
+        assert!(event.source_task_id.is_empty());
+    }
+    assert_eq!(convert(&a, &mut context, meta()).kind, Kind::Context);
+}

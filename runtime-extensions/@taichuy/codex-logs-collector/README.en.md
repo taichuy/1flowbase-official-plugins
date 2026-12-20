@@ -6,6 +6,8 @@ This Rust collector runs on the **computer and user account that runs Codex**. I
 
 Users do not need Node.js, a Rust toolchain or a repository checkout. The package uses `collector-manifest.json`; 1flowbase retains the signed package through the extension catalog without executing it on the server.
 
+Version 0.8.1 extracts `session_meta.base_instructions.text` as base instructions and preserves the `system` and `developer` source names. Upgrade the server with legacy replay support before updating the collector. Authorized readers see recorded instructions in message order. Existing traces with the relevant masked fields need no reupload. Redacted or unrecorded content cannot be recovered.
+
 ## Install
 
 First install the collector distribution into the current 1flowbase node from the application’s **Collector CLI** page. This retains assets and does not mean that a client is running. Select Codex, optionally paste an application Key or generate one, then use **Copy command**. The copied command passes the real Key through `FLOWBASE_AGENT_LOGS_API_KEY`; the preview masks it. If no Key is supplied, the installer asks in the local terminal. It saves the Key in private user configuration and sends it only to the configured 1flowbase endpoint as a Bearer header. Keys can be managed or revoked on the application's API page.

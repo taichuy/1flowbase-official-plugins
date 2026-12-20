@@ -256,12 +256,24 @@ impl SourceAdapter for CodexAdapter {
             raw: line.clone(),
         };
         match line_type {
+            "session_meta" => {
+                if let Some(base) =
+                    string(&p["base_instructions"]["text"]).filter(|s| !s.trim().is_empty())
+                {
+                    event.kind = Kind::System;
+                    event.name = Some("base_instructions".into());
+                    event.content = Some(base);
+                }
+            }
             "response_item" => match payload_type {
                 "message" => {
                     event.kind = match p["role"].as_str().unwrap_or("") {
                         "user" => Kind::Context,
                         "assistant" => Kind::Assistant,
-                        "system" | "developer" => Kind::System,
+                        role @ ("system" | "developer") => {
+                            event.name = Some(role.into());
+                            Kind::System
+                        }
                         _ => Kind::Context,
                     };
                     event.content = text(&p["content"]);
