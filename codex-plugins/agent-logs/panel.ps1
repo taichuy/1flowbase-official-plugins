@@ -1,6 +1,6 @@
 param([ValidateSet('mcp','panel')] [string] $Mode = 'panel')
 $ErrorActionPreference = 'Stop'
-$version = '0.8.1'
+$version = '0.8.2'
 $binary = Join-Path $PSScriptRoot 'codex-logs-collector.exe'
 if (-not (Test-Path -LiteralPath $binary)) {
     $dir = Join-Path $env:LOCALAPPDATA "1flowbase\agent-logs\$version"

@@ -605,6 +605,7 @@ function targets() {
       "每个日志服务对应一个 Agent Logs 应用。相同地址可以绑定不同的密钥。",
       addButton,
     );
+  $("content").insertAdjacentHTML("afterbegin", hookSummary());
   if (state.legacy.length)
     $("content").insertAdjacentHTML(
       "beforeend",
@@ -742,12 +743,22 @@ function historySheet(p, scope = "missing") {
   $("pickSessions").onclick = () => startBatch(p);
   update();
 }
+function hookSummary() {
+  const hook = state.last_hook;
+  const time = (at) => new Date(at * 1000).toLocaleString();
+  const last = tasks().find(j => j.via === "自动同步" || j.via === "启动补传");
+  return '<div class="tile"><b>自动同步</b><small>' +
+    (hook ? "最近钩子 · " + esc(hook.event) + " · " + time(hook.at)
+          : "还没收到钩子事件。请在 Codex 设置中检查 Agent Logs 的钩子是否受信任。") +
+    '</small>' + (last ? '<small>' + esc(last.via) + ' · ' + esc(last.target.name) + ' · ' +
+    esc(last.status) + ' · ' + time(last.at) + '</small>' : '') + '</div>';
+}
 function historyView(jobs) {
   const filtered = jobs.filter(
     (j) => tab === "全部" || (tab === "已同步" ? j.status === "已同步" : retry(j) || j.status === "有更新"),
   );
   $("content").innerHTML =
-    tabs(["全部", "需处理", "已同步"]) +
+    hookSummary() + tabs(["全部", "需处理", "已同步"]) +
     (filtered
       .map(
         (j) =>
@@ -756,9 +767,9 @@ function historyView(jobs) {
           '"><b class="cut">' +
           esc(j.row.title) +
           '</b><small class="cut">' +
-          esc(j.target.name) +
+          esc(j.target.name) + (j.via ? " · " + esc(j.via) : "") +
           (j.at ? " · " + new Date(j.at * 1000).toLocaleString() : "") +
-          "</small></button>" +
+          "</small>" + (j.reason ? '<small class="wrap">' + esc(j.reason) + '</small>' : '') + "</button>" +
           pill(j.status) +
           (retry(j) && enabled(j.target)
             ? '<button data-retry="' + j.row.id + '" data-to="' + j.target.id + '">重试</button>'

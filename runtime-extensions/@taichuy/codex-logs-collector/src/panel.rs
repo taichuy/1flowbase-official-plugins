@@ -81,6 +81,10 @@ struct Mark {
     bytes: u64,
     #[serde(default)]
     at: i64,
+    #[serde(default)]
+    via: String,
+    #[serde(default)]
+    reason: String,
 }
 
 type Titles = BTreeMap<String, String>;
@@ -132,10 +136,12 @@ fn user_text(row: &Value) -> Option<&str> {
                 .filter(|s| !s.is_empty())
         })
 }
+#[derive(Clone, Copy)]
 enum Delivery {
     Manual,
     Missing,
     Hook(bool),
+    Recovery,
 }
 fn inspect(path: &Path, titles: Option<&Titles>) -> Result<Session> {
     let mut lines = BufReader::new(fs::File::open(path)?).lines();
@@ -362,8 +368,11 @@ impl Panel {
               "projects":t.projects.keys().collect::<Vec<_>>()})
             })
             .collect::<Vec<_>>();
+        let last_hook = fs::read(self.settings.with_file_name("last-hook.json"))
+            .ok()
+            .and_then(|raw| serde_json::from_slice::<Value>(&raw).ok());
         Ok(
-            json!({"revision":revision,"legacy":legacy,"targets":targets,"overrides":s.overrides,"sessions":self.inventory(s)?}),
+            json!({"last_hook":last_hook,"revision":revision,"legacy":legacy,"targets":targets,"overrides":s.overrides,"sessions":self.inventory(s)?}),
         )
     }
     async fn connect(&self, s: &mut Settings, v: &Value) -> Result<String> {
@@ -453,26 +462,57 @@ impl Panel {
         );
         Ok(id)
     }
-    async fn deliver(&self, c: &Config, item: &Session, auto: bool, settled: bool) -> Result<bool> {
+    async fn deliver(&self, c: &Config, item: &Session, mode: Delivery) -> Result<bool> {
         let path = Self::mark(c, &item.id);
         let bytes = fs::metadata(&item.path)?.len();
-        let write = |status: &str| {
+        let via = match mode {
+            Delivery::Hook(_) => "自动同步",
+            Delivery::Recovery => "启动补传",
+            _ => "手动同步",
+        };
+        let pending = if matches!(mode, Delivery::Hook(_) | Delivery::Recovery) {
+            "待重试"
+        } else {
+            "上传失败"
+        };
+        let write = |status: &str, reason: &str| {
             atomic_write(
                 &path,
                 &serde_json::to_vec(&Mark {
                     status: status.into(),
+                    via: via.into(),
+                    reason: reason.into(),
                     bytes,
                     at: OffsetDateTime::now_utc().unix_timestamp(),
                 })?,
             )
         };
-        write(if auto { "待重试" } else { "上传失败" })?;
+        write(pending, "上次同步未完成")?;
         ensure!(inspect(&item.path, None)?.id == item.id, "会话已更改");
-        let report = collect_one(c, &self.adapter, &item.path).await?;
-        if report.unattributed_files != 0 || !settled {
+        let report = match collect_one(c, &self.adapter, &item.path).await {
+            Ok(report) => report,
+            Err(error) => {
+                // Only expose a numeric HTTP status, never raw paths, payloads or credentials.
+                let text = error.to_string();
+                let code = text
+                    .split_once("HTTP ")
+                    .and_then(|(_, tail)| tail.get(..3))
+                    .filter(|s| s.bytes().all(|b| b.is_ascii_digit()));
+                let reason = match code {
+                    Some(code) => format!("日志服务拒绝上传 · HTTP {code}"),
+                    None if text.contains("Upload failed") => "无法连接日志服务".into(),
+                    None if text.contains("receipt") => "日志服务回执异常".into(),
+                    _ => "采集未完成，请检查会话文件或服务配置".into(),
+                };
+                write(pending, &reason)?;
+                return Ok(false);
+            }
+        };
+        if report.unattributed_files != 0 || matches!(mode, Delivery::Hook(false)) {
+            write(pending, "等待会话写入完成")?;
             return Ok(false);
         }
-        write("已同步")?;
+        write("已同步", "")?;
         Ok(true)
     }
 
@@ -496,8 +536,6 @@ impl Panel {
         for id in selected {
             let target = &s.targets[id];
             let missing = matches!(mode, Delivery::Missing);
-            let auto = matches!(mode, Delivery::Hook(_));
-            let settled = !matches!(mode, Delivery::Hook(false));
             let id = id.clone();
             let panel = Self::new(self.adapter.codex_home.clone())?;
             let c = self.config(target);
@@ -511,7 +549,7 @@ impl Panel {
                     }
                     attempts += 1;
                     if let Ok(ref c) = c {
-                        if panel.deliver(c, row, auto, settled).await.unwrap_or(false) {
+                        if panel.deliver(c, row, mode).await.unwrap_or(false) {
                             done += 1;
                         }
                     }
@@ -661,6 +699,53 @@ impl Panel {
     }
 }
 
+// One scan per startup burst. Revalidate each route under the settings lock
+// so pausing a destination while a scan runs also stops subsequent deliveries.
+async fn recover(home: PathBuf) -> Result<()> {
+    let panel = Panel::new(home)?;
+    if !panel.settings.is_file() {
+        return Ok(());
+    }
+    let Ok(_scan) = CheckpointLock::acquire(&panel.settings.with_file_name("recovery")) else {
+        return Ok(());
+    };
+    let initial = panel.load()?;
+    if !initial.targets.iter().any(|(id, t)| {
+        t.enabled
+            && (!t.projects.is_empty() || initial.overrides.values().any(|ids| ids.contains(id)))
+    }) {
+        return Ok(());
+    }
+    for row in panel.inventory(&initial)? {
+        if row.empty {
+            continue;
+        }
+        let mut selected: BTreeSet<_> = initial
+            .targets
+            .keys()
+            .filter(|id| {
+                initial.routes(&row, id)
+                    && !row.marks.get(*id).is_some_and(|m| m.status == "已同步")
+            })
+            .cloned()
+            .collect();
+        if selected.is_empty() {
+            continue;
+        }
+        let _lock = CheckpointLock::wait(&panel.settings)?;
+        let current = panel.load()?;
+        selected.retain(|id| {
+            current.routes(&row, id) && current.targets[id].config == initial.targets[id].config
+        });
+        if !selected.is_empty() {
+            panel
+                .dispatch(&current, &selected, vec![row], Delivery::Recovery)
+                .await?;
+        }
+    }
+    Ok(())
+}
+
 pub async fn hook(home: PathBuf) -> Result<()> {
     let panel = Panel::new(home)?;
     if !panel.settings.try_exists()? {
@@ -670,15 +755,22 @@ pub async fn hook(home: PathBuf) -> Result<()> {
     std::io::stdin().read_to_end(&mut bytes)?;
     let input: Value = serde_json::from_slice(&bytes)?;
     let event = input["hook_event_name"].as_str().unwrap_or_default();
-    let Some(path) = input["transcript_path"].as_str() else {
-        return Ok(());
-    };
+
     if !matches!(
         event,
         "UserPromptSubmit" | "PostToolUse" | "Stop" | "Interrupt" | "SessionEnd"
     ) {
         return Ok(());
     }
+    let _ = atomic_write(
+        &panel.settings.with_file_name("last-hook.json"),
+        &serde_json::to_vec(
+            &json!({"event":event,"at":OffsetDateTime::now_utc().unix_timestamp()}),
+        )?,
+    );
+    let Some(path) = input["transcript_path"].as_str() else {
+        return Ok(());
+    };
     let path = Path::new(path);
 
     if !path.is_absolute() || !path.is_file() {

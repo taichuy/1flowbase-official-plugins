@@ -3,7 +3,7 @@ use super::*;
 use std::io::Write;
 use tokio::io::AsyncBufReadExt;
 
-const URI: &str = "ui://agent-logs/manager-v8.html";
+const URI: &str = "ui://agent-logs/manager-v82.html";
 const MIME: &str = "text/html;profile=mcp-app";
 const OPEN: &str = "open_agent_logs";
 const REQUEST: &str = "manage_agent_logs";
@@ -64,9 +64,23 @@ async fn handle(
     })
 }
 pub async fn run(home: PathBuf) -> Result<()> {
-    let panel = std::sync::Arc::new(tokio::sync::Mutex::new(Panel::new(home)?));
+    let panel = std::sync::Arc::new(tokio::sync::Mutex::new(Panel::new(home.clone())?));
     // Keep stdout exclusively for JSON-RPC. EOF drops the listener and its tasks.
     let _listener = server::start_mcp(panel.clone()).await;
+    // Run separately from the single-threaded MCP reactor: checkpoint waits
+    // are blocking and must not prevent initialize, ping or HTTP responses.
+    std::thread::Builder::new()
+        .name("agent-logs-recovery".into())
+        .spawn(move || {
+            if let Ok(rt) = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+            {
+                if rt.block_on(super::recover(home)).is_err() {
+                    eprintln!("Agent Logs startup scan failed");
+                }
+            }
+        })?;
     let token = agent_logs_collector::panel_nonce();
     let mut input = tokio::io::BufReader::new(tokio::io::stdin()).lines();
     while let Some(line) = input.next_line().await? {

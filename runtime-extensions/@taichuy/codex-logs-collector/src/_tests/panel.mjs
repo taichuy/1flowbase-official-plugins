@@ -145,6 +145,20 @@ test("isolated local plugin: consent, scope, authentication, retry and existing 
   await hook(sample("other", project + "2"));
   assert.equal(batches.length, 0);
   const fresh = sample("fresh", project);
+  if (process.platform === "win32") {
+    const root = path.join(home, "plugin with spaces");
+    fs.cpSync(path.resolve(import.meta.dirname, "../../../../../codex-plugins/agent-logs"), root, { recursive: true });
+    fs.copyFileSync(bin, path.join(root, "codex-logs-collector.exe"));
+    const { hooks } = JSON.parse(fs.readFileSync(path.join(root, "hooks/hooks.json"), "utf8"));
+    const commands = new Set(Object.values(hooks).map(([group]) => group.hooks[0].commandWindows));
+    assert.equal(commands.size, 1);
+    const proc = spawn("pwsh.exe", ["-NoProfile", "-NonInteractive", "-Command", [...commands][0]], {
+      env: { ...env, PLUGIN_ROOT: root },
+    });
+    proc.stdin.end(JSON.stringify({ hook_event_name: "Stop", transcript_path: fresh }));
+    assert.equal((await once(proc, "exit"))[0], 0);
+    assert.equal(batches.length, 2);
+  }
   await hook(fresh);
   assert.deepEqual(new Set(batches.map((x) => x.key)), new Set(["Bearer synthetic", "Bearer second"]));
   const count = batches.length;
@@ -156,10 +170,34 @@ test("isolated local plugin: consent, scope, authentication, retry and existing 
   const retry = (await call("list")).sessions.find((r) => r.title === "retry");
   assert.equal(retry.marks[a].status, "待重试");
   assert.equal(retry.marks[b].status, "已同步");
+  assert.match(retry.marks[a].reason, /503/);
+  assert.equal((await call("list")).last_hook.event, "UserPromptSubmit");
   const before = batches.length;
   assert.deepEqual(await call("retry", { ids: [retry.id], targets: [a] }), { done: 1, pending: 0 });
   assert.ok(batches.length > before);
   assert.ok(batches.slice(before).every((x) => x.key === "Bearer synthetic"));
+  const missed = sample("cold-start", project);
+  const excluded = sample("excluded", project);
+  const excludedId = (await call("list")).sessions.find(r => r.title === "excluded").id;
+  await call("override", { ids: [excludedId], targets: [] });
+  await call("toggle", { id: b, enabled: false });
+  const initial = batches.length;
+  const mcp = spawn(bin, ["mcp"], { env });
+  try {
+    for (let i = 0; i < 80 && batches.length === initial; i++)
+      await new Promise(resolve => setTimeout(resolve, 100));
+    const now = await call("list");
+    assert.equal(now.sessions.find(r => r.title === "cold-start").marks[a]?.status, "已同步");
+    assert.equal(now.sessions.find(r => r.title === "cold-start").marks[a]?.via, "启动补传");
+    assert.deepEqual(batches.slice(initial).map(x => x.key), ["Bearer synthetic"]);
+    assert.deepEqual(now.sessions.find(r => r.title === "excluded").marks, {});
+  } finally {
+    mcp.stdin.end();
+    await once(mcp, "exit");
+  }
+  fs.unlinkSync(missed);
+  fs.unlinkSync(excluded);
+  await call("toggle", { id: b, enabled: true });
   const paused = batches.length;
   await call("toggle", { id: a, enabled: false });
   await hook(sample("paused", project));
