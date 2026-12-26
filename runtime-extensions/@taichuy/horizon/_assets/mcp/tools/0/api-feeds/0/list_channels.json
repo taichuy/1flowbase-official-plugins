@@ -1,0 +1,72 @@
+{
+  "tool_id": "plugin.horizon.list_channels",
+  "name": "list_channels",
+  "short_description": "List enabled sources and supported tools",
+  "full_description": "List enabled sources and supported tools. Only enabled sources are available. Inspect outcomes for upstream failures.",
+  "execution_target": {
+    "kind": "interface_wrapper",
+    "interface_id": "horizon.list_channels"
+  },
+  "parameter_schema_snapshot": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  },
+  "input_mapping": {
+    "interface_parameters": [],
+    "mappings": []
+  },
+  "result_schema_snapshot": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": false
+  },
+  "output_mapping": {},
+  "max_inline_chars": null,
+  "response_fields": null,
+  "permission_code_snapshot": null,
+  "risk_level_snapshot": "low",
+  "status": "enabled"
+}

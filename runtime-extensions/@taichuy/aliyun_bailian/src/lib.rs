@@ -3,6 +3,7 @@ use protocol_observation::{ObserveRequest, ObserveResponse};
 use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{anyhow, bail, Context, Result};
+use provider_observation::endpoint::{request_url, resolve};
 use reqwest::{
     header::{HeaderMap, HeaderName, HeaderValue, ACCEPT, AUTHORIZATION, CONTENT_TYPE},
     Method, Url,
@@ -137,6 +138,7 @@ impl BailianProtocol {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ProviderConfig {
     base_url: String,
+    inference_url: Option<String>,
     api_key: String,
     api_protocol: BailianProtocol,
     validate_model: bool,
@@ -591,9 +593,19 @@ fn normalize_provider_config(input: &Value) -> Result<ProviderConfig> {
     let config = input
         .as_object()
         .ok_or_else(|| anyhow!("provider_config must be an object"))?;
+    let (mut base_url, inference_url) = resolve(config, Some(DEFAULT_BASE_URL))?;
+    if inference_url.is_some() {
+        // Discovery uses compatible-mode even for DashScope and Anthropic inference.
+        for prefix in ["/api/v1", "/apps/anthropic"] {
+            if let Some(root) = base_url.strip_suffix(prefix) {
+                base_url = root.to_owned();
+                break;
+            }
+        }
+    }
     Ok(ProviderConfig {
-        base_url: optional_text(config.get("base_url"))
-            .unwrap_or_else(|| DEFAULT_BASE_URL.to_string()),
+        base_url,
+        inference_url,
         api_key: require_text(config.get("api_key"), "api_key")?,
         api_protocol: config
             .get("api_protocol")
@@ -671,33 +683,29 @@ fn value_to_string(value: &Value) -> String {
 }
 
 fn build_url(config: &ProviderConfig, protocol: BailianProtocol, pathname: &str) -> Result<String> {
-    let base = config.base_url.trim_end_matches('/');
-    let base = match protocol {
-        BailianProtocol::OpenAiChat | BailianProtocol::OpenAiResponses => {
-            if base.ends_with("/compatible-mode/v1") {
-                base.to_string()
-            } else {
-                format!("{base}/compatible-mode/v1")
-            }
-        }
-        BailianProtocol::AnthropicMessages => {
-            if base.ends_with("/apps/anthropic") {
-                base.to_string()
-            } else {
-                format!("{base}/apps/anthropic")
-            }
-        }
-        BailianProtocol::DashScope => {
-            if base.ends_with("/api/v1") {
-                base.to_string()
-            } else {
-                format!("{base}/api/v1")
-            }
-        }
+    let prefix = match protocol {
+        BailianProtocol::OpenAiChat | BailianProtocol::OpenAiResponses => "/compatible-mode/v1",
+        BailianProtocol::AnthropicMessages => "/apps/anthropic",
+        BailianProtocol::DashScope => "/api/v1",
     };
-    Url::parse(&format!("{base}{pathname}"))
-        .with_context(|| format!("invalid base_url: {}", config.base_url))
-        .map(|value| value.to_string())
+    let base = Url::parse(&config.base_url).context("invalid base_url")?;
+    let path = if base.path().trim_end_matches('/').ends_with(prefix) {
+        pathname.to_owned()
+    } else {
+        format!("{prefix}{pathname}")
+    };
+    Ok(request_url(&config.base_url, None, &path)?.to_string())
+}
+
+fn build_inference_url(
+    config: &ProviderConfig,
+    protocol: BailianProtocol,
+    pathname: &str,
+) -> Result<String> {
+    if let Some(endpoint) = config.inference_url.as_deref() {
+        return Ok(request_url(&config.base_url, Some(endpoint), pathname)?.to_string());
+    }
+    build_url(config, protocol, pathname)
 }
 
 fn build_http_client(config: &ProviderConfig) -> Result<reqwest::Client> {
@@ -878,7 +886,7 @@ where
 {
     let body = build_openai_chat_body(input)?;
     let response = build_http_client(config)?
-        .post(build_url(
+        .post(build_inference_url(
             config,
             BailianProtocol::OpenAiChat,
             "/chat/completions",
@@ -1081,7 +1089,7 @@ where
 {
     let body = build_responses_body(input)?;
     let response = build_http_client(config)?
-        .post(build_url(
+        .post(build_inference_url(
             config,
             BailianProtocol::OpenAiResponses,
             "/responses",
@@ -1284,7 +1292,7 @@ where
 {
     let body = build_anthropic_body(input)?;
     let response = build_http_client(config)?
-        .post(build_url(
+        .post(build_inference_url(
             config,
             BailianProtocol::AnthropicMessages,
             "/v1/messages",
@@ -1493,7 +1501,11 @@ where
     };
     let body = build_dashscope_body(input)?;
     let response = build_http_client(config)?
-        .post(build_url(config, BailianProtocol::DashScope, pathname)?)
+        .post(build_inference_url(
+            config,
+            BailianProtocol::DashScope,
+            pathname,
+        )?)
         .headers(build_headers(
             config,
             BailianProtocol::DashScope,
@@ -1772,3 +1784,7 @@ fn static_models() -> Vec<ProviderModelDescriptor> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+#[path = "_tests/endpoint.rs"]
+mod endpoint_tests;

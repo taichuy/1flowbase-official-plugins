@@ -160,6 +160,7 @@ async fn earlier_success_and_genuine_error_keep_original_results() {
 fn setup_config(base_url: String, proxy_url: Option<String>) -> ProviderConfig {
     ProviderConfig {
         base_url,
+        inference_endpoint: None,
         api_key: "sk-connect-test".into(),
         organization: None,
         project: None,

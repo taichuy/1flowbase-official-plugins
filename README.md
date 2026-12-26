@@ -57,6 +57,8 @@ The catalog generator embeds each collector's `_assets/icon.svg` in `source.icon
 - `readme/`：provider 说明文档
 - `demo/`：本地调试页面资源
 
+提供 `base_url` 的模型供应商在 `config_schema` 同时声明 `full_url`（boolean，默认 false）。控制台据此显示完整 URL 开关和协议地址示例。运行时使用 `provider_observation::endpoint::resolve` 读取配置，只有推理调用向 `request_url` 传入完整地址；模型发现、余额、计数等仍使用服务基础地址。自定义路径无法推导服务前缀时，辅助接口从同源根路径构造。新增协议需同步补充控制台地址示例和端点测试。
+
 运行时 manifest 使用必填的 `publisher_namespace` 声明发布者身份，并通过
 `slot_codes` 与可选 `keywords` 提供目录分类和搜索元数据。`vendor` 仅用于展示或
 法律信息，不参与目录组织或 ID 计算。发布流程将这些字段投影到

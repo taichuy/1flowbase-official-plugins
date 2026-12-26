@@ -1,0 +1,126 @@
+{
+  "tool_id": "plugin.horizon.get_company_news",
+  "name": "get_company_news",
+  "short_description": "Read company news via OpenBB. Provider fees may apply.",
+  "full_description": "Read company news via OpenBB. Provider fees may apply.. Only enabled sources are available. Inspect outcomes for upstream failures.",
+  "execution_target": {
+    "kind": "interface_wrapper",
+    "interface_id": "horizon.get_company_news"
+  },
+  "parameter_schema_snapshot": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Ticker, e.g. AAPL"
+      },
+      "provider": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Installed OpenBB provider, default nasdaq"
+      }
+    },
+    "required": [
+      "target"
+    ],
+    "additionalProperties": false
+  },
+  "input_mapping": {
+    "interface_parameters": [
+      {
+        "name": "target",
+        "field_type": "string",
+        "parameter_type": "url",
+        "description": "Ticker, e.g. AAPL",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Ticker, e.g. AAPL"
+        }
+      },
+      {
+        "name": "provider",
+        "field_type": "string",
+        "parameter_type": "url",
+        "description": "Installed OpenBB provider, default nasdaq",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Installed OpenBB provider, default nasdaq"
+        }
+      }
+    ],
+    "mappings": [
+      {
+        "interface_param": "target",
+        "mcp_param": "target",
+        "source": {
+          "kind": "mcp_argument",
+          "path": "target"
+        },
+        "required": true,
+        "description": "Ticker, e.g. AAPL"
+      },
+      {
+        "interface_param": "provider",
+        "mcp_param": "provider",
+        "source": {
+          "kind": "mcp_argument",
+          "path": "provider"
+        },
+        "required": false,
+        "description": "Installed OpenBB provider, default nasdaq"
+      }
+    ]
+  },
+  "result_schema_snapshot": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string",
+        "minLength": 1
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "outcomes": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": false
+  },
+  "output_mapping": {},
+  "max_inline_chars": null,
+  "response_fields": null,
+  "permission_code_snapshot": null,
+  "risk_level_snapshot": "medium",
+  "status": "enabled"
+}

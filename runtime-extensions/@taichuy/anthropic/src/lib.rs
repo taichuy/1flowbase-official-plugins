@@ -8,6 +8,7 @@ use std::{
 use anyhow::{anyhow, bail, Context, Result};
 use eventsource_stream::Eventsource;
 use futures_util::StreamExt;
+use provider_observation::endpoint::{request_url, resolve};
 use reqwest::{
     header::{HeaderMap, HeaderName, HeaderValue, ACCEPT, AUTHORIZATION, CONTENT_TYPE},
     Method, Url,
@@ -138,6 +139,7 @@ impl ProviderStdioResponse {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ProviderConfig {
     base_url: String,
+    inference_url: Option<String>,
     api_key: String,
     anthropic_version: String,
     validate_model: bool,
@@ -819,9 +821,10 @@ async fn list_models(input: &Value) -> Result<ProviderStdioResponse> {
 
 fn normalize_provider_config(input: &Value) -> Result<ProviderConfig> {
     let config = provider_config_object(input)?;
+    let (base_url, inference_url) = resolve(config, Some(DEFAULT_BASE_URL))?;
     Ok(ProviderConfig {
-        base_url: optional_text(config.get("base_url"))
-            .unwrap_or_else(|| DEFAULT_BASE_URL.to_string()),
+        base_url,
+        inference_url,
         api_key: require_text(config.get("api_key"), "api_key")?,
         anthropic_version: optional_text(config.get("anthropic_version"))
             .unwrap_or_else(|| DEFAULT_ANTHROPIC_VERSION.to_string()),
@@ -1196,9 +1199,11 @@ fn build_url_with_query(
     pathname: &str,
     query: &[(&str, &str)],
 ) -> Result<String> {
-    let base_url = config.base_url.trim_end_matches('/');
-    let mut url = Url::parse(&format!("{base_url}{pathname}"))
-        .with_context(|| format!("invalid base_url: {}", config.base_url))?;
+    let endpoint = match pathname {
+        "/v1/messages" => config.inference_url.as_deref(),
+        _ => None,
+    };
+    let mut url = request_url(&config.base_url, endpoint, pathname)?;
     if !query.is_empty() {
         url.query_pairs_mut().extend_pairs(query.iter().copied());
     }
@@ -3162,6 +3167,7 @@ mod tests {
     #[test]
     fn ac_001_rebuilds_the_source_authentication_presentation_with_provider_secret() {
         let config = ProviderConfig {
+            inference_url: None,
             base_url: DEFAULT_BASE_URL.to_string(),
             api_key: "provider-config-secret".to_string(),
             anthropic_version: "2023-06-01".to_string(),
@@ -3316,6 +3322,7 @@ mod tests {
     #[test]
     fn wp_d2b_typed_context_window_and_reasoning_render_exact_anthropic_wire() {
         let config = ProviderConfig {
+            inference_url: None,
             base_url: DEFAULT_BASE_URL.to_string(),
             api_key: "provider-config-secret".to_string(),
             anthropic_version: "2023-06-01".to_string(),
@@ -3402,6 +3409,7 @@ mod tests {
         }))
         .unwrap();
         let config = ProviderConfig {
+            inference_url: None,
             base_url: "https://api.anthropic.test".to_string(),
             api_key: "provider-config-secret".to_string(),
             anthropic_version: "config-version".to_string(),
@@ -3471,6 +3479,7 @@ mod tests {
     #[test]
     fn wp_r4_ignores_foreign_context_and_rejects_same_protocol_reserved_or_colliding_context() {
         let config = ProviderConfig {
+            inference_url: None,
             base_url: DEFAULT_BASE_URL.to_string(),
             api_key: "provider-config-secret".to_string(),
             anthropic_version: "2023-06-01".to_string(),
@@ -4170,3 +4179,7 @@ mod upstream_error_stream_tests;
 #[cfg(test)]
 #[path = "_tests/cache_write_usage.rs"]
 mod cache_write_usage_tests;
+
+#[cfg(test)]
+#[path = "_tests/endpoint.rs"]
+mod endpoint_tests;

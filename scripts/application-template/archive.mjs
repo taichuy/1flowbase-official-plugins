@@ -10,14 +10,30 @@ function safe(value) {
 }
 const component = value => encodeURIComponent(String(value)).replace(/\./g, '%2E');
 const V3 = '1flowbase.portable-template/v3';
-const schemas = new Set(['1flowbase.portable-template/v1', '1flowbase.portable-template/v2', V3]);
+const V4 = '1flowbase.portable-template/v4';
+const schemas = new Set(['1flowbase.portable-template/v1', '1flowbase.portable-template/v2', V3, V4]);
 const themeFields = ['id', 'name', 'description', 'primary_color', 'accent_color', 'surface_tint_mode', 'bg_page', 'button_style'];
 const isColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+const validKinds = kinds => Array.isArray(kinds) && new Set(kinds).size === kinds.length &&
+  kinds.every(k => typeof k === 'string' && k.trim());
 function validatePackage(pkg) {
   if (!schemas.has(pkg?.schema_version)) throw new Error('invalid portable template schema');
+  if (pkg.roles !== undefined) {
+    if (!Array.isArray(pkg.roles)) throw new Error('invalid roles');
+    if (pkg.roles.length && pkg.schema_version !== V4) throw new Error('roles require portable template v4');
+    for (const role of pkg.roles) {
+      if (!role || Object.keys(role).length !== (Object.hasOwn(role, 'shared_application_kinds') ? 6 : 5) || typeof role.code !== 'string' || !role.code.trim() ||
+          typeof role.name !== 'string' || !role.name.trim() || typeof role.introduction !== 'string' ||
+          !Array.isArray(role.groups) || !role.groups.every(g => g && typeof g === 'object' && !Array.isArray(g)) ||
+          !validKinds(role.own_application_kinds) ||
+          (Object.hasOwn(role, 'shared_application_kinds') && !validKinds(role.shared_application_kinds))) {
+        throw new Error('invalid role');
+      }
+    }
+  }
   if (pkg.theme_presets === undefined) return;
   if (!Array.isArray(pkg.theme_presets)) throw new Error('invalid theme presets');
-  if (pkg.theme_presets.length && pkg.schema_version !== V3) throw new Error('theme presets require portable template v3');
+  if (pkg.theme_presets.length && pkg.schema_version !== V3 && pkg.schema_version !== V4) throw new Error('theme presets require portable template v3');
   for (const p of pkg.theme_presets) {
     if (!p || Object.keys(p).length !== themeFields.length || !themeFields.every(k => Object.hasOwn(p, k)) ||
         typeof p.id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(p.id) ||
@@ -34,6 +50,7 @@ export async function splitPackage(packageValue, directory) {
   const files = new Map();
   const put = (name, value) => { safe(name); if (files.has(name)) throw new Error(`duplicate path ${name}`); files.set(name, json(value)); return { $file: name }; };
   const p = structuredClone(packageValue);
+  if (!p.roles?.length) delete p.roles;
   p.pages = p.pages.map(page => {
     const prefix = `pages/${component(page.id)}`;
     page.tabs = page.tabs.map(tab => {

@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{anyhow, bail, Context, Result};
 use futures_util::StreamExt;
+use provider_observation::endpoint::{request_url, resolve};
 use reqwest::{
     header::{HeaderMap, HeaderName, HeaderValue, ACCEPT, AUTHORIZATION, CONTENT_TYPE},
     Method, Url,
@@ -89,6 +90,7 @@ enum AuthType {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ProviderConfig {
     base_url: String,
+    inference_url: Option<String>,
     api_key: String,
     auth_type: AuthType,
     validate_model: bool,
@@ -525,12 +527,12 @@ async fn list_models(input: &Value) -> Result<ProviderStdioResponse> {
 
 fn normalize_provider_config(input: &Value) -> Result<ProviderConfig> {
     let config = provider_config_object(input)?;
-    let base_url =
-        optional_text(config.get("base_url")).unwrap_or_else(|| DEFAULT_BASE_URL.to_string());
+    let (base_url, inference_url) = resolve(config, Some(DEFAULT_BASE_URL))?;
     let auth_type = normalize_auth_type(config.get("auth_type"))?;
 
     Ok(ProviderConfig {
         base_url,
+        inference_url,
         api_key: require_text(config.get("api_key"), "api_key")?,
         auth_type,
         validate_model: config
@@ -776,10 +778,7 @@ fn apply_default_client_protocol_policy(
 }
 
 fn build_url(config: &ProviderConfig, pathname: &str) -> Result<String> {
-    let base_url = config.base_url.trim_end_matches('/');
-    let url = Url::parse(&format!("{base_url}{pathname}"))
-        .with_context(|| format!("invalid base_url: {}", config.base_url))?;
-    Ok(url.to_string())
+    Ok(request_url(&config.base_url, None, pathname)?.to_string())
 }
 
 fn build_http_client(config: &ProviderConfig) -> Result<reqwest::Client> {
@@ -818,10 +817,13 @@ fn build_model_action_url(
         bail!("model is required");
     }
 
-    let base_url = config.base_url.trim_end_matches('/');
-    let mut url = Url::parse(&format!("{base_url}/v1beta/models/{model_id}:{action}"))
-        .with_context(|| format!("invalid base_url: {}", config.base_url))?;
-    if stream {
+    let endpoint = match action {
+        "generateContent" | "streamGenerateContent" => config.inference_url.as_deref(),
+        _ => None,
+    };
+    let path = format!("/v1beta/models/{model_id}:{action}");
+    let mut url = request_url(&config.base_url, endpoint, &path)?;
+    if stream && !url.query_pairs().any(|(key, _)| key == "alt") {
         url.query_pairs_mut().append_pair("alt", "sse");
     }
     Ok(url.to_string())
@@ -3113,3 +3115,7 @@ mod tests {
         assert!(!message.contains(canary));
     }
 }
+
+#[cfg(test)]
+#[path = "_tests/endpoint.rs"]
+mod endpoint_tests;

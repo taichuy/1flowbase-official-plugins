@@ -1,0 +1,99 @@
+{
+  "tool_id": "plugin.horizon.get_github_releases",
+  "name": "get_github_releases",
+  "short_description": "List repository releases",
+  "full_description": "List repository releases. Only enabled sources are available. Inspect outcomes for upstream failures.",
+  "execution_target": {
+    "kind": "interface_wrapper",
+    "interface_id": "horizon.get_github_releases"
+  },
+  "parameter_schema_snapshot": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "type": "string",
+        "minLength": 1,
+        "description": "GitHub owner/repository"
+      }
+    },
+    "required": [
+      "target"
+    ],
+    "additionalProperties": false
+  },
+  "input_mapping": {
+    "interface_parameters": [
+      {
+        "name": "target",
+        "field_type": "string",
+        "parameter_type": "url",
+        "description": "GitHub owner/repository",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "description": "GitHub owner/repository"
+        }
+      }
+    ],
+    "mappings": [
+      {
+        "interface_param": "target",
+        "mcp_param": "target",
+        "source": {
+          "kind": "mcp_argument",
+          "path": "target"
+        },
+        "required": true,
+        "description": "GitHub owner/repository"
+      }
+    ]
+  },
+  "result_schema_snapshot": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string",
+        "minLength": 1
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "outcomes": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": false
+  },
+  "output_mapping": {},
+  "max_inline_chars": null,
+  "response_fields": null,
+  "permission_code_snapshot": null,
+  "risk_level_snapshot": "low",
+  "status": "enabled"
+}

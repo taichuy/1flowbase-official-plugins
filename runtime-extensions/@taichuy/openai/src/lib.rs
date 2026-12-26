@@ -166,6 +166,7 @@ impl ProviderStdioResponse {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ProviderConfig {
     base_url: String,
+    inference_endpoint: Option<String>,
     api_key: String,
     organization: Option<String>,
     project: Option<String>,
@@ -1214,9 +1215,11 @@ fn normalize_provider_config(input: &Value) -> Result<ProviderConfig> {
     let config = input
         .as_object()
         .ok_or_else(|| anyhow!("provider_config must be an object"))?;
+    let (base_url, inference_endpoint) =
+        provider_observation::endpoint::resolve(config, Some(DEFAULT_BASE_URL))?;
     Ok(ProviderConfig {
-        base_url: optional_text(config.get("base_url"))
-            .unwrap_or_else(|| DEFAULT_BASE_URL.to_string()),
+        base_url,
+        inference_endpoint,
         api_key: require_text(config.get("api_key"), "api_key")?,
         organization: optional_text(config.get("organization")),
         project: optional_text(config.get("project")),
@@ -1430,14 +1433,27 @@ fn redact_config_secrets(config: &ProviderConfig, message: &str) -> String {
     sanitized
 }
 
+fn build_inference_url(
+    config: &ProviderConfig,
+    pathname: &str,
+    protocol_context: &RestoredProtocolContext,
+) -> Result<Url> {
+    let mut url = provider_observation::endpoint::request_url(
+        &config.base_url,
+        config.inference_endpoint.as_deref(),
+        pathname,
+    )?;
+    append_protocol_query(&mut url, protocol_context)?;
+    Ok(url)
+}
+
+// Compaction can also POST to /responses, but always uses the service base.
 fn build_url_with_protocol_context(
     config: &ProviderConfig,
     pathname: &str,
     protocol_context: &RestoredProtocolContext,
 ) -> Result<String> {
-    let base_url = config.base_url.trim_end_matches('/');
-    let mut url = Url::parse(&format!("{base_url}{pathname}"))
-        .with_context(|| format!("invalid base_url: {}", config.base_url))?;
+    let mut url = provider_observation::endpoint::request_url(&config.base_url, None, pathname)?;
     append_protocol_query(&mut url, protocol_context)?;
     Ok(url.to_string())
 }
@@ -3050,7 +3066,7 @@ where
     let response = build_http_client(config)?
         .request(
             Method::POST,
-            build_url_with_protocol_context(config, pathname, protocol_context)?,
+            build_inference_url(config, pathname, protocol_context)?,
         )
         .headers(build_stream_headers(config, protocol_context)?)
         .json(&body)
@@ -4458,12 +4474,7 @@ fn build_websocket_url(
     config: &ProviderConfig,
     protocol_context: &RestoredProtocolContext,
 ) -> Result<Url> {
-    let mut url = Url::parse(&build_url_with_protocol_context(
-        config,
-        "/responses",
-        protocol_context,
-    )?)
-    .with_context(|| format!("invalid base_url: {}", config.base_url))?;
+    let mut url = build_inference_url(config, "/responses", protocol_context)?;
     let websocket_scheme = match url.scheme() {
         "https" => "wss",
         "http" => "ws",
@@ -4550,9 +4561,10 @@ fn websocket_session_key(
 ) -> String {
     let api_key_fingerprint = credential_fingerprint(&config.api_key);
     format!(
-        "{}\n{}\n{}\n{}\n{}\n{}\n{}",
+        "{}\n{}\n{:?}\n{}\n{}\n{}\n{}\n{}",
         input.provider_instance_id,
         config.base_url,
+        config.inference_endpoint,
         api_key_fingerprint,
         config
             .proxy_url
@@ -5938,6 +5950,60 @@ mod tests {
             Request as ServerHandshakeRequest, Response as ServerHandshakeResponse,
         },
     };
+
+    #[test]
+    fn full_url_requires_explicit_base_url() {
+        let mut input = json!({"full_url": true, "api_key": "fixture"});
+        assert!(normalize_provider_config(&input).is_err());
+        input["base_url"] = json!("  ");
+        assert!(normalize_provider_config(&input).is_err());
+    }
+
+    #[test]
+    fn legacy_base_appends_path_before_query() {
+        let config = normalize_provider_config(&json!({
+            "base_url": "https://example.test/v1/?route=a/", "api_key": "fixture"
+        }))
+        .unwrap();
+        assert_eq!(
+            build_inference_url(
+                &config,
+                "/chat/completions",
+                &RestoredProtocolContext::default()
+            )
+            .unwrap()
+            .as_str(),
+            "https://example.test/v1/chat/completions?route=a/"
+        );
+    }
+
+    #[test]
+    fn full_url_is_inference_only() {
+        let endpoint = "https://example.test/v1/responses?route=a%2Fb&route=c";
+        let config = normalize_provider_config(&json!({
+            "base_url": endpoint, "full_url": true, "api_key": "fixture"
+        }))
+        .unwrap();
+        let context = RestoredProtocolContext::default();
+        assert_eq!(
+            build_websocket_url(&config, &context).unwrap().as_str(),
+            "wss://example.test/v1/responses?route=a%2Fb&route=c"
+        );
+        for path in ["/responses", "/chat/completions"] {
+            assert_eq!(
+                build_inference_url(&config, path, &context)
+                    .unwrap()
+                    .as_str(),
+                endpoint
+            );
+        }
+        for path in ["/models", "/responses", "/responses/compact"] {
+            assert_eq!(
+                build_url_with_protocol_context(&config, path, &context).unwrap(),
+                format!("https://example.test/v1{path}")
+            );
+        }
+    }
 
     #[test]
     fn wp_r3_foreign_context_receipt_is_bounded_and_contains_no_raw_values() {
@@ -8320,6 +8386,7 @@ mod tests {
     fn stream_headers_request_event_stream() {
         let config = ProviderConfig {
             base_url: DEFAULT_BASE_URL.to_string(),
+            inference_endpoint: None,
             api_key: "sk-test".to_string(),
             organization: None,
             project: None,
@@ -8356,6 +8423,7 @@ mod tests {
         .unwrap();
         let config = ProviderConfig {
             base_url: DEFAULT_BASE_URL.to_string(),
+            inference_endpoint: None,
             api_key: "sk-provider".to_string(),
             organization: None,
             project: None,
@@ -8592,6 +8660,7 @@ mod tests {
     fn websocket_url_maps_responses_https_to_wss() {
         let config = ProviderConfig {
             base_url: DEFAULT_BASE_URL.to_string(),
+            inference_endpoint: None,
             api_key: "sk-test".to_string(),
             organization: None,
             project: None,
@@ -8613,6 +8682,7 @@ mod tests {
         let (proxy_url, request_rx, handle) = start_websocket_connect_proxy();
         let config = ProviderConfig {
             base_url: "http://127.0.0.1:9/v1".to_string(),
+            inference_endpoint: None,
             api_key: "sk-test".to_string(),
             organization: None,
             project: None,
@@ -8708,6 +8778,7 @@ mod tests {
     fn websocket_headers_request_responses_beta_without_content_type() {
         let config = ProviderConfig {
             base_url: DEFAULT_BASE_URL.to_string(),
+            inference_endpoint: None,
             api_key: "sk-test".to_string(),
             organization: None,
             project: None,
@@ -8732,6 +8803,7 @@ mod tests {
     fn websocket_headers_replay_turn_state_when_available() {
         let config = ProviderConfig {
             base_url: DEFAULT_BASE_URL.to_string(),
+            inference_endpoint: None,
             api_key: "sk-test".to_string(),
             organization: None,
             project: None,
@@ -8777,6 +8849,7 @@ mod tests {
         .unwrap();
         let config = ProviderConfig {
             base_url: DEFAULT_BASE_URL.to_string(),
+            inference_endpoint: None,
             api_key: "sk-provider".to_string(),
             organization: None,
             project: None,

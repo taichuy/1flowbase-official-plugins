@@ -2,7 +2,7 @@
 
 此模板来自本地 `/route` 工作台，包含页面、关联应用、数据模型定义及关系、MCP 实例 `1flowbase`。页面中的分页、筛选和区块设置随页面文档一起保存。
 
-`manifest.json` 使用 `1flowbase.application-template-archive/v1`，分片保留完整 `1flowbase.portable-template/v3` 定义。`package.release.template_id` 为稳定身份，`release_version` 为正整数。内容变更必须递增版本，同版本不同 ZIP bytes 拒绝发布。发布、签名与工具用法见 [应用模板说明](../../README.md)。
+`manifest.json` 使用 `1flowbase.application-template-archive/v1`，分片保留完整 `1flowbase.portable-template/v4` 定义。`package.release.template_id` 为稳定身份，`release_version` 为正整数。内容变更必须递增版本，同版本不同 ZIP bytes 拒绝发布。发布、签名与工具用法见 [应用模板说明](../../README.md)。
 
 release v3 同步报表三个区块的源码、`reportState` 端口声明和 `usage.reportState` 映射：概览统一请求数据，趋势图及用户表共享当前结果；筛选更新期间保留已有结果，切回页面复用当前查询。升级时这些定义一起安装，页面和区块的模板 ID 保持不变。
 
@@ -59,3 +59,16 @@ Application groups 和 API keys 页面更新接入地址展示，并补齐中英
 ## Release v20：通用定时任务工作台
 
 `Scheduled tasks` 页面升级为通用多工作流定时任务管理，支持按分钟/小时/每天/每周/每月及自定义 Cron 配置、时区选择、任务新建/编辑/启停/删除与运行队列查看；`export.config.json` 显式保留 `每日日报` 工作流草稿与禁用态定时触发器。
+
+## Release v25：角色控制共享应用
+
+在支持 portable-template/v4 的宿主中由 Root 安装。导出配置的 `role_codes` 选择 `gateway_developer`。首次安装创建角色；再次升级仅更新本模板拥有且未被本地改写的角色，保留工作区白名单，不复制用户和 Key。其他来源的同码角色会阻止导入。内置 Admin 和 member 的后台策略不随模板覆盖。
+
+- 在权限管理中将 `member` 配为默认角色，Agent 应用使用「仅白名单」，其余类型按需限制。允许查询应用列表、获取应用、创建/查询/撤销应用 API Key（范围「全部」，仍受应用范围约束），关闭创建、编辑、删除应用。为页面提供区块运行、代码和列表只读权限。在「权限管理 → 应用白名单 → Agent 应用」勾选「包含共享应用」。内置角色由管理员配置，模板不会改写。
+- 管理员在「应用分组」切换「共享」。需要支持 `PUT /api/console/applications/{id}/sharing`（请求体 `{"shared":true}` 或 `{"shared":false}`）和应用列表 `shared` 字段的宿主。共享标志不随模板分发。受限角色需要同时开启对应类型的 `include_shared`。模板仅为 `gateway_developer` 预设 `shared_application_kinds: [agent_flow]`，不导出具体授权 ID。未设置的受限角色默认不包含共享应用；不限制模式始终按原有接口权限访问。共享只扩展查看和个人 Key 的应用范围，不授予编辑、日志或其他管理权限，仍需对应接口和页面权限。网关开发者另可创建个人应用。
+- 升级保留旧版本角色白名单，不推断全员共享；已有授权请在权限页核对。关闭共享不会删除单独授权。用户的最后一份使用权限被撤回后，个人 Key 调用被拒绝。
+- 如升级预览显示旧区块缺少基线，请先比对本地源码；安装不会强行覆盖未知来源的区块。
+
+### Member sharing and gateway developers
+
+Install as Root on a v4-capable host. The template owns `gateway_developer`, not built-in roles. Configure `member` as the default with an Agent Flow allowlist, application list/detail and personal key operations, and read-only block runtime access. Enable **Include shared applications** for Agent Flow under the member role. The template opts gateway developers in for Agent Flow only. Toggle **Shared** to allow opted-in roles with the relevant list, read and personal key operations to use the application. Unrestricted roles are unaffected. Requires a host with the application sharing endpoint. Sharing never edits roles or grants administration rights. Legacy allowlists remain independent of this switch. Developers can create unpublished personal Agent Flows. Existing local shares are retained. A conflicting local role is not overwritten; review skipped blocks with unknown baselines before updating them.

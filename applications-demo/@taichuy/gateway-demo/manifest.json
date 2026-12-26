@@ -3013,9 +3013,45 @@
       },
       {
         "$file": "i18n/zh_Hans/45/45ea0733daffb6bce94b13e3825ea2cf9cd0e997f069aa3fcccfde5bc61bc070.json"
+      },
+      {
+        "$file": "i18n/en_US/b1/b1ab4e4517c6767c77f9296357dca109574cc54d492cb84a82c90053ee5829f5.json"
+      },
+      {
+        "$file": "i18n/zh_Hans/dd/dd24b9beb1a7cba1dd5f461aa9bda70c815cce8f3be060d606880632cb58ff6e.json"
+      },
+      {
+        "$file": "i18n/en_US/72/721121d882db37fd1158e6576301b6dbd1642e465fe8a077a49d5d0c2ceea031.json"
+      },
+      {
+        "$file": "i18n/zh_Hans/81/8176c0a5d2de2c538738096a0825690176481d7f5fe1d261a2eea89bcba6caf3.json"
+      },
+      {
+        "$file": "i18n/en_US/90/9011058c6a5e6812f769baff4e5353d843ac069f7b3436969d1a59def5045bc0.json"
+      },
+      {
+        "$file": "i18n/zh_Hans/ba/ba1736809a6dce7898c24990c0f7d0663e0a75661d1d9428c48e88a5e6409a23.json"
+      },
+      {
+        "$file": "i18n/en_US/55/559d90167e58d1ff503628aa97b605c9b0d3d0dd2a02c3f746690bc854c8d1fa.json"
+      },
+      {
+        "$file": "i18n/zh_Hans/cd/cd6bf839298f9f49d097e6402421be96359509422e6cd6c94555ebe3957bb746.json"
+      },
+      {
+        "$file": "i18n/en_US/8e/8e61cdc866e6de4ebb1f4c377e0e03fb3b03cd2c465494e2f6c98410ebfca56f.json"
+      },
+      {
+        "$file": "i18n/zh_Hans/3a/3a7601229070f4be7ace6948a3ff30a46963755173152458039bcabffed3cd39.json"
+      },
+      {
+        "$file": "i18n/en_US/7a/7a541144a7d0f7e4437956d4b368d9d56a6c861b0a6df49493b3112fb53ad7bf.json"
+      },
+      {
+        "$file": "i18n/zh_Hans/92/928010f4bde16dbe66e253381a082bd027f923f472dcc41a7e20fc24cbc9ee7c.json"
       }
     ],
-    "schema_version": "1flowbase.portable-template/v3",
+    "schema_version": "1flowbase.portable-template/v4",
     "pages": [
       {
         "$file": "pages/01a073f2-ae1a-7bf1-8f3e-b6ae63af77fe/page.json"
@@ -3664,11 +3700,11 @@
     },
     "release": {
       "template_id": "@taichuy/gateway-demo",
-      "release_version": 20,
+      "release_version": 25,
       "name": "Gateway Demo",
       "description": "AI 网关工作台：报表、应用分组、模型供应商、API 密钥、聊天记录及每日报告。",
-      "exported_from_system_version": "0.6.9",
-      "exported_at": "2026-12-04T01:22:00.000Z"
+      "exported_from_system_version": "0.6.14",
+      "exported_at": "2026-12-26T04:40:13.993Z"
     },
     "theme_presets": [
       {
@@ -3676,6 +3712,111 @@
       },
       {
         "$file": "themes/34e04626-3742-4ce0-9407-19992b7777f2.json"
+      }
+    ],
+    "roles": [
+      {
+        "code": "gateway_developer",
+        "name": "网关开发者",
+        "introduction": "创建个人 Agent 应用，使用本人及共享应用，管理个人 Key。",
+        "groups": [
+          {
+            "group": {
+              "kind": "settings_feature",
+              "group_id": "system.applications"
+            },
+            "enabled": true,
+            "strategy": "custom",
+            "operations": [
+              {
+                "kind": "row",
+                "operation_id": "create_application_api_key",
+                "scope": "scope_all"
+              },
+              {
+                "kind": "row",
+                "operation_id": "get_application",
+                "scope": "scope_all"
+              },
+              {
+                "kind": "row",
+                "operation_id": "list_application_api_keys",
+                "scope": "scope_all"
+              },
+              {
+                "kind": "row",
+                "operation_id": "list_applications",
+                "scope": "scope_all"
+              },
+              {
+                "kind": "row",
+                "operation_id": "revoke_application_api_key",
+                "scope": "scope_all"
+              },
+              {
+                "kind": "simple",
+                "operation_id": "create_application",
+                "enabled": true
+              }
+            ]
+          },
+          {
+            "group": {
+              "kind": "settings_feature",
+              "group_id": "system.ui-management"
+            },
+            "enabled": true,
+            "strategy": "custom",
+            "operations": [
+              {
+                "kind": "simple",
+                "operation_id": "frontstage.blocks.runtime.view",
+                "enabled": true
+              },
+              {
+                "kind": "simple",
+                "operation_id": "get_frontstage_block_node",
+                "enabled": true
+              },
+              {
+                "kind": "simple",
+                "operation_id": "get_frontstage_block_node_code",
+                "enabled": true
+              },
+              {
+                "kind": "simple",
+                "operation_id": "list_frontstage_block_children",
+                "enabled": true
+              },
+              {
+                "kind": "simple",
+                "operation_id": "list_frontstage_block_roots",
+                "enabled": true
+              }
+            ]
+          },
+          {
+            "group": {
+              "kind": "other",
+              "group_id": "other.frontend-blocks"
+            },
+            "enabled": true,
+            "strategy": "custom",
+            "operations": [
+              {
+                "kind": "simple",
+                "operation_id": "frontend_blocks.view",
+                "enabled": true
+              }
+            ]
+          }
+        ],
+        "own_application_kinds": [
+          "agent_flow"
+        ],
+        "shared_application_kinds": [
+          "agent_flow"
+        ]
       }
     ]
   },
@@ -4429,6 +4570,10 @@
       "sha256": "sha256:ede9e4abd8dac6e57ffde4eef26da5b18802aaf78a140e1197ac7d7a53c95d28"
     },
     {
+      "path": "i18n/en_US/55/559d90167e58d1ff503628aa97b605c9b0d3d0dd2a02c3f746690bc854c8d1fa.json",
+      "sha256": "sha256:50a7004545971c1979199e52712076517d17d7d0c7a57733268b40bdb4f84329"
+    },
+    {
       "path": "i18n/en_US/56/56c2f7e1d77422c1d1fea9f3a40140ddda6c7900e1b485c6d8f057392167f156.json",
       "sha256": "sha256:b37f7e0d5215a81ece011e3049e97256ea54d842dce044f21d2d46761d02b8f4"
     },
@@ -4673,6 +4818,10 @@
       "sha256": "sha256:af28c86335d9fe4f7d7c37f61f97ba4b35aee9f4095f6f07e5d2bcb300463cca"
     },
     {
+      "path": "i18n/en_US/72/721121d882db37fd1158e6576301b6dbd1642e465fe8a077a49d5d0c2ceea031.json",
+      "sha256": "sha256:bf54fbaef16824b0d2f13617313b19513b19941e78de4caa434b2376fee33680"
+    },
+    {
       "path": "i18n/en_US/72/72b006e699a90cfbe1e3cf673d08609aff577676a927c453f4335478a1540aca.json",
       "sha256": "sha256:7afe707e1360c91b17875f09c1424fb1914a7a9a4e347f7c8491e515fd697bf5"
     },
@@ -4735,6 +4884,10 @@
     {
       "path": "i18n/en_US/79/79b56c8efe2ae9b8b879fc708578451b134bf7b7b6136710318b717d312a23af.json",
       "sha256": "sha256:68509ba277e8bf7804f923ae02eae4c0e64ea6ef4d3491ce625aab858cbe89f3"
+    },
+    {
+      "path": "i18n/en_US/7a/7a541144a7d0f7e4437956d4b368d9d56a6c861b0a6df49493b3112fb53ad7bf.json",
+      "sha256": "sha256:668580745855bd8c9e251fc1a8770b39ef13c2cdae45ff20d5a1531e701daf3c"
     },
     {
       "path": "i18n/en_US/7b/7ba36d921af9b18dc458d786fd5290fba6d728b4527ac1c6ad6a49a5e83368c8.json",
@@ -4873,8 +5026,16 @@
       "sha256": "sha256:1fdf0db9eb60034168b2e726e0db64bed1d8b8f8b6e3ac01e36c5d1e5eae6e47"
     },
     {
+      "path": "i18n/en_US/8e/8e61cdc866e6de4ebb1f4c377e0e03fb3b03cd2c465494e2f6c98410ebfca56f.json",
+      "sha256": "sha256:436ee7cdeb780f4bb063363d22a4bdb29d7ae15ade9e21a04809ea613924fe30"
+    },
+    {
       "path": "i18n/en_US/8f/8f6b48ec2a60f111b5cdf6a3b06b4db9a99a394065b1f3f64a66fc26a9b73ab8.json",
       "sha256": "sha256:65089b61ce10aff58328e49f8c8b87312a42c74fd72c54b88c4dafc3fdcd0a66"
+    },
+    {
+      "path": "i18n/en_US/90/9011058c6a5e6812f769baff4e5353d843ac069f7b3436969d1a59def5045bc0.json",
+      "sha256": "sha256:5e0f4b3c037b5c871d50d42d20c672b67a9efd2e17ae42f34654dab64a421181"
     },
     {
       "path": "i18n/en_US/90/903b41ef69432a820809c65ad0265551372ba38d9082c765d52607d3160d1b9e.json",
@@ -5087,6 +5248,10 @@
     {
       "path": "i18n/en_US/b1/b14de18f71e01d135876b967b518da12ef92aca1a002df7c3679228c88cfae45.json",
       "sha256": "sha256:f192f5d2a41b6b1261cb6fb552412e9421a9edd6a43a78a0d17a937cf6e203ea"
+    },
+    {
+      "path": "i18n/en_US/b1/b1ab4e4517c6767c77f9296357dca109574cc54d492cb84a82c90053ee5829f5.json",
+      "sha256": "sha256:02424392d531d2cb7db3c5d25f100dd210acb67f70ba5dfb1a7809a7d8185ec7"
     },
     {
       "path": "i18n/en_US/b2/b254609cee5dbcefb54afc1a2b7dd96ee6de611d25895f6d089bd97f62ab9bfe.json",
@@ -6197,6 +6362,10 @@
       "sha256": "sha256:2adeb3c195bbd1d16e0dae17c8a340bfc18cf28c8831dc523bb7461089f6b405"
     },
     {
+      "path": "i18n/zh_Hans/3a/3a7601229070f4be7ace6948a3ff30a46963755173152458039bcabffed3cd39.json",
+      "sha256": "sha256:bce975326ca519e765e9d5ad0cc158aa00dc8aff087193b64518a513ed57ee5b"
+    },
+    {
       "path": "i18n/zh_Hans/3a/3ac15e8319c358d1c5e14832c29b4bccfbf3675e4ce5b73acc729162780d4d48.json",
       "sha256": "sha256:df5dd6ad20a41099b40953f32c3dccd3f218172a88a76e671c8dcae145d2e042"
     },
@@ -6785,6 +6954,10 @@
       "sha256": "sha256:c00e80a9f0f89f6d11663103a389406564b0061caecb444d23a5036e11da0622"
     },
     {
+      "path": "i18n/zh_Hans/81/8176c0a5d2de2c538738096a0825690176481d7f5fe1d261a2eea89bcba6caf3.json",
+      "sha256": "sha256:fa9d8326067a293bcf1871ad5f9d88755890896e4ef0a20250c515c3b6613055"
+    },
+    {
       "path": "i18n/zh_Hans/81/81f2166855019ce6fae66a976dcef158fb2eb736294a97cc6d53f8438554a5af.json",
       "sha256": "sha256:bd62dcc07efa8847ef011fc6613865be8756bea2d00f40e14b3e791bb8114d27"
     },
@@ -6899,6 +7072,10 @@
     {
       "path": "i18n/zh_Hans/90/90fb9d8e3b092d6125578369c313dc48ac4f20f4613e5669efab4f30e773737a.json",
       "sha256": "sha256:8286fe9e7701cecad65991fd5d635a7596b7ed2522ea13f5534885d60f49580f"
+    },
+    {
+      "path": "i18n/zh_Hans/92/928010f4bde16dbe66e253381a082bd027f923f472dcc41a7e20fc24cbc9ee7c.json",
+      "sha256": "sha256:effc1c24f0d8cb85a2f3ffdcf3aa2353fe007df43091a72d88006a03891b1dfc"
     },
     {
       "path": "i18n/zh_Hans/93/93fb137b2b5578bd070208ee5782f5e3dd55ce453f0836cce93106398da7bf63.json",
@@ -7181,6 +7358,10 @@
       "sha256": "sha256:80ec6b9540243c589851e2905c966f98e543629a48c02f491e69a80763db639f"
     },
     {
+      "path": "i18n/zh_Hans/ba/ba1736809a6dce7898c24990c0f7d0663e0a75661d1d9428c48e88a5e6409a23.json",
+      "sha256": "sha256:39252b9f31dcde7873287f29b2e0ee932e1bfb43127573f88f4eb228ac105daa"
+    },
+    {
       "path": "i18n/zh_Hans/ba/ba2fee0ad6b915a9939abd54ec47518ed88c73249419146d877903f3bd34a070.json",
       "sha256": "sha256:96dcb3b5982a6b840a3f22243169a4c771814372d75cb3ef2f4d001591744c9f"
     },
@@ -7319,6 +7500,10 @@
     {
       "path": "i18n/zh_Hans/cc/cc3071ed8597d16543681dd8b2c412c79f30e9c0e98b83b37879a4d1dcb50fab.json",
       "sha256": "sha256:94a90502876dbba9308758bffdf5ee9d93faf77d739b7db74b798f6ec2a20d15"
+    },
+    {
+      "path": "i18n/zh_Hans/cd/cd6bf839298f9f49d097e6402421be96359509422e6cd6c94555ebe3957bb746.json",
+      "sha256": "sha256:8f7b6b9c501ef72aacfe6e6bd997855523c30c84f1712824cc62e6ae621c2642"
     },
     {
       "path": "i18n/zh_Hans/cd/cd944e0ca190bf2b05ee0a08e8c4196ce5cb1b9f5f24f5e48e60238bfe6b49bb.json",
@@ -7475,6 +7660,10 @@
     {
       "path": "i18n/zh_Hans/dd/dd1589ec872129d35613f54cdecb400bf32398fe09a4e13b2d8b4ecc98a2dde6.json",
       "sha256": "sha256:ab3990968d3134127c998910a9222d67ecfc7b4fd6d4fb383a42afa208314e22"
+    },
+    {
+      "path": "i18n/zh_Hans/dd/dd24b9beb1a7cba1dd5f461aa9bda70c815cce8f3be060d606880632cb58ff6e.json",
+      "sha256": "sha256:7ea195fb95aa14f1d6915192b22b6f9667ba896da844b3405a17889ad4525863"
     },
     {
       "path": "i18n/zh_Hans/dd/ddbf811ab96f9d94a77e3781f0aa769892728e6a7b28887ea5330701bcfd1675.json",
@@ -8538,11 +8727,11 @@
     },
     {
       "path": "pages/01a073f3-c5e9-7623-9db4-1287b28366ea/page.json",
-      "sha256": "sha256:7b7f0ff20f726ebc728ab31cc4619ee69ac60146734acfd7c13c3af64576ffa9"
+      "sha256": "sha256:106ce099fb5185a0a1329ec53bd686d57d398f6910e273449cae925b5bf8a3e5"
     },
     {
       "path": "pages/01a073f3-c5e9-7623-9db4-1287b28366ea/tabs/01a073f3-c5e9-7623-9db4-1292eaebfe6e.json",
-      "sha256": "sha256:c7a7cf329c5a960cc83b363e4834eb1ca15a440fb9f5fdea3187a93edfce3526"
+      "sha256": "sha256:ef7c07330ae4c576fff4e872c9e2c36f5719252fac8467c3bb3984e6dba11c2f"
     },
     {
       "path": "pages/01a073f3-c5e9-7623-9db4-1287b28366ea/tabs/01a073f3-c5e9-7623-9db4-1292eaebfe6e/document.json",

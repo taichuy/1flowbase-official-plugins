@@ -1,0 +1,99 @@
+{
+  "tool_id": "plugin.horizon.search_twitter",
+  "name": "search_twitter",
+  "short_description": "Search X via Apify. Billable actor run; confirm cost before use.",
+  "full_description": "Search X via Apify. Billable actor run; confirm cost before use.. Only enabled sources are available. Inspect outcomes for upstream failures.",
+  "execution_target": {
+    "kind": "interface_wrapper",
+    "interface_id": "horizon.search_twitter"
+  },
+  "parameter_schema_snapshot": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Search keywords"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "input_mapping": {
+    "interface_parameters": [
+      {
+        "name": "query",
+        "field_type": "string",
+        "parameter_type": "json_body",
+        "description": "Search keywords",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Search keywords"
+        }
+      }
+    ],
+    "mappings": [
+      {
+        "interface_param": "query",
+        "mcp_param": "query",
+        "source": {
+          "kind": "mcp_argument",
+          "path": "query"
+        },
+        "required": true,
+        "description": "Search keywords"
+      }
+    ]
+  },
+  "result_schema_snapshot": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string",
+        "minLength": 1
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "outcomes": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": false
+  },
+  "output_mapping": {},
+  "max_inline_chars": null,
+  "response_fields": null,
+  "permission_code_snapshot": null,
+  "risk_level_snapshot": "medium",
+  "status": "enabled"
+}

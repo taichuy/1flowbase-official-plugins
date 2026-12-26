@@ -175,6 +175,7 @@ async fn compression_roundtrip(through_proxy: bool, compressed: bool) {
     };
     let provider = ProviderConfig {
         base_url: format!("http://{address}"),
+        inference_endpoint: None,
         api_key: "fixture-credential".into(),
         organization: None,
         project: None,

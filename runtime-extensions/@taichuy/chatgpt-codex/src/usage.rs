@@ -324,6 +324,20 @@ mod tests {
     }
 
     #[test]
+    fn full_url_keeps_usage_on_the_service_base() {
+        let config = normalize_provider_config(&json!({
+            "base_url": "https://chatgpt.com/backend-api/codex/responses?route=a",
+            "full_url": true,
+            "access_token": "test-token"
+        }))
+        .unwrap();
+        assert_eq!(
+            wham_endpoint_url(&config, "usage").unwrap(),
+            "https://chatgpt.com/backend-api/wham/usage"
+        );
+    }
+
+    #[test]
     fn wham_endpoint_is_sibling_to_the_codex_responses_base_url() {
         let config = normalize_provider_config(&json!({
             "base_url": "https://chatgpt.com/backend-api/codex",

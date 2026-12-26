@@ -50,3 +50,13 @@ test('AC-001 official model providers expose advanced secret proxy_url config', 
 
   assert.deepEqual(failures, []);
 });
+
+test('providers with configurable inference addresses opt into the full URL switch', () => {
+  const providers = listProviderDirs();
+  assert.ok(providers.length > 0);
+  for (const dir of providers) {
+    const schema = fs.readFileSync(providerYamlPath(dir), 'utf8').split('config_schema:')[1];
+    if (!schema?.includes('key: base_url')) continue;
+    assert.match(schema, /- key: full_url\n +type: boolean\n +required: false\n +default_value: false/, dir);
+  }
+});

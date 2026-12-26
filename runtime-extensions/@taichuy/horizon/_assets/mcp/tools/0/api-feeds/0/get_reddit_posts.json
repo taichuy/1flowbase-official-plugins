@@ -1,0 +1,67 @@
+{
+  "tool_id": "plugin.horizon.get_reddit_posts",
+  "name": "get_reddit_posts",
+  "short_description": "Read configured Reddit communities",
+  "full_description": "Read configured Reddit communities. Only enabled sources are available. Inspect outcomes for upstream failures.",
+  "execution_target": {
+    "kind": "interface_wrapper",
+    "interface_id": "horizon.get_reddit_posts"
+  },
+  "parameter_schema_snapshot": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  },
+  "input_mapping": {
+    "interface_parameters": [],
+    "mappings": []
+  },
+  "result_schema_snapshot": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string",
+        "minLength": 1
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "outcomes": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": false
+  },
+  "output_mapping": {},
+  "max_inline_chars": null,
+  "response_fields": null,
+  "permission_code_snapshot": null,
+  "risk_level_snapshot": "low",
+  "status": "enabled"
+}

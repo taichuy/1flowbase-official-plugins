@@ -132,6 +132,7 @@ fn provider_runtime_error_kind(kind: &ProviderRuntimeErrorKind) -> &'static str 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ProviderConfig {
     base_url: String,
+    inference_endpoint: Option<String>,
     api_key: String,
     authorization_header: Option<String>,
     organization: Option<String>,
@@ -691,8 +692,16 @@ fn normalize_provider_config(input: &Value) -> Result<ProviderConfig> {
         .as_object()
         .ok_or_else(|| anyhow!("provider_config must be an object"))?;
 
+    let (base_url, inference_endpoint) =
+        provider_observation::endpoint::resolve(config, None)?;
+    let base_url = if inference_endpoint.is_none() {
+        normalize_base_url(base_url)
+    } else {
+        base_url
+    };
     Ok(ProviderConfig {
-        base_url: normalize_base_url(require_text(config.get("base_url"), "base_url")?),
+        base_url,
+        inference_endpoint,
         api_key: require_text(config.get("api_key"), "api_key")?,
         authorization_header: optional_text(config.get("authorization_header")),
         organization: optional_text(config.get("organization")),
@@ -708,15 +717,15 @@ fn normalize_provider_config(input: &Value) -> Result<ProviderConfig> {
 }
 
 fn normalize_base_url(base_url: String) -> String {
-    let trimmed = base_url.trim().trim_end_matches('/').to_string();
-    let lower = trimmed.to_ascii_lowercase();
-    let chat_completions_suffix = "/chat/completions";
-    if lower.ends_with(chat_completions_suffix) {
-        return trimmed[..trimmed.len() - chat_completions_suffix.len()]
-            .trim_end_matches('/')
-            .to_string();
-    }
-    trimmed
+    let (path, query) = base_url.split_at(base_url.find('?').unwrap_or(base_url.len()));
+    let path = path.trim_end_matches('/');
+    let suffix = "/chat/completions";
+    let base = if path.to_ascii_lowercase().ends_with(suffix) {
+        path[..path.len() - suffix.len()].trim_end_matches('/')
+    } else {
+        path
+    };
+    format!("{base}{query}")
 }
 
 fn require_text(value: Option<&Value>, field: &str) -> Result<String> {
@@ -999,11 +1008,23 @@ fn protocol_context_field_is_safe(name: &str) -> bool {
         && !normalized.starts_with("x-amzn-")
 }
 
+fn has_api_version(url: &Url) -> bool {
+    url.query_pairs()
+        .any(|(name, _)| name.eq_ignore_ascii_case("api-version"))
+}
+
 fn build_url(config: &ProviderConfig, pathname: &str) -> Result<String> {
-    let base_url = config.base_url.trim_end_matches('/');
-    let mut url = Url::parse(&format!("{base_url}{pathname}"))
-        .with_context(|| format!("invalid base_url: {}", config.base_url))?;
-    if let Some(api_version) = &config.api_version {
+    let endpoint = match pathname {
+        "/chat/completions" => config.inference_endpoint.as_deref(),
+        _ => None,
+    };
+    let mut url =
+        provider_observation::endpoint::request_url(&config.base_url, endpoint, pathname)?;
+    if let Some(api_version) = config
+        .api_version
+        .as_ref()
+        .filter(|_| !has_api_version(&url))
+    {
         url.query_pairs_mut()
             .append_pair("api-version", api_version);
     }
@@ -1024,11 +1045,11 @@ fn build_url_with_protocol_context(
         if !protocol_context_field_is_safe(name) {
             bail!("protocol context contains a reserved query field");
         }
-        if config.api_version.is_some()
+        if has_api_version(&url)
             && (name.trim().eq_ignore_ascii_case("api-version")
                 || name.trim().eq_ignore_ascii_case("api_version"))
         {
-            bail!("protocol context collides with the typed api-version query field");
+            bail!("protocol context collides with the provider api-version query field");
         }
         if values.is_empty() {
             bail!("protocol context query values must not be empty");
@@ -2373,6 +2394,78 @@ mod tests {
             bytes[chinese + 1..emoji + 2].to_vec(),
             bytes[emoji + 2..].to_vec(),
         ]
+    }
+
+    #[test]
+    fn full_url_requires_explicit_base_url() {
+        let mut input = json!({"full_url": true, "api_key": "fixture"});
+        assert!(normalize_provider_config(&input).is_err());
+        input["base_url"] = json!("  ");
+        assert!(normalize_provider_config(&input).is_err());
+    }
+
+    #[test]
+    fn url_api_version_is_owned_without_typed_config() {
+        let config = normalize_provider_config(&json!({
+            "base_url": "https://example.test/custom?api-version=original",
+            "full_url": true, "api_key": "fixture"
+        }))
+        .unwrap();
+        let envelope = serde_json::from_value(json!({
+            "source_protocol": "openai_chat", "query": {"api-version": ["client"]}
+        }))
+        .unwrap();
+        assert!(
+            build_url_with_protocol_context(&config, "/chat/completions", Some(&envelope)).is_err()
+        );
+    }
+
+    #[test]
+    fn configured_api_version_only_fills_missing_query() {
+        for (full_url, path) in [(true, "/custom/"), (false, "/v1")] {
+            let config = normalize_provider_config(&json!({
+                "base_url": format!("https://example.test{path}?route=a&api-version=original"),
+                "full_url": full_url, "api_key": "fixture", "api_version": "fallback"
+            }))
+            .unwrap();
+            let url = build_url(&config, "/chat/completions").unwrap();
+            assert_eq!(
+                url.split_once('?').unwrap().1,
+                "route=a&api-version=original"
+            );
+            if full_url {
+                assert_eq!(
+                    build_url(&config, "/models").unwrap(),
+                    "https://example.test/models?api-version=fallback"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn legacy_base_appends_path_before_query() {
+        let config = normalize_provider_config(&json!({
+            "base_url": "https://example.test/v1/chat/completions/?route=a/", "api_key": "fixture"
+        }))
+        .unwrap();
+        assert_eq!(
+            build_url(&config, "/chat/completions").unwrap(),
+            "https://example.test/v1/chat/completions?route=a/"
+        );
+    }
+
+    #[test]
+    fn full_url_is_inference_only() {
+        let endpoint = "https://example.test/v1/responses?route=a%2Fb&route=c";
+        let config = normalize_provider_config(&json!({
+            "base_url": endpoint, "full_url": true, "api_key": "fixture"
+        }))
+        .unwrap();
+        assert_eq!(build_url(&config, "/chat/completions").unwrap(), endpoint);
+        assert_eq!(
+            build_url(&config, "/models").unwrap(),
+            "https://example.test/v1/models"
+        );
     }
 
     #[test]

@@ -93,6 +93,9 @@ test('v3 portable themes survive split, ZIP and readback', async t => {
     await fs.writeFile(path.join(extracted, name), bytes);
   }
   assert.deepEqual(await readPackage(extracted), pkg);
+  const v4 = { ...pkg, schema_version: '1flowbase.portable-template/v4', roles: [{ code: 'reader', name: 'Reader', introduction: '', groups: [], own_application_kinds: [] }] };
+  await splitPackage(v4, root);
+  assert.deepEqual(await readPackage(root), v4);
   for (const version of [1, 2]) {
     const schema_version = `1flowbase.portable-template/v${version}`;
     await assert.rejects(splitPackage({ ...pkg, schema_version }, root), /require portable template v3/);
@@ -106,4 +109,33 @@ test('v3 portable themes survive split, ZIP and readback', async t => {
   const empty = await splitPackage({ ...fixture(), theme_presets: [] }, root);
   assert(!('theme_presets' in empty.package));
   assert(!empty.files.some(file => file.path.startsWith('themes/')));
+});
+
+test('v4 roles stay inline, affect ZIP digest and leave legacy bytes unchanged when empty', async t => {
+  const root = await temporary(t);
+  await splitPackage(fixture(), root);
+  const legacy = await buildArchive(root);
+  await splitPackage({ ...fixture(), roles: [] }, root);
+  assert.deepEqual(await buildArchive(root), legacy);
+  const role = { code: 'reader', name: 'Reader', introduction: '', groups: [], own_application_kinds: ['agent_flow'] };
+  const pkg = { ...fixture(), schema_version: '1flowbase.portable-template/v4', roles: [role] };
+  const manifest = await splitPackage(pkg, root);
+  const bytes = await buildArchive(root);
+  assert.deepEqual(JSON.parse(zipContents(bytes).get('manifest.json')).package.roles, [role]);
+  assert.deepEqual(await readPackage(root), pkg);
+  role.shared_application_kinds = ['agent_flow'];
+  await splitPackage(pkg, root);
+  assert.deepEqual((await readPackage(root)).roles, [role]);
+  for (const invalid of [false, [42], ['agent_flow', 'agent_flow']]) {
+    await assert.rejects(splitPackage({ ...pkg, roles: [{ ...role, shared_application_kinds: invalid }] }, root), /invalid role/);
+  }
+  role.name = 'Updated';
+  await splitPackage(pkg, root);
+  assert.notEqual(digest(await buildArchive(root)), digest(bytes));
+  for (const roles of [null, {}, [null], [{ ...role, groups: {} }], [{ ...role, id: 'local' }], [{ ...role, own_application_kinds: [42] }]]) {
+    await assert.rejects(splitPackage({ ...pkg, roles }, root), /invalid role/);
+  }
+  manifest.package.schema_version = '1flowbase.portable-template/v3';
+  await fs.writeFile(path.join(root, 'manifest.json'), JSON.stringify(manifest));
+  await assert.rejects(readPackage(root), /roles require portable template v4/);
 });

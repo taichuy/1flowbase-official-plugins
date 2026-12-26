@@ -36,6 +36,7 @@ async fn ac_005_validate_redacts_configured_proxy_url() {
 fn protocol_model_parameter_overrides_provider_config() {
     let config = ProviderConfig {
         base_url: DEFAULT_BASE_URL.to_string(),
+        inference_url: None,
         api_key: "test".to_string(),
         api_protocol: BailianProtocol::OpenAiResponses,
         validate_model: true,
