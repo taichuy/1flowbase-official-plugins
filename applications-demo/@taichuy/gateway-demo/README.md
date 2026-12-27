@@ -1,5 +1,9 @@
 # Gateway Demo
 
+release v27：模型供应商列表排除已卸载插件，保留的实例单独管理。可从官方目录重新安装。支持完整 URL 的供应商在 API Endpoint 旁显示开关和协议地址预览。
+
+Release v27: Uninstalled providers are separated from active providers. Manage retained instances separately and reinstall available plugins from the official catalog. Supported endpoints include an inline Full URL switch and a protocol-aware preview.
+
 release v26：应用抽屉新增「添加模型」和「API」页签。OpenAI Chat Completions、OpenAI Responses 和 Anthropic Messages 分别提供可复制的 URL、cURL 和官方文档入口。示例读取默认路由的请求模型名，使用环境变量 `API_KEY`，不包含真实密钥。
 
 此模板来自本地 `/route` 工作台，包含页面、关联应用、数据模型定义及关系、MCP 实例 `1flowbase`。页面中的分页、筛选和区块设置随页面文档一起保存。
