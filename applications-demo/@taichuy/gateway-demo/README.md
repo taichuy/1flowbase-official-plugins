@@ -1,5 +1,7 @@
 # Gateway Demo
 
+release v26：应用抽屉新增「添加模型」和「API」页签。OpenAI Chat Completions、OpenAI Responses 和 Anthropic Messages 分别提供可复制的 URL、cURL 和官方文档入口。示例读取默认路由的请求模型名，使用环境变量 `API_KEY`，不包含真实密钥。
+
 此模板来自本地 `/route` 工作台，包含页面、关联应用、数据模型定义及关系、MCP 实例 `1flowbase`。页面中的分页、筛选和区块设置随页面文档一起保存。
 
 `manifest.json` 使用 `1flowbase.application-template-archive/v1`，分片保留完整 `1flowbase.portable-template/v4` 定义。`package.release.template_id` 为稳定身份，`release_version` 为正整数。内容变更必须递增版本，同版本不同 ZIP bytes 拒绝发布。发布、签名与工具用法见 [应用模板说明](../../README.md)。
