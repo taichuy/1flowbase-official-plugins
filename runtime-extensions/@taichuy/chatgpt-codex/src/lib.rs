@@ -36,6 +36,7 @@ mod auth;
 mod count_tokens;
 mod protocol_context;
 mod sse_codec;
+mod transport_session;
 mod usage;
 
 pub use protocol_context::ProtocolContextEnvelope;
@@ -514,8 +515,6 @@ pub struct ProviderInvocationInput {
     pub client_protocol_envelope: Option<ProtocolContextEnvelope>,
     #[serde(default)]
     pub native_transport: Option<ProviderNativeTransport>,
-    // Ingress carrier is host evidence, not an override of the configured
-    // subscription transport. Native output is currently read over HTTP SSE.
     #[serde(default)]
     pub client_transport: Option<ProviderClientTransport>,
 }
@@ -911,6 +910,13 @@ impl std::error::Error for ProviderRuntimeError {}
 #[derive(Debug, Default)]
 pub struct ChatGptProviderRuntime {
     model_catalog_cache: Option<ModelCatalogCache>,
+    sessions: transport_session::Sessions,
+}
+
+#[derive(Debug, Default)]
+struct WebsocketState {
+    host: Option<(u64, i64)>, // generation and physical deadline (Unix ms)
+    failed_age_ms: Option<u64>,
     websocket_sessions: HashMap<String, ResponsesWebsocketSession>,
     websocket_response_ids_seen: HashSet<String>,
     websocket_turn_states_by_response_id: HashMap<String, String>,
@@ -923,6 +929,9 @@ impl ChatGptProviderRuntime {
         request: ProviderStdioRequest,
     ) -> Result<ProviderStdioResponse> {
         match request.method.as_str() {
+            "transport_session" => Ok(ProviderStdioResponse::ok(
+                self.sessions.control(request.input).await?,
+            )),
             "auth" => {
                 let input: ProviderAuthRuntimeInput = serde_json::from_value(request.input)?;
                 Ok(ProviderStdioResponse::ok(serde_json::to_value(
@@ -1043,6 +1052,7 @@ impl ChatGptProviderRuntime {
         &mut self,
         input: ProviderInvocationInput,
     ) -> Result<ProviderCompactResult> {
+        self.sessions.admit(&input)?;
         let profile = input.compact_profile()?;
         let config = normalize_provider_config(&input.provider_config)?;
         let pathname = match profile {
@@ -1178,12 +1188,36 @@ fn resolve_responses_node_transport(
     config: &ProviderConfig,
     input: &ProviderInvocationInput,
 ) -> Result<ChatGptTransportMode> {
-    match input.model_parameters.get("use_responses_websocket") {
-        None => Ok(config.transport_mode),
-        Some(Value::Bool(true)) => Ok(ChatGptTransportMode::ResponsesWebsocket),
-        Some(Value::Bool(false)) => Ok(ChatGptTransportMode::HttpSse),
-        Some(_) => bail!("use_responses_websocket must be a boolean"),
+    responses_transport(config.transport_mode, input)
+}
+
+fn responses_transport(
+    default: ChatGptTransportMode,
+    input: &ProviderInvocationInput,
+) -> Result<ChatGptTransportMode> {
+    use ChatGptTransportMode::*;
+    let managed = input.run_context.contains_key("physical_transport_session");
+    match input.model_parameters.get("responses_transport_policy") {
+        Some(Value::String(policy)) => match policy.as_str() {
+            "force_http_sse" => return Ok(HttpSse),
+            "force_websocket" => return Ok(ResponsesWebsocket),
+            "inherit" => {}
+            _ => bail!("unsupported responses_transport_policy"),
+        },
+        Some(_) => bail!("responses_transport_policy must be a string"),
+        None => match input.model_parameters.get("use_responses_websocket") {
+            Some(Value::Bool(true)) => return Ok(ResponsesWebsocket),
+            // Host admission treats the old default false as inheritance.
+            Some(Value::Bool(false)) if !managed => return Ok(HttpSse),
+            Some(Value::Bool(false)) | None => {}
+            Some(_) => bail!("use_responses_websocket must be a boolean"),
+        },
     }
+    Ok(match input.client_transport {
+        Some(ProviderClientTransport::Http) => HttpSse,
+        Some(ProviderClientTransport::Websocket) => ResponsesWebsocket,
+        None => default,
+    })
 }
 
 fn require_text(value: Option<&Value>, field: &str) -> Result<String> {
@@ -1664,16 +1698,35 @@ impl ChatGptProviderRuntime {
         F: FnMut(&ProviderStreamEvent) -> Result<()>,
     {
         input.ensure_generate_operation()?;
+        let state = self.sessions.admit(&input)?;
         let config = normalize_provider_config(&input.provider_config)?;
         let request = build_openai_generate_request(&input)?;
         let body = request.body.clone();
         let native_passthrough = input.native_transport.is_some();
-        let transport_mode = if native_passthrough || request.protocol == ChatGptWireProtocol::Chat
+        let transport_mode = if request.protocol == ChatGptWireProtocol::Chat
+            || (native_passthrough
+                && state.host.is_none()
+                && input.client_transport.is_none()
+                && !input
+                    .model_parameters
+                    .contains_key("responses_transport_policy"))
         {
             ChatGptTransportMode::HttpSse
         } else {
             resolve_responses_node_transport(&config, &input)?
         };
+        if native_passthrough
+            && transport_mode != ChatGptTransportMode::HttpSse
+            && state.host.is_none()
+        {
+            bail!("native WebSocket requires host-owned session identity");
+        }
+        if native_passthrough
+            && transport_mode == ChatGptTransportMode::HttpSse
+            && state.responses_body_uses_websocket_response_cursor(&body)
+        {
+            bail!("native WebSocket continuation cannot switch to HTTP");
+        }
         let mut output = match transport_mode {
             ChatGptTransportMode::HttpSse => {
                 invoke_openai_http_sse(
@@ -1688,10 +1741,10 @@ impl ChatGptProviderRuntime {
                 )
                 .await
             }
-            ChatGptTransportMode::ResponsesWebsocket => {
+            ChatGptTransportMode::ResponsesWebsocket | ChatGptTransportMode::Auto => {
                 let requires_websocket_cursor =
-                    self.responses_body_uses_websocket_response_cursor(&body);
-                match self
+                    state.responses_body_uses_websocket_response_cursor(&body);
+                match state
                     .invoke_response_websocket_with_cursor_retry(
                         &config,
                         &input,
@@ -1703,41 +1756,14 @@ impl ChatGptProviderRuntime {
                 {
                     Ok(output) => Ok(output),
                     Err(error)
-                        if error.fallback_allowed
-                            && !requires_websocket_cursor
-                            && can_fallback_to_http(&error.source) =>
-                    {
-                        invoke_openai_http_sse(
-                            &config,
-                            request.protocol,
-                            request.pathname,
-                            body,
-                            input.model.clone(),
-                            &mut on_event,
-                            native_passthrough,
-                            &request.protocol_context,
-                        )
-                        .await
-                    }
-                    Err(error) => Err(error.source),
-                }
-            }
-            ChatGptTransportMode::Auto => {
-                let requires_websocket_cursor =
-                    self.responses_body_uses_websocket_response_cursor(&body);
-                match self
-                    .invoke_response_websocket_with_cursor_retry(
-                        &config,
-                        &input,
-                        body.clone(),
-                        &request.protocol_context,
-                        &mut on_event,
-                    )
-                    .await
-                {
-                    Ok(output) => Ok(output),
-                    Err(error)
-                        if error.fallback_allowed
+                        if state.host.is_none()
+                            && input.client_transport.is_none()
+                            && !native_passthrough
+                            && !input
+                                .model_parameters
+                                .get("responses_transport_policy")
+                                .is_some_and(|v| v == "force_websocket")
+                            && error.fallback_allowed
                             && !requires_websocket_cursor
                             && can_fallback_to_http(&error.source) =>
                     {
@@ -1768,7 +1794,9 @@ impl ChatGptProviderRuntime {
         )?;
         Ok(output)
     }
+}
 
+impl WebsocketState {
     async fn invoke_response_websocket_with_cursor_retry<F>(
         &mut self,
         config: &ProviderConfig,
@@ -1797,6 +1825,8 @@ impl ChatGptProviderRuntime {
                 .await
             {
                 Ok(output) => return Ok(output),
+                // Native wire bodies cannot be reconstructed from semantic history.
+                Err(error) if input.native_transport.is_some() => return Err(error),
                 Err(error)
                     if retry_response_id.is_some()
                         && !full_context_retry_used
@@ -1863,7 +1893,13 @@ impl ChatGptProviderRuntime {
         F: FnMut(&ProviderStreamEvent) -> Result<()>,
     {
         let session_key = websocket_session_key(config, input);
-        if !self.websocket_sessions.contains_key(&session_key) {
+        let reused = self.websocket_sessions.contains_key(&session_key);
+        if !reused {
+            if self.host.is_some() && !self.websocket_sessions.is_empty() {
+                return Err(WebsocketInvocationError::fallback_blocked(anyhow!(
+                    "transport session is bound to another WebSocket route"
+                )));
+            }
             let turn_state = responses_body_previous_response_id(&body)
                 .and_then(|response_id| self.websocket_turn_states_by_response_id.get(response_id))
                 .map(String::as_str);
@@ -1877,14 +1913,26 @@ impl ChatGptProviderRuntime {
             .websocket_sessions
             .get_mut(&session_key)
             .expect("websocket session should be initialized");
+        let created = session.created_at;
         let mut request_body = build_websocket_response_create_body(body.clone());
-        let result =
-            read_websocket_response(session, &mut request_body, input.model.clone(), on_event)
-                .await;
+        let result = read_websocket_response(
+            session,
+            &mut request_body,
+            input.model.clone(),
+            input.native_transport.is_some(),
+            on_event,
+        )
+        .await;
 
         match result {
             Ok(response) => {
-                let output = response.envelope;
+                let mut output = response.envelope;
+                self.attach_transport(
+                    &mut output.result.provider_metadata,
+                    created,
+                    reused,
+                    response.session_reusable,
+                );
                 let turn_state = self
                     .websocket_sessions
                     .get(&session_key)
@@ -1901,15 +1949,17 @@ impl ChatGptProviderRuntime {
                         self.websocket_turn_states_by_response_id
                             .insert(response_id.to_string(), turn_state.to_string());
                     }
-                    self.record_websocket_response_chain(response_id, &body, &output.result);
+                    if input.native_transport.is_none() {
+                        self.record_websocket_response_chain(response_id, &body, &output.result);
+                    }
                 }
                 if !response.session_reusable {
-                    self.websocket_sessions.remove(&session_key);
+                    self.discard(&session_key);
                 }
                 Ok(output)
             }
             Err(error) => {
-                self.websocket_sessions.remove(&session_key);
+                self.discard(&session_key);
                 Err(error)
             }
         }
@@ -2936,8 +2986,9 @@ fn response_tool_arguments(arguments: &Value) -> String {
 }
 
 #[derive(Debug)]
-struct ResponsesWebsocketSession {
-    stream: WebSocketStream<MaybeTlsStream<TcpStream>>,
+struct ResponsesWebsocketSession<S = MaybeTlsStream<TcpStream>> {
+    created_at: Instant,
+    stream: WebSocketStream<S>,
     turn_state: Option<String>,
 }
 
@@ -3028,7 +3079,11 @@ async fn connect_responses_websocket(
             .filter(|value| !value.trim().is_empty())
             .map(ToOwned::to_owned)
     });
-    Ok(ResponsesWebsocketSession { stream, turn_state })
+    Ok(ResponsesWebsocketSession {
+        stream,
+        turn_state,
+        created_at: Instant::now(),
+    })
 }
 
 async fn connect_responses_websocket_through_proxy(
@@ -3175,6 +3230,11 @@ fn build_websocket_response_create_body(mut body: Value) -> Value {
     );
     if let Value::Object(body_object) = &mut body {
         for (key, value) in std::mem::take(body_object) {
+            let value = match (key.as_str(), value) {
+                ("input", Value::String(text)) => json!([{"role":"user","content":text}]),
+                ("type", _) => continue,
+                (_, value) => value,
+            };
             object.insert(key, value);
         }
     }
@@ -3182,6 +3242,36 @@ fn build_websocket_response_create_body(mut body: Value) -> Value {
 }
 
 fn websocket_session_key(config: &ProviderConfig, input: &ProviderInvocationInput) -> String {
+    // A turn's body and tracing headers do not change an admitted socket's route.
+    let context = if input.run_context.contains_key("physical_transport_session") {
+        serde_json::to_string(&(
+            &input.model,
+            &input.protocol,
+            &config.proxy_url,
+            &config.chatgpt_account_id,
+            input.client_protocol_envelope.as_ref().map(|ctx| {
+                (
+                    &ctx.source_protocol,
+                    &ctx.query,
+                    ctx.headers
+                        .iter()
+                        .filter(|(key, _)| {
+                            matches!(
+                                key.as_str(),
+                                "session-id"
+                                    | "thread-id"
+                                    | "conversation_id"
+                                    | "openai-organization"
+                                    | "openai-project"
+                            )
+                        })
+                        .collect::<Vec<_>>(),
+                )
+            }),
+        ))
+    } else {
+        serde_json::to_string(&input.client_protocol_envelope)
+    };
     format!(
         "{}\n{}\n{:?}\n{}\n{}\n{}\n{}",
         input.provider_instance_id,
@@ -3190,7 +3280,7 @@ fn websocket_session_key(config: &ProviderConfig, input: &ProviderInvocationInpu
         config.access_token,
         config.organization.as_deref().unwrap_or_default(),
         config.project.as_deref().unwrap_or_default(),
-        serde_json::to_string(&input.client_protocol_envelope).unwrap_or_default(),
+        context.unwrap_or_default(),
     )
 }
 
@@ -3216,9 +3306,18 @@ fn websocket_previous_response_unavailable(error: &anyhow::Error) -> bool {
             || message.contains("unavailable"))
 }
 
-async fn send_websocket_json(session: &mut ResponsesWebsocketSession, body: &Value) -> Result<()> {
+async fn send_websocket_json<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin>(
+    session: &mut ResponsesWebsocketSession<S>,
+    body: &Value,
+) -> Result<()> {
     let payload = serde_json::to_string(body)?;
-    protocol_observation::record("websocket", "prepared", "request_prepared", payload.as_bytes(), None);
+    protocol_observation::record(
+        "websocket",
+        "prepared",
+        "request_prepared",
+        payload.as_bytes(),
+        None,
+    );
     session
         .stream
         .send(Message::Text(payload.into()))
@@ -3226,8 +3325,10 @@ async fn send_websocket_json(session: &mut ResponsesWebsocketSession, body: &Val
         .map_err(map_websocket_error)
 }
 
-async fn send_websocket_response_processed(
-    session: &mut ResponsesWebsocketSession,
+async fn send_websocket_response_processed<
+    S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin,
+>(
+    session: &mut ResponsesWebsocketSession<S>,
     response_id: &str,
 ) -> Result<()> {
     send_websocket_json(
@@ -3240,10 +3341,11 @@ async fn send_websocket_response_processed(
     .await
 }
 
-async fn read_websocket_response<F>(
-    session: &mut ResponsesWebsocketSession,
+async fn read_websocket_response<F, S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin>(
+    session: &mut ResponsesWebsocketSession<S>,
     request_body: &mut Value,
     request_model: String,
+    native_output: bool,
     on_event: &mut F,
 ) -> Result<WebsocketResponseOutput, WebsocketInvocationError>
 where
@@ -3256,7 +3358,10 @@ where
     let mut events = Vec::new();
     let mut all_events = Vec::new();
     let mut text = String::new();
-    let mut tool_calls = ResponseToolCalls::default();
+    let mut tool_calls = ResponseToolCalls {
+        native_output,
+        ..Default::default()
+    };
     let mut usage = ProviderUsage::default();
     let mut finish_reason = ProviderFinishReason::Unknown;
     let mut response_id = Value::Null;
@@ -3277,7 +3382,7 @@ where
                 }
             };
         let Some(message) = next_message else {
-            if !tool_calls.is_empty() && !response_id.is_null() {
+            if !native_output && !tool_calls.is_empty() && !response_id.is_null() {
                 finish_reason = ProviderFinishReason::ToolCall;
                 session_reusable = false;
                 break;
@@ -3305,6 +3410,11 @@ where
                     None,
                 );
                 let payload = payload.as_str();
+                if native_output {
+                    emit_native_response_sse_data(payload, on_event)
+                        .map_err(WebsocketInvocationError::fallback_blocked)?;
+                    visible_output_started = true;
+                }
                 if let Some(message) = websocket_error_message(payload) {
                     let error = anyhow!(message);
                     return Err(WebsocketInvocationError::from_stream_state(
@@ -3352,7 +3462,7 @@ where
             }
             Message::Pong(_) => {}
             Message::Close(frame) => {
-                if !tool_calls.is_empty() && !response_id.is_null() {
+                if !native_output && !tool_calls.is_empty() && !response_id.is_null() {
                     finish_reason = ProviderFinishReason::ToolCall;
                     session_reusable = false;
                     break;
