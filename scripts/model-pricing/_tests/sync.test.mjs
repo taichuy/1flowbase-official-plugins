@@ -511,3 +511,44 @@ test('removes previously synchronized TTL conditions when upstream withdraws the
   assert.ok(second.rules.some(r => r.when.local_time_start === '01:00:00'));
   assert.notEqual(second.id, first.id);
 });
+
+test('a stable API alias can change version independently of rates and be replayed', t => {
+  const f = fixture(t);
+  const data = upstream();
+  const model = data.modelsDev.anthropic.models['test-model'];
+  model.name = 'First release';
+  const run = () => syncModelPricing({ ...f, ...data, now: NOW });
+  run();
+  model.name = 'Second release';
+  model.canonical_model_id = 'anthropic/test-2';
+  const revision = run();
+  assert.deepEqual(revision.metadata_updated, ['anthropic/test-model']);
+  assert.deepEqual(revision.prices_updated, []);
+  const current = JSON.parse(fs.readFileSync(f.sourcePath));
+  assert.equal(current.extensions.upstream_model.canonical_model_id, model.canonical_model_id);
+  assert.equal(current.upstream_model_id, 'test-model');
+  assert.deepEqual(run().updated, []);
+  model.cost.input++;
+  assert.deepEqual(run().prices_updated, ['anthropic/test-model']);
+});
+
+test('DeepSeek off-peak windows yield weekday peaks and holiday exceptions, malformed data preserves last quote', t => {
+  const f = fixture(t);
+  const data = upstream();
+  data.modelsDev.deepseek = { models: { 'deepseek-flash': { name: 'DeepSeek V4.1 Flash 1214', cost: { input: 0.15, output: 0.6, cache_read: 0.003 } } } };
+  const off = { input_cost_per_token: 1.5e-7, output_cost_per_token: 6e-7, cache_read_input_token_cost: 3e-9,
+    windows: [{ hours_utc: ['00:00-01:00', '04:00-06:00', '10:00-00:00'], weekdays: [1,2,3,4,5] }, { hours_utc: '00:00-00:00', weekdays: [6,7] }] };
+  data.liteLlm['deepseek/deepseek-flash'] = { litellm_provider: 'deepseek', input_cost_per_token: 3e-7, output_cost_per_token: 1.2e-6, cache_read_input_token_cost: 6e-9, cache_creation_input_token_cost: 0, off_peak_pricing: off };
+  const run = () => syncModelPricing({ ...f, ...data, now: '2026-12-28T00:00:00Z' });
+  run();
+  const file = path.join(f.repoRoot, 'model-pricing/@deepseek/deepseek-flash/pricing.json');
+  const before = fs.readFileSync(file, 'utf8');
+  const { rules, input_token_unit_price } = JSON.parse(before);
+  assert.equal(input_token_unit_price, '0.15');
+  assert.deepEqual(rules.slice(0,2).map(r => [r.when.weekday_mask, r.when.local_time_start, r.when.local_time_end, r.overrides.output_token_unit_price]), [[31,'01:00:00','04:00:00','1.2'],[31,'06:00:00','10:00:00','1.2']]);
+  assert.ok(rules.some(r => r.when.effective_from === '2027-01-01T00:00:00Z' && r.overrides.output_token_unit_price === '0.6'));
+  assert.deepEqual(run().updated, []);
+  off.windows = [];
+  assert.ok(run().skipped.some(s => s.reason === 'invalid-off-peak-pricing'));
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+});

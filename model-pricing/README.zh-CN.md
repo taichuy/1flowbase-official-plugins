@@ -15,18 +15,11 @@
 的同一原生供应商补充。转换脚本仅使用 Node.js 标准库，不安装 SDK 或网关。
 上游 MIT 声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-同步以两份上游目录的供应商／模型身份并集为输入，自动发现新增供应商和模型，
-不再以本地已有文件作为白名单。保留现有身份映射：`kimi` 对应国际版 `moonshotai`／`moonshot`，
-`google` 对应 `google`／`gemini`，`zai` 对应 `zai`；其他供应商保留各自的上游身份。
-不同服务商、地区或中转商的同名模型不会混用价格。仅移除两份源中均已消失的、由社区同步维护的配置；
-本地手工配置、`zero/any`、禁用及 `extensions.price_sync: false` 配置保留。
+仅发现 `scripts/model-pricing/sync.mjs` 中 `PROVIDERS` 定义的 14 家原厂模型，按同一厂商合并两份上游快照，不从中转商借价。保留上游消失的历史文件、禁用项和显式 `extensions.price_sync: false` 的配置。
 
-完整模型清单及上游价格保存在 `_maintenance/upstream-models.json`。每个模型标明
-`synchronized` 或 `unavailable` 及具体原因。输入、输出、缓存读取、缓存写入四个默认价格
-必须全部有效且非负，才进入标准价格目录；缺字段不会填成 0 或输入价格，明确的 0 可以同步。
-图片、音频、视频等当前四类 token 价格契约无法表达的模型仍记录在清单中，不伪装成可用报价。
-因此完整模型清单不等于所有模型都有完整可用的标准价格。已有配置无法取得完整新报价时保留旧配置，
-清单会标记不可用，不能将其视为已核验的当前报价。
+`_maintenance/upstream-models.json` 记录全部发现项、可得的 `upstream_model` 信息、原始报价以及同步状态和不可用原因。可用配置的 `extensions.upstream_model` 保存 Models.dev 提供的名称、规范模型 ID、发布日期和更新日期，不将版本名当作 API 调用名。仅元数据变化时发布新 UUID，保持价格生效时间；`metadata_updated` 与 `prices_updated` 分开统计，可重叠。输入、输出缺失或价格无效时不伪造报价；两源都未声明的缓存项沿用输入价，明确的零价保留。
+
+DeepSeek 分时价使用同厂 LiteLLM 的 `off_peak_pricing` 为默认价，按 UTC 非高峰窗口的补集应用高峰价，按国务院公布的 2027 年假期覆盖为非高峰价（需逐年维护）。已管理的分时数据缺失或非法时保留旧配置并告警。
 
 统一输出 USD／百万 token 的十进制字符串，LiteLLM 的 USD／token 使用十进制换算。
 同步默认价格及上游明确给出的上下文分层规则；Models.dev 的 `cost.tiers` 优先，LiteLLM
@@ -35,7 +28,7 @@
 其他手工 TTL、复合条件及时段规则保留，需要单独审核。未导入 batch、flex、priority
 等当前条件契约无法表达的服务等级价格。价格或上下文规则变化后生成新 UUID，以同步观察时间填写
 `effective_from`，不将其声称为厂商调价时间。来源记录每个计量项的数据源；不继承旧厂商核验标记。
-默认价格及规则不变时保留 ID、时间和文件内容；相同上游快照重复同步不产生差异。
+模型元数据、默认价格及规则不变时保留 ID、时间和文件内容；相同上游快照重复同步不产生差异。
 
 价格目录有新增、更新或移除时递增 `catalog_version`，重新生成并检查索引、分页、搜索索引、
 聚合快照、seed 和维护状态，由 Action 提交到 `main`。历史 ID 保留；写入失败会整体恢复源文件与生成产物。

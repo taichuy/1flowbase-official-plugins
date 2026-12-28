@@ -31,7 +31,19 @@ jobs:
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const result = JSON.parse(fs.readFileSync('tmp/test-governance/model-pricing-sync/result.json'));
-          console.log(JSON.stringify({ discovered: result.discovered, added: result.added.length, updated: result.updated.length, removed: result.removed.length, unchanged: result.unchanged, skipped: result.skipped.length }));
+          console.log(JSON.stringify({
+            providers: result.providers, discovered: result.discovered, synchronized: result.synchronized,
+            with_metadata: result.with_metadata, metadata_updated: result.metadata_updated.length,
+            prices_updated: result.prices_updated.length, added: result.added.length,
+            updated: result.updated.length, removed: result.removed.length,
+            unchanged: result.unchanged, skipped: result.skipped.length,
+          }));
+          if (result.skipped.some(s => s.reason === 'invalid-off-peak-pricing')) {
+            console.log('::warning::DeepSeek schedule incomplete; retained previous quotes. Review the sync report.');
+          }
+          if (new Date().toISOString() >= '2027-11-01') {
+            console.log('::warning::Refresh DeepSeek holiday exceptions beyond 2027.');
+          }
           JS
       - name: Preserve sync evidence
         if: always()

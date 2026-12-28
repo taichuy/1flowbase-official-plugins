@@ -67,22 +67,18 @@ in [LiteLLM](https://github.com/BerriAI/litellm/blob/main/model_prices_and_conte
 No SDK or gateway dependency is installed; the converter uses Node.js built-ins.
 Upstream MIT notices are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The sync discovers the union of provider/model identities in both upstream catalogs,
-including new providers and models. Local files no longer act as an allowlist. Existing
-aliases remain: `kimi` maps to international `moonshotai` / `moonshot`, `google` to
-`google` / `gemini`, and `zai` to `zai`. Other providers retain their upstream identity.
-Rates never cross provider or regional boundaries. Community-managed sources absent
-from both snapshots are removed; local/manual sources, `zero/any`, disabled sources,
-and explicit `extensions.price_sync: false` configurations are retained.
+Only the 14 first-party vendors in `PROVIDERS` are discovered. Never borrow relay prices.
+Historical files, disabled entries and explicit opt-outs (`extensions.price_sync: false`) are retained.
+`_maintenance/upstream-models.json` tracks discovered identities, raw quotes, status and reasons.
+Where available, Models.dev name, canonical ID, release and update dates are recorded in
+`upstream_model` and published as `extensions.upstream_model`, not as new API aliases.
+Metadata-only revisions get new immutable IDs without changing the price effective date.
+`metadata_updated` and `prices_updated` may overlap. Missing input/output or invalid rates
+prevent publication; absent cache meters inherit input rates, explicit zeros remain zero.
 
-`_maintenance/upstream-models.json` mirrors the complete identity set and upstream
-pricing, marking each model `synchronized` or `unavailable` with a reason. Publishing a
-standard price configuration requires all four valid, nonnegative default rates.
-Missing values are never replaced with zero or the input rate; explicit zero is valid.
-Image, audio, video and other meters unsupported by the four-token-meter contract remain
-in the inventory without fabricated standard prices. A complete inventory does not imply
-that every model has a usable standard quote. Existing sources with incomplete new quotes
-are retained but marked unavailable in the inventory, rather than verified as current.
+For DeepSeek, native LiteLLM `off_peak_pricing` supplies the baseline. Its UTC window
+complement uses peak rates, with Chinese public holiday exceptions through 2027 (renew annually).
+Invalid or withdrawn managed schedules retain the previous quote and trigger a warning.
 
 Rates use decimal USD per million tokens. The sync also imports explicit context tiers,
 preferring Models.dev `cost.tiers` and otherwise using LiteLLM's exact

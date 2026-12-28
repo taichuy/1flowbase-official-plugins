@@ -1,3 +1,4 @@
+import { deepseekRules, legacyPeakIds } from './deepseek.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -283,13 +284,16 @@ export function syncModelPricing({ repoRoot, modelsDev, liteLlm, now = new Date(
     const previous = existing.get(identity(source));
     const old = previous?.source;
     const { model, fallback } = upstreamEntry(source, modelsDev, liteLlm);
+    const metadata = Object.fromEntries(['name', 'canonical_model_id', 'release_date', 'last_updated']
+      .filter(key => typeof model?.[key] === 'string' && model[key].trim()).map(key => [key, model[key]]));
+    const upstream_model = Object.keys(metadata).length ? metadata : undefined;
     const quote = {
       models_dev: model?.cost ?? null,
-      litellm: fallback ? Object.fromEntries(Object.entries(fallback).filter(([field]) => /cost|price/.test(field))) : null,
+      litellm: fallback ? Object.fromEntries(Object.entries(fallback).filter(([field]) => /cost|price|pricing/.test(field))) : null,
     };
     const skip = reason => {
       skipped.push({ model: label(source), reason });
-      inventory.push({ ...source, model: label(source), status: 'unavailable', reason, pricing: quote });
+      inventory.push({ ...source, model: label(source), upstream_model, status: 'unavailable', reason, pricing: quote });
     };
     if (old && (!old.enabled || old.extensions.price_sync === false)) { skip('disabled-or-opted-out'); continue; }
     if (old && (Date.parse(old.effective_from) > Date.parse(instant) ||
@@ -301,8 +305,16 @@ export function syncModelPricing({ repoRoot, modelsDev, liteLlm, now = new Date(
     if (resolved.reason) { skip(resolved.reason); continue; }
     const conditions = resolveRules(source, modelsDev, liteLlm, resolved.origins);
     if (conditions.reason) { skip(conditions.reason); continue; }
+    const priorSync = old?.extensions.price_sync;
+    const timed = source.provider_code === 'deepseek' &&
+      (fallback?.off_peak_pricing !== undefined || priorSync?.off_peak || legacyPeakIds.has(old?.id));
+    if (timed) {
+      const schedule = deepseekRules(fallback, resolved, decimalPrice, FIELDS, LITELLM_URL);
+      if (!schedule) { skip('invalid-off-peak-pricing'); continue; }
+      conditions.rules.push(...schedule);
+    }
     // Preserve locally authored non-context rules; upstream owns context thresholds and rates.
-    const managedRules = old?.extensions.price_sync?.rules ?? [];
+    const managedRules = timed && legacyPeakIds.has(old?.id) ? old.rules : priorSync?.rules ?? [];
     const rules = [...conditions.rules, ...(old?.rules ?? []).filter(r => {
       if (managedRules.some(managed => JSON.stringify(managed) === JSON.stringify(r))) return false;
       if (Object.keys(r.when).length === 1 && r.when.input_tokens) return false;
@@ -311,13 +323,15 @@ export function syncModelPricing({ repoRoot, modelsDev, liteLlm, now = new Date(
           conditions.rules.some(rule => rule.when.cache_write_ttl_seconds === r.when.cache_write_ttl_seconds)) return false;
       return true;
     })];
-    inventory.push({ ...source, model: label(source), status: 'synchronized', pricing: quote });
-    if (old && pricesEqual(old, resolved.rates) && JSON.stringify(old.rules) === JSON.stringify(rules) &&
-        JSON.stringify(managedRules) === JSON.stringify(conditions.rules)) {
+    inventory.push({ ...source, model: label(source), upstream_model, status: 'synchronized', pricing: quote });
+    const pricesChanged = !old || !pricesEqual(old, resolved.rates) || JSON.stringify(old.rules) !== JSON.stringify(rules) ||
+      JSON.stringify(managedRules) !== JSON.stringify(conditions.rules);
+    const metadataChanged = upstream_model && JSON.stringify(old?.extensions.upstream_model) !== JSON.stringify(upstream_model);
+    if (!pricesChanged && !metadataChanged) {
       unchanged++;
       continue;
     }
-    const updated = {
+    const updated = pricesChanged ? {
       schema_version: '1flowbase.model-pricing-source/v2',
       ...source, currency_code: 'USD',
       effective_to: null, timezone: 'UTC', weekday_mask: 127,
@@ -325,12 +339,14 @@ export function syncModelPricing({ repoRoot, modelsDev, liteLlm, now = new Date(
       ...old, ...resolved.rates,
       id: crypto.randomUUID(), effective_from: instant, rules,
       extensions: {
-        ...old?.extensions, source: 'community_pricing',
-        price_sync: { synced_at: instant, meters: resolved.origins, rules: conditions.rules },
+        ...old?.extensions, ...(upstream_model && { upstream_model }), source: 'community_pricing',
+        price_sync: { synced_at: instant, meters: resolved.origins, rules: conditions.rules, ...(timed && { off_peak: true }) },
       },
-    };
-    delete updated.extensions.source_url;
-    delete updated.extensions.verified_on;
+    } : { ...old, id: crypto.randomUUID(), extensions: { ...old.extensions, upstream_model } };
+    if (pricesChanged) {
+      delete updated.extensions.source_url;
+      delete updated.extensions.verified_on;
+    }
     validatePricingConfiguration(updated, label(source), true);
     // Encode identifiers as one path component (including slash, dots and percent escapes).
     const component = value => {
@@ -340,7 +356,7 @@ export function syncModelPricing({ repoRoot, modelsDev, liteLlm, now = new Date(
     // Provider directory must match the contract identity, and cannot escape the source root.
     if (!/^[a-zA-Z0-9_.-]+$/.test(source.provider_code)) throw new Error(`unsafe provider identity: ${source.provider_code}`);
     const target = previous?.file ?? path.join(root, `@${source.provider_code}`, component(source.upstream_model_id), 'pricing.json');
-    pending.push({ file: target, source: updated, model: label(source), added: !old });
+    pending.push({ file: target, source: updated, model: label(source), added: !old, pricesChanged, metadataChanged });
   }
   // Preserve all pre-existing historical files untouched rather than unlinking out-of-scope or retired entries.
   for (const [key, entry] of existing) {
@@ -349,6 +365,11 @@ export function syncModelPricing({ repoRoot, modelsDev, liteLlm, now = new Date(
   }
   const result = {
     discovered: upstream.length,
+    providers: [...new Set(upstream.map(s => s.provider_code))].sort(),
+    with_metadata: inventory.filter(m => m.upstream_model).length,
+    synchronized: inventory.filter(m => m.status === 'synchronized').length,
+    metadata_updated: pending.filter(p => !p.added && p.metadataChanged).map(p => p.model).sort(),
+    prices_updated: pending.filter(p => !p.added && p.pricesChanged).map(p => p.model).sort(),
     added: pending.filter(p => p.added).map(p => p.model).sort(),
     updated: pending.filter(p => !p.added).map(p => p.model).sort(),
     removed: removed.map(p => p.model).sort(), unchanged,
@@ -433,7 +454,7 @@ async function main(argv) {
       counts[entry.reason] = (counts[entry.reason] ?? 0) + 1;
       return counts;
     }, {});
-    const summary = `### Model pricing sync\n\nDiscovered: ${result.discovered}; added: ${result.added.length}; updated: ${result.updated.length}; removed: ${result.removed.length}; unchanged: ${result.unchanged}; skipped: ${result.skipped.length}.\n\n` +
+    const summary = `### Model pricing sync\n\nProviders: ${result.providers.length}; discovered: ${result.discovered}; with model metadata: ${result.with_metadata}; synchronized quotes: ${result.synchronized}; added: ${result.added.length}; updated: ${result.updated.length} (metadata: ${result.metadata_updated.length}, prices: ${result.prices_updated.length}); removed: ${result.removed.length}; unchanged: ${result.unchanged}; skipped: ${result.skipped.length}.\n\n` +
       Object.entries(reasons).map(([reason, count]) => `- ${reason}: ${count}`).join('\n') +
       '\n\nFull model identities, upstream pricing and availability reasons are in `_maintenance/upstream-models.json` and the `model-pricing-sync-report` artifact.\n';
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
