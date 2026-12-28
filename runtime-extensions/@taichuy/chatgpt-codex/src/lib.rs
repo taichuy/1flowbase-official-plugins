@@ -6588,7 +6588,9 @@ mod tests {
             "client_protocol_envelope": {
                 "source_protocol": "openai_responses",
                 "headers": {
-                    "x-client-name": ["fixture", "fixture-v2"]
+                    "x-client-name": ["fixture", "fixture-v2"],
+                    "User-Agent": ["client/1.0"],
+                    "originator": ["client"]
                 },
                 "body": {"future_option": {"mode": "exact"}}
             }
@@ -6610,6 +6612,14 @@ mod tests {
         let headers = build_json_headers(&config, true, &request.protocol_context).unwrap();
 
         assert_eq!(headers.get(AUTHORIZATION).unwrap(), "Bearer sk-provider");
+        for actual in [
+            &headers,
+            &build_websocket_headers(&config, None, &request.protocol_context).unwrap(),
+        ] {
+            assert_eq!(actual["user-agent"], "codex_cli_rs/0.1.0");
+            assert_eq!(actual["originator"], "codex_cli_rs");
+            assert_eq!(actual.get_all("user-agent").iter().count(), 1);
+        }
         assert!(headers.get("x-api-key").is_none());
         assert_eq!(
             headers

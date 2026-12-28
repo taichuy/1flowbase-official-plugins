@@ -207,6 +207,11 @@ pub(crate) fn append_protocol_headers(
     for (name, values) in &context.headers {
         let header_name = HeaderName::from_bytes(name.as_bytes())
             .with_context(|| format!("invalid protocol context header name: {name}"))?;
+        // Client software identity is expected on ordinary Chat and Responses
+        // requests. It cannot override the subscription transport's own identity.
+        if matches!(header_name.as_str(), "user-agent" | "originator") {
+            continue;
+        }
         if headers.contains_key(&header_name) {
             bail!("protocol context header collides with an owned field: {name}");
         }
