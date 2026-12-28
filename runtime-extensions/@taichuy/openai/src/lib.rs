@@ -4551,6 +4551,10 @@ fn build_websocket_response_create_body(mut body: Value) -> Value {
         Value::String("response.create".to_string()),
     );
     if let Value::Object(body_object) = &mut body {
+        // These HTTP options do not belong on response.create. The caller keeps
+        // the original body intact for SSE recovery.
+        body_object.remove("stream");
+        body_object.remove("background");
         for (key, value) in std::mem::take(body_object) {
             // HTTP Responses accepts a string input, while response.create on
             // the provider WebSocket expects input items (as in Codex's typed
@@ -8793,6 +8797,7 @@ mod tests {
         let body = json!({
             "model": "gpt-5.1",
             "stream": true,
+            "background": false,
             "input": [],
             "previous_response_id": "resp_previous"
         });
@@ -8801,7 +8806,8 @@ mod tests {
 
         assert_eq!(websocket_body["type"], "response.create");
         assert_eq!(websocket_body["model"], "gpt-5.1");
-        assert_eq!(websocket_body["stream"], true);
+        assert!(websocket_body.get("stream").is_none());
+        assert!(websocket_body.get("background").is_none());
         assert_eq!(websocket_body["previous_response_id"], "resp_previous");
     }
 

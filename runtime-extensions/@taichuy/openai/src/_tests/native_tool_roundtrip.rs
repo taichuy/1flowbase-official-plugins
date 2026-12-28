@@ -154,6 +154,8 @@ async fn native_full_context_fallback_fixture(case: NativeFallbackCase) {
                             .expect("HTTP must follow a materialized WS rebuild")
                             .clone();
                         expected.as_object_mut().unwrap().remove("type");
+                        assert!(expected.get("stream").is_none());
+                        expected["stream"] = Value::Bool(true);
                         assert_eq!(
                             body, expected,
                             "HTTP sends exactly the effective full-context request"
