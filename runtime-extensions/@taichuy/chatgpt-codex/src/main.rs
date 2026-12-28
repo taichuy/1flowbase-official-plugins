@@ -6,7 +6,8 @@ use chatgpt_codex_provider::{
     ProviderUsage, ProviderWireOperation,
 };
 
-#[tokio::main]
+// The stdio worker executes one request at a time; avoid one runtime worker per host core.
+#[tokio::main(flavor = "current_thread")]
 async fn main() {
     let stdin = io::stdin();
     let mut runtime = ChatGptProviderRuntime::default();
