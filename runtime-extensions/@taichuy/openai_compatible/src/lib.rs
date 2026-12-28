@@ -1460,7 +1460,6 @@ fn lower_message_content(message: &ProviderMessage) -> Result<(String, Option<St
                 let text = block
                     .get("text")
                     .and_then(Value::as_str)
-                    .filter(|text| !text.is_empty())
                     .ok_or_else(|| anyhow!("canonical reasoning block must contain string text"))?;
                 reasoning_text.push(text);
             }
@@ -3537,3 +3536,7 @@ mod tests {
 #[cfg(test)]
 #[path = "_tests/cache_write_usage.rs"]
 mod cache_write_usage_tests;
+
+#[cfg(test)]
+#[path = "_tests/reasoning_history.rs"]
+mod reasoning_history_tests;
