@@ -4451,7 +4451,7 @@ mod tests {
         let manifest = include_str!("../manifest.yaml");
 
         assert!(manifest.contains("plugin_id: chatgpt-codex"));
-        assert!(manifest.contains("version: 0.1.0"));
+        assert!(manifest.lines().any(|line| line == "version: 0.1.8"));
         assert!(manifest.contains("- reasoning_output_supported"));
         assert!(manifest.contains("- native_continuation_supported"));
         assert!(!manifest.contains("- reasoning_history_input_supported"));
@@ -5904,7 +5904,9 @@ mod tests {
             .nth(1)
             .and_then(|section| section.split("  limits:\n").next())
             .expect("runtime capabilities section");
-        for capability in [
+        let required = [
+            "config.validate",
+            "models.list",
             "count_tokens",
             "usage.rate_limit_windows",
             "reset_credits",
@@ -5915,7 +5917,8 @@ mod tests {
             "protocol_context.restore.openai_responses.v1",
             "reasoning_output_supported",
             "native_continuation_supported",
-        ] {
+        ];
+        for capability in required {
             assert!(capabilities
                 .lines()
                 .any(|line| line.trim() == format!("- {capability}")));
@@ -5925,7 +5928,7 @@ mod tests {
                 .lines()
                 .filter(|line| line.trim().starts_with("- "))
                 .count(),
-            10
+            required.len()
         );
         assert!(!manifest
             .lines()
