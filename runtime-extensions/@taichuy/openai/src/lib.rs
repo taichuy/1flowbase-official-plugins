@@ -3212,6 +3212,33 @@ fn build_chat_request_body(
     Ok(Value::Object(body))
 }
 
+fn chat_tool_calls(tool_calls: &Value) -> Value {
+    let Some(calls) = tool_calls.as_array() else {
+        return tool_calls.clone();
+    };
+    calls.iter().map(chat_tool_call).collect()
+}
+
+fn chat_tool_call(call: &Value) -> Value {
+    // Already nested and non-function wire calls must pass through unchanged.
+    let kind = call.get("type").and_then(Value::as_str);
+    if call.get("function").is_some() || !matches!(kind, None | Some("function")) {
+        return call.clone();
+    }
+    let (Some(id), Some(name)) = (call["id"].as_str(), call["name"].as_str()) else {
+        return call.clone();
+    };
+    let arguments = call
+        .get("arguments")
+        .map(response_tool_arguments)
+        .unwrap_or_else(|| "{}".to_string());
+    json!({
+        "id": id,
+        "type": "function",
+        "function": {"name": name, "arguments": arguments}
+    })
+}
+
 fn build_chat_messages(input: &ProviderInvocationInput) -> Vec<Value> {
     let mut messages = Vec::new();
     if let Some(system) = input.system_text() {
@@ -3234,7 +3261,7 @@ fn build_chat_messages(input: &ProviderInvocationInput) -> Vec<Value> {
             );
         }
         if let Some(tool_calls) = message.tool_calls.as_ref() {
-            mapped.insert("tool_calls".to_string(), tool_calls.clone());
+            mapped.insert("tool_calls".to_string(), chat_tool_calls(tool_calls));
         }
         messages.push(Value::Object(mapped));
     }
@@ -5933,6 +5960,10 @@ fn count_tokens_fallback_body(input: &Value) -> Value {
     }
     Value::Object(body)
 }
+
+#[cfg(test)]
+#[path = "_tests/chat_tool_calls.rs"]
+mod chat_tool_calls_tests;
 
 #[cfg(test)]
 mod tests {
