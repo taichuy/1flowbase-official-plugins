@@ -1107,7 +1107,6 @@ fn lower_message_content(message: &ProviderMessage) -> Result<(Value, Option<Str
                 let text = block
                     .get("text")
                     .and_then(Value::as_str)
-                    .filter(|text| !text.is_empty())
                     .ok_or_else(|| anyhow!("canonical reasoning block must contain string text"))?;
                 reasoning_text.push(text);
             }
