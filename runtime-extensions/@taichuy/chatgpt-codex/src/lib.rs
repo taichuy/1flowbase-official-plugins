@@ -417,6 +417,8 @@ pub enum ProviderInvocationCapability {
     CompactResponsesCompactionV2,
     #[serde(rename = "responses.native_passthrough")]
     ResponsesNativePassthrough,
+    #[serde(rename = "responses.native_output.v1")]
+    ResponsesNativeOutputV1,
     ReasoningOutputSupported,
     ReasoningHistoryInputSupported,
     NativeContinuationSupported,
@@ -674,6 +676,9 @@ pub enum ProviderStreamEvent {
     ToolCallCommit {
         call: ProviderToolCall,
     },
+    ResponsesOutputDelta {
+        event: Value,
+    },
     OutputItem {
         phase: ProviderOutputItemPhase,
         output_index: usize,
@@ -699,6 +704,8 @@ pub enum ProviderOutputItemPhase {
 
 #[derive(Debug, Default)]
 struct ResponseToolCalls {
+    native_output: bool,
+    done_output_indices: BTreeSet<usize>,
     calls: Vec<ProviderToolCall>,
     item_id_to_call_id: HashMap<String, String>,
 }
@@ -2211,6 +2218,12 @@ fn build_native_responses_request_body(
         .contains(&ProviderInvocationCapability::ResponsesNativePassthrough)
     {
         bail!("native Responses transport requires responses.native_passthrough");
+    }
+    if !input
+        .required_capabilities
+        .contains(&ProviderInvocationCapability::ResponsesNativeOutputV1)
+    {
+        bail!("native Responses transport requires responses.native_output.v1 from the host");
     }
     if input.model.trim().is_empty() {
         bail!("model is required");
@@ -3726,7 +3739,10 @@ where
     let mut events = Vec::new();
     let mut all_events = Vec::new();
     let mut text = String::new();
-    let mut tool_calls = ResponseToolCalls::default();
+    let mut tool_calls = ResponseToolCalls {
+        native_output: native_passthrough,
+        ..Default::default()
+    };
     let mut usage = ProviderUsage::default();
     let mut finish_reason = ProviderFinishReason::Unknown;
     let mut response_id = Value::Null;
@@ -3914,6 +3930,29 @@ fn process_response_sse_payload(
         .get("type")
         .and_then(Value::as_str)
         .unwrap_or_default();
+    if tool_calls.native_output
+        && matches!(
+            event_type,
+            "response.output_text.delta"
+                | "response.output_text.done"
+                | "response.content_part.added"
+                | "response.content_part.done"
+                | "response.reasoning_summary_part.added"
+                | "response.reasoning_summary_part.done"
+                | "response.reasoning_summary_text.delta"
+                | "response.reasoning_summary_text.done"
+                | "response.reasoning_text.delta"
+                | "response.reasoning_text.done"
+                | "response.custom_tool_call_input.delta"
+                | "response.custom_tool_call_input.done"
+                | "response.function_call_arguments.delta"
+                | "response.function_call_arguments.done"
+        )
+    {
+        events.push(ProviderStreamEvent::ResponsesOutputDelta {
+            event: payload.clone(),
+        });
+    }
     match event_type {
         "response.created" => {
             if let Some(id) = payload
@@ -3953,7 +3992,7 @@ fn process_response_sse_payload(
         "response.output_item.added" => {
             tool_calls.upsert_from_added_item(payload.get("item"));
             if let Some(event) =
-                typed_response_output_item(&payload, ProviderOutputItemPhase::Added)?
+                typed_response_output_item(&payload, tool_calls, ProviderOutputItemPhase::Added)?
             {
                 events.push(event);
             }
@@ -3979,7 +4018,7 @@ fn process_response_sse_payload(
         "response.output_item.done" => {
             tool_calls.upsert_from_item(payload.get("item"));
             if let Some(event) =
-                typed_response_output_item(&payload, ProviderOutputItemPhase::Done)?
+                typed_response_output_item(&payload, tool_calls, ProviderOutputItemPhase::Done)?
             {
                 events.push(event);
             }
@@ -4004,33 +4043,77 @@ fn process_response_sse_payload(
                 finish_reason,
                 response_id,
             )?;
+            // Some upstreams send only the final snapshot, or omit individual done frames.
+            if tool_calls.native_output
+                && matches!(payload["response"]["status"].as_str(), None | Some("completed"))
+            {
+                if let Some(items) = payload["response"]["output"].as_array() {
+                    for (output_index, item) in items.iter().enumerate() {
+                        if complete_native_item(item)
+                            && tool_calls.done_output_indices.insert(output_index)
+                        {
+                            events.push(ProviderStreamEvent::OutputItem {
+                                phase: ProviderOutputItemPhase::Done,
+                                output_index,
+                                item: item.clone(),
+                            });
+                        }
+                    }
+                }
+            }
         }
         _ => {}
     }
     Ok(())
 }
 
+fn complete_native_item(item: &Value) -> bool {
+    if item
+        .get("status")
+        .is_some_and(|status| status != "completed")
+    {
+        return false;
+    }
+    let input = match item["type"].as_str() {
+        Some("message" | "reasoning") => return true,
+        Some("function_call") => "arguments",
+        Some("custom_tool_call") => "input",
+        _ => return false,
+    };
+    item[input].is_string()
+        && ["call_id", "name"]
+            .iter()
+            .all(|field| item[*field].as_str().is_some_and(|value| !value.is_empty()))
+}
+
 fn typed_response_output_item(
     payload: &Value,
+    calls: &mut ResponseToolCalls,
     phase: ProviderOutputItemPhase,
 ) -> Result<Option<ProviderStreamEvent>> {
     let Some(item) = payload.get("item") else {
         return Ok(None);
     };
-    if !matches!(
-        item.get("type").and_then(Value::as_str),
-        Some(
-            "tool_search_call"
-                | "tool_search_output"
-                | "additional_tools"
-                | "file_search_call"
-                | "program"
-                | "shell_call"
-                | "mcp_list_tools"
-                | "mcp_call"
-                | "mcp_approval_request"
+    let native_item = matches!(
+        item["type"].as_str(),
+        Some("message" | "reasoning" | "function_call" | "custom_tool_call")
+    );
+    if !(calls.native_output && native_item)
+        && !matches!(
+            item.get("type").and_then(Value::as_str),
+            Some(
+                "tool_search_call"
+                    | "tool_search_output"
+                    | "additional_tools"
+                    | "file_search_call"
+                    | "program"
+                    | "shell_call"
+                    | "mcp_list_tools"
+                    | "mcp_call"
+                    | "mcp_approval_request"
+            )
         )
-    ) {
+    {
         return Ok(None);
     }
     let output_index = payload
@@ -4038,6 +4121,14 @@ fn typed_response_output_item(
         .and_then(Value::as_u64)
         .and_then(|value| usize::try_from(value).ok())
         .ok_or_else(|| anyhow!("typed Responses output item omitted output_index"))?;
+    if calls.native_output
+        && phase == ProviderOutputItemPhase::Done
+        && ((matches!(item["type"].as_str(), Some("function_call" | "custom_tool_call"))
+            && !complete_native_item(item))
+            || !calls.done_output_indices.insert(output_index))
+    {
+        return Ok(None);
+    }
     Ok(Some(ProviderStreamEvent::OutputItem {
         phase,
         output_index,
@@ -5246,6 +5337,7 @@ mod tests {
             model: "gpt-5.4".to_string(),
             required_capabilities: BTreeSet::from([
                 ProviderInvocationCapability::ResponsesNativePassthrough,
+                ProviderInvocationCapability::ResponsesNativeOutputV1,
             ]),
             native_transport: Some(ProviderNativeTransport {
                 protocol: "openai_responses".to_string(),
@@ -5287,6 +5379,7 @@ mod tests {
             model: "gpt-5.4".to_string(),
             required_capabilities: BTreeSet::from([
                 ProviderInvocationCapability::ResponsesNativePassthrough,
+                ProviderInvocationCapability::ResponsesNativeOutputV1,
             ]),
             native_transport: Some(ProviderNativeTransport {
                 protocol: "openai_responses".to_string(),
@@ -5329,6 +5422,7 @@ mod tests {
             previous_response_id: Some("resp_provider_owned".to_string()),
             required_capabilities: BTreeSet::from([
                 ProviderInvocationCapability::ResponsesNativePassthrough,
+                ProviderInvocationCapability::ResponsesNativeOutputV1,
             ]),
             native_transport: Some(ProviderNativeTransport {
                 protocol: "openai_responses".to_string(),
@@ -5904,6 +5998,11 @@ mod tests {
             .nth(1)
             .and_then(|section| section.split("  limits:\n").next())
             .expect("runtime capabilities section");
+        assert_eq!(
+            serde_json::from_value::<ProviderInvocationCapability>(json!("responses.native_output.v1"))
+                .unwrap(),
+            ProviderInvocationCapability::ResponsesNativeOutputV1
+        );
         let required = [
             "config.validate",
             "models.list",
@@ -5913,6 +6012,7 @@ mod tests {
             "compact.responses_compact",
             "compact.responses_compaction_v2",
             "responses.native_passthrough",
+            "responses.native_output.v1",
             "protocol_context.restore.openai_chat.v1",
             "protocol_context.restore.openai_responses.v1",
             "reasoning_output_supported",
@@ -6278,6 +6378,75 @@ mod tests {
         assert_eq!(text, "OK");
         assert_eq!(usage.total_tokens, Some(2));
         assert_eq!(finish_reason, ProviderFinishReason::Stop);
+    }
+
+    #[test]
+    fn native_output_preserves_deltas_and_completes_each_index_once() {
+        let function = json!({"type":"function_call","call_id":"c","name":"lookup","arguments":"{}","opaque":1});
+        let custom = json!({"type":"custom_tool_call","call_id":"d","name":"edit","input":"raw"});
+        let delta = json!({"type":"response.function_call_arguments.delta","item_id":"c","output_index":0,"delta":"{}","opaque":true});
+        let done = json!({"type":"response.output_item.done","output_index":0,"item":function});
+        let terminal =
+            json!({"type":"response.completed","response":{"id":"r","output":[function, custom]}});
+        for native in [false, true] {
+            let mut calls = ResponseToolCalls {
+                native_output: native,
+                ..Default::default()
+            };
+            let mut events = vec![];
+            for frame in [
+                json!({"type":"response.output_item.added","output_index":0,"item":function}),
+                delta.clone(),
+                done.clone(),
+                done.clone(),
+                terminal.clone(),
+                json!({"type":"response.done","response":terminal["response"]}),
+            ] {
+                process_response_sse_payload(
+                    &frame.to_string(),
+                    &mut events,
+                    &mut String::new(),
+                    &mut calls,
+                    &mut ProviderUsage::default(),
+                    &mut ProviderFinishReason::Unknown,
+                    &mut Value::Null,
+                )
+                .unwrap();
+            }
+            assert_eq!(calls.len(), 2);
+            let semantic = ProviderStreamEvent::ToolCallDelta {
+                call_id: "c".into(),
+                delta: json!("{}"),
+            };
+            if native {
+                assert_eq!(
+                    events,
+                    vec![
+                        ProviderStreamEvent::OutputItem {
+                            phase: ProviderOutputItemPhase::Added,
+                            output_index: 0,
+                            item: function.clone()
+                        },
+                        ProviderStreamEvent::ResponsesOutputDelta {
+                            event: delta.clone()
+                        },
+                        semantic,
+                        ProviderStreamEvent::OutputItem {
+                            phase: ProviderOutputItemPhase::Done,
+                            output_index: 0,
+                            item: function.clone()
+                        },
+                        ProviderStreamEvent::OutputItem {
+                            phase: ProviderOutputItemPhase::Done,
+                            output_index: 1,
+                            item: custom.clone()
+                        },
+                    ]
+                );
+            } else {
+                assert_eq!(events, vec![semantic]);
+            }
+        }
     }
 
     #[test]
