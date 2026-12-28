@@ -380,7 +380,7 @@ test('network failures retry a bounded number of times and never turn into empty
   }, attempts: 1 }), /network unavailable/);
 });
 
-test('tracks first-party vendors only while preserving all historical files untouched when upstream omits them', t => {
+test('prunes gateways and hosted models but retains withdrawn first-party sources', t => {
   const f = fixture(t);
   // Seed historical community_pricing files for both a third-party gateway and a hosted model under alibaba.
   const legacyGatewayPath = path.join(f.repoRoot, 'model-pricing/@bedrock_converse/claude-legacy/pricing.json');
@@ -406,20 +406,22 @@ test('tracks first-party vendors only while preserving all historical files unto
   data.modelsDev.openrouter = { models: { 'vendor/model': { cost: price } } };
   data.liteLlm['bedrock_converse/lite-only'] = { ...fallback, litellm_provider: 'bedrock_converse', mode: 'chat' };
   data.liteLlm['openai/gpt-6.1-terra'] = { ...fallback, litellm_provider: 'openai', mode: 'chat' };
+  const expectedRemoved = ['alibaba/glm-5.2', 'bedrock_converse/claude-legacy'];
+  const initial = snapshot(f.repoRoot);
+  assert.deepEqual(syncModelPricing({ ...f, ...data, now: NOW, dryRun: true }).removed, expectedRemoved);
+  assert.deepEqual(snapshot(f.repoRoot), initial);
   const first = syncModelPricing({ ...f, ...data, now: NOW });
   assert.deepEqual(first.added, ['openai/gpt-6.1-terra']);
-  assert.deepEqual(first.removed, []);
+  assert.deepEqual(first.removed, expectedRemoved);
 
   let catalog = JSON.parse(fs.readFileSync(path.join(f.repoRoot, 'model-pricing/catalog/v1/catalog.json')));
   const terra = catalog.rules.find(r => r.upstream_model_id === 'gpt-6.1-terra');
   assert.equal(terra.input_token_unit_price, '3');
   assert.deepEqual(terra.rules, [{ when: { input_tokens: { operator: 'gt', value: 272000 } }, overrides: { input_token_unit_price: '6', output_token_unit_price: '30', cache_hit_token_unit_price: '0.6', cache_write_token_unit_price: '7.5' } }]);
 
-  // Historical files stay intact on disk and in the generated catalog.
-  assert.equal(fs.existsSync(legacyGatewayPath), true);
-  assert.equal(fs.existsSync(legacyHostedPath), true);
-  assert.ok(catalog.rules.some(r => r.provider_code === 'bedrock_converse' && r.upstream_model_id === 'claude-legacy'));
-  assert.ok(catalog.rules.some(r => r.provider_code === 'alibaba' && r.upstream_model_id === 'glm-5.2'));
+  assert.equal(fs.existsSync(legacyGatewayPath), false);
+  assert.equal(fs.existsSync(legacyHostedPath), false);
+  assert.ok(catalog.rules.every(r => !expectedRemoved.includes(`${r.provider_code}/${r.upstream_model_id}`)));
 
   const before = snapshot(f.repoRoot);
   const repeat = syncModelPricing({ ...f, ...data, now: '2026-10-15T00:00:00Z' });

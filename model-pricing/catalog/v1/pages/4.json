@@ -1,15 +1,15 @@
 {
   "schema_version": "1flowbase.model-pricing-page/v2",
-  "catalog_version": "2026-12-28.1",
+  "catalog_version": "2026-12-28.2",
   "currency_code": "USD",
   "page": 4,
-  "cursor": "YWZ0ZXI6NTlmZjk1N2MtZjc0OS00MTg4LTk2NzUtNGQwMTE5ZWUzNzIx",
-  "next_cursor": "YWZ0ZXI6NDY0NTE2ZmQtOGE1Ni00NzkwLTg5NjEtZmJjNDIzMGFjZTUw",
+  "cursor": "YWZ0ZXI6NjNiMzY1YmItOGE2Yy00OTc4LWE3YzUtYjdkMWVmZGIyMDk5",
+  "next_cursor": "YWZ0ZXI6M2U4MTJmMzEtOGYyNy00ZDAyLTllOTAtMTFkMzY2NWViN2Fj",
   "next_page_locator": "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/pages/5.json",
   "rules": [
     {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-5.6-luna",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-mythos-5-2",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -19,343 +19,79 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.2",
+      "input_token_unit_price": "8",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.2",
+      "output_token_unit_price": "40",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.02",
+      "cache_hit_token_unit_price": "0.2",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.25",
-      "id": "6c37ed97-fcaa-4f82-a160-32fcb9f0b15a",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "10",
+      "id": "bc09eb11-7e4b-44af-a856-c6c8169721b2",
+      "effective_from": "2026-11-10T17:56:49.509Z",
       "rules": [
         {
           "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
+            "cache_write_ttl_seconds": 3600
           },
           "overrides": {
-            "input_token_unit_price": "0.4",
-            "output_token_unit_price": "1.8",
-            "cache_hit_token_unit_price": "0.04",
-            "cache_write_token_unit_price": "0.5"
+            "cache_write_token_unit_price": "16"
           }
         }
       ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-luna",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-luna",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-luna",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-luna",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.4",
-                "output_token_unit_price": "1.8",
-                "cache_hit_token_unit_price": "0.04",
-                "cache_write_token_unit_price": "0.5"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "6c37ed97-fcaa-4f82-a160-32fcb9f0b15a",
-      "source_checksum": "sha256:31794dc9b593cb5dbd9f3eb3726ff2573cbf3cac3302fe601fcad88345313688",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-5.6-sol",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5",
-      "id": "281cf99c-c44f-4283-9c2f-f63ca48ff714",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "8",
-            "output_token_unit_price": "30",
-            "cache_hit_token_unit_price": "0.8",
-            "cache_write_token_unit_price": "10"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-sol",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-sol",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-sol",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-sol",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "8",
-                "output_token_unit_price": "30",
-                "cache_hit_token_unit_price": "0.8",
-                "cache_write_token_unit_price": "10"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "281cf99c-c44f-4283-9c2f-f63ca48ff714",
-      "source_checksum": "sha256:5a61bff491fbd3a025462857d2b4f882528c5659aade98f47a68835da63a7a47",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-5.6-sol-disc",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "4",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "20",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "5",
-      "id": "0603cf3e-98d1-44c0-af0a-e7d8f5fe862e",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-11-10T17:56:49.509Z",
           "meters": {
             "input": {
               "source": "litellm",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-sol-disc",
+              "provider": "anthropic",
+              "model": "claude-mythos-5-2",
               "field": "input_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
               "source": "litellm",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-sol-disc",
+              "provider": "anthropic",
+              "model": "claude-mythos-5-2",
               "field": "output_cost_per_token",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
               "source": "litellm",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-sol-disc",
+              "provider": "anthropic",
+              "model": "claude-mythos-5-2",
               "field": "cache_read_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
               "source": "litellm",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-sol-disc",
+              "provider": "anthropic",
+              "model": "claude-mythos-5-2",
               "field": "cache_creation_input_token_cost",
               "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "0603cf3e-98d1-44c0-af0a-e7d8f5fe862e",
-      "source_checksum": "sha256:de1b600dae091995d413a4df7f79a40aa6b0cbff93cfa774cd959158783dafd8",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-5.6-terra",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "12",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "1885f7a3-7d07-4ac2-a27c-52574054a67a",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "4",
-            "output_token_unit_price": "18",
-            "cache_hit_token_unit_price": "0.4",
-            "cache_write_token_unit_price": "5"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-terra",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-terra",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-terra",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-5.6-terra",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
             }
           },
           "rules": [
             {
               "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
+                "cache_write_ttl_seconds": 3600
               },
               "overrides": {
-                "input_token_unit_price": "4",
-                "output_token_unit_price": "18",
-                "cache_hit_token_unit_price": "0.4",
-                "cache_write_token_unit_price": "5"
+                "cache_write_token_unit_price": "16"
               }
             }
           ]
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "1885f7a3-7d07-4ac2-a27c-52574054a67a",
-      "source_checksum": "sha256:a223d8828a360dc07ca24e2092cc74e14e1408d5dea489a63ed336cd1aac5638",
-      "source_version": "2026-12-28.1"
+      "source_catalog_id": "bc09eb11-7e4b-44af-a856-c6c8169721b2",
+      "source_checksum": "sha256:fce8f3b39718fe11608388f08504875e3baad2e163908cbaf78a7382890a9981",
+      "source_version": "2026-12-28.2"
     },
     {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-6-astra",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-mythos-preview",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -372,490 +108,14 @@
       "cache_hit_token_unit_price": "1",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "12.5",
-      "id": "240de09f-63c3-42e6-972a-5918e8592142",
+      "id": "92cc991e-c146-488d-9259-bd1d53f3e8ff",
       "effective_from": "2026-10-31T02:01:38.612Z",
       "rules": [
         {
           "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
+            "cache_write_ttl_seconds": 3600
           },
           "overrides": {
-            "input_token_unit_price": "20",
-            "output_token_unit_price": "75",
-            "cache_hit_token_unit_price": "2",
-            "cache_write_token_unit_price": "25"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-astra",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-astra",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-astra",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-astra",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "20",
-                "output_token_unit_price": "75",
-                "cache_hit_token_unit_price": "2",
-                "cache_write_token_unit_price": "25"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "240de09f-63c3-42e6-972a-5918e8592142",
-      "source_checksum": "sha256:c4eb22514be5d27afdd30f008889e4d008df58befcf8ed83d8b728f39fccd8ef",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-6-luna",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.1",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.01",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.125",
-      "id": "111a5ef4-e344-4646-886a-c7ce9090aaeb",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.2",
-            "output_token_unit_price": "0.75",
-            "cache_hit_token_unit_price": "0.02",
-            "cache_write_token_unit_price": "0.25"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-luna",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-luna",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-luna",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-luna",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.2",
-                "output_token_unit_price": "0.75",
-                "cache_hit_token_unit_price": "0.02",
-                "cache_write_token_unit_price": "0.25"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "111a5ef4-e344-4646-886a-c7ce9090aaeb",
-      "source_checksum": "sha256:d00b67ce0306d717fb57c68dab01374572c3b5bf9321331b7c5c969b6c772245",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-6-sol",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "10",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.2",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "3df86108-ba02-4c28-9ff4-e2805b366e8b",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "4",
-            "output_token_unit_price": "15",
-            "cache_hit_token_unit_price": "0.4",
-            "cache_write_token_unit_price": "5"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-sol",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-sol",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-sol",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6-sol",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "4",
-                "output_token_unit_price": "15",
-                "cache_hit_token_unit_price": "0.4",
-                "cache_write_token_unit_price": "5"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "3df86108-ba02-4c28-9ff4-e2805b366e8b",
-      "source_checksum": "sha256:b6142223cba932fc851c9f699b60640fb1ff48f35ff87b56d1a9dd1093cbdacd",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-6.1-sol",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "2",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "10",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.1",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.5",
-      "id": "b1f842c7-b237-4964-a4a1-193426baca82",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "4",
-            "output_token_unit_price": "15",
-            "cache_hit_token_unit_price": "0.2",
-            "cache_write_token_unit_price": "5"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.1-sol",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.1-sol",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.1-sol",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.1-sol",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "4",
-                "output_token_unit_price": "15",
-                "cache_hit_token_unit_price": "0.2",
-                "cache_write_token_unit_price": "5"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "b1f842c7-b237-4964-a4a1-193426baca82",
-      "source_checksum": "sha256:2ddaf3dbf84f889a5148e02f3fde9db4868c69ef2d61410303557832c2331f55",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-6.1-terra",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.05",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.25",
-      "id": "4ec8dd17-6ca5-4b39-b28c-e8568607bbc9",
-      "effective_from": "2026-11-29T03:47:58.323Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "2",
-            "output_token_unit_price": "7.5",
-            "cache_hit_token_unit_price": "0.1",
-            "cache_write_token_unit_price": "2.5"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-11-29T03:47:58.323Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.1-terra",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.1-terra",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.1-terra",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.1-terra",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "2",
-                "output_token_unit_price": "7.5",
-                "cache_hit_token_unit_price": "0.1",
-                "cache_write_token_unit_price": "2.5"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "4ec8dd17-6ca5-4b39-b28c-e8568607bbc9",
-      "source_checksum": "sha256:06119dfa81c678a4b0ed3ebd1d8b78a0c3f89a159b23b9c0b3b8bb75078d0956",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-6.2-astra",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "8",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "40",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.4",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "10",
-      "id": "f7bc4f9b-51a8-486e-b744-f299295c2545",
-      "effective_from": "2026-11-29T03:47:58.323Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "16",
-            "output_token_unit_price": "60",
-            "cache_hit_token_unit_price": "0.8",
             "cache_write_token_unit_price": "20"
           }
         }
@@ -863,49 +123,43 @@
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-29T03:47:58.323Z",
+          "synced_at": "2026-10-31T02:01:38.612Z",
           "meters": {
             "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.2-astra",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-mythos-preview",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.2-astra",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-mythos-preview",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.2-astra",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-mythos-preview",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             },
             "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.2-astra",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-mythos-preview",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
             }
           },
           "rules": [
             {
               "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
+                "cache_write_ttl_seconds": 3600
               },
               "overrides": {
-                "input_token_unit_price": "16",
-                "output_token_unit_price": "60",
-                "cache_hit_token_unit_price": "0.8",
                 "cache_write_token_unit_price": "20"
               }
             }
@@ -913,13 +167,1307 @@
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "f7bc4f9b-51a8-486e-b744-f299295c2545",
-      "source_checksum": "sha256:3de8d176d838396c87df50a61f43bb4cd01e41712334d2e1fd54d0af6d79c91d",
-      "source_version": "2026-12-28.1"
+      "source_catalog_id": "92cc991e-c146-488d-9259-bd1d53f3e8ff",
+      "source_checksum": "sha256:edaa13c7ee0fc133763f53f908aaab06f939fee42264a5d4393da9297a7a197e",
+      "source_version": "2026-12-28.2"
     },
     {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "gpt-6.2-sol",
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "837eac20-cad3-4ce7-94c9-c310babb697c",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Opus 4.5 (latest)",
+          "canonical_model_id": "anthropic/claude-opus-4-5",
+          "release_date": "2025-11-24",
+          "last_updated": "2025-11-24"
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "837eac20-cad3-4ce7-94c9-c310babb697c",
+      "source_checksum": "sha256:307920af9a51f223f61af1e859d436f65b14b5d901cd8955caecf09228ff0e52",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-5-20251101",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "31f6ea4d-975c-49dd-b483-bd9ae4e5e767",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5-20251101",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5-20251101",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5-20251101",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-5-20251101",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Opus 4.5",
+          "release_date": "2025-11-24",
+          "last_updated": "2025-11-24"
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "31f6ea4d-975c-49dd-b483-bd9ae4e5e767",
+      "source_checksum": "sha256:ad57738768662845aaa21054d55360298bdb363dd803153ac3843b5739f73c9d",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "ed1a497b-207e-4e99-b7ab-9700f083e3ef",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Opus 4.6",
+          "release_date": "2026-02-04",
+          "last_updated": "2026-03-13"
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "ed1a497b-207e-4e99-b7ab-9700f083e3ef",
+      "source_checksum": "sha256:23e63b590fb3353ec047852060574dbd178a0ee9ad0b04aed9405d9214c1d447",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-6-20260205",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "13ea5218-a568-4376-89d1-5b5768876f58",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6-20260205",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6-20260205",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6-20260205",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-opus-4-6-20260205",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "13ea5218-a568-4376-89d1-5b5768876f58",
+      "source_checksum": "sha256:75eb84e6e0754b75dbf39dd0c80484a6a5674a38513eb6074356719d379f105d",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-7",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "c3edab54-6aa9-420b-a0cf-e6515bfb238a",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Opus 4.7",
+          "release_date": "2026-04-14",
+          "last_updated": "2026-04-16"
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "c3edab54-6aa9-420b-a0cf-e6515bfb238a",
+      "source_checksum": "sha256:efc1c0e02047f0fba0cd1d1156a0c6e64aec20bd4b8a8dc08f06f386fb5124f4",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-7-20260416",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "1be785fc-c109-4f45-829e-ba5e77472ac5",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7-20260416",
+              "field": "input_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "output": {
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7-20260416",
+              "field": "output_cost_per_token",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_hit": {
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7-20260416",
+              "field": "cache_read_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            },
+            "cache_write": {
+              "source": "litellm",
+              "provider": "anthropic",
+              "model": "claude-opus-4-7-20260416",
+              "field": "cache_creation_input_token_cost",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "1be785fc-c109-4f45-829e-ba5e77472ac5",
+      "source_checksum": "sha256:6cdc5141f09caf772331265e968e43582a3f281f1b97656f55fdb71ad6123113",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-4-8",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "id": "fa471d1e-26ff-4034-9355-2b9507ccfe70",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-8",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-8",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-8",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-4-8",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Opus 4.8",
+          "release_date": "2026-05-28",
+          "last_updated": "2026-05-28"
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "fa471d1e-26ff-4034-9355-2b9507ccfe70",
+      "source_checksum": "sha256:4f57992912687c22d9ebe1193452cf08306aa9910b40a077615fbe9e10fde79d",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "id": "632c55e0-43a6-4418-8749-122d2381bc7e",
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "5",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "25",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.5",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "extensions": {
+        "price_type": "standard_api",
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "10"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Opus 5",
+          "canonical_model_id": "anthropic/claude-opus-5",
+          "release_date": "2026-07-24",
+          "last_updated": "2026-07-24"
+        }
+      },
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "6.25",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "10"
+          }
+        }
+      ],
+      "source_kind": "official",
+      "source_catalog_id": "632c55e0-43a6-4418-8749-122d2381bc7e",
+      "source_checksum": "sha256:3703bc9ef31b99d229ef2a64854426a8d3aa6543c804490310fbdcb76b74cff4",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-5-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "id": "add48dbf-7e7d-4513-b572-5b37612635d6",
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "4",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "20",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "5",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "8"
+          }
+        }
+      ],
+      "extensions": {
+        "price_type": "standard_api",
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "8"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Opus 5.5",
+          "canonical_model_id": "anthropic/claude-opus-5-5",
+          "release_date": "2026-09-22",
+          "last_updated": "2026-09-22"
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "add48dbf-7e7d-4513-b572-5b37612635d6",
+      "source_checksum": "sha256:74a05edd8164846fdc762842d1457453043d5fa5989123ed6dc1bb911ae98416",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-opus-5-6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "4",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "20",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "5",
+      "id": "b0796c29-afc6-4331-b4be-bd2e6d64f7ae",
+      "effective_from": "2026-12-22T02:43:45.098Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "8"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-12-22T02:43:45.098Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-opus-5-6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "8"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Opus 5.6",
+          "canonical_model_id": "anthropic/claude-opus-5-6",
+          "release_date": "2026-12-21",
+          "last_updated": "2026-12-21"
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "b0796c29-afc6-4331-b4be-bd2e6d64f7ae",
+      "source_checksum": "sha256:a61e1d424bc48fc809a52510dc6b3d72973f2849e3ac7d9508290bb8b1c10f6c",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-4-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "15",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.75",
+      "id": "fef4b775-90ae-4978-9a5a-a93c3d294ecd",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "6"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "6"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "fef4b775-90ae-4978-9a5a-a93c3d294ecd",
+      "source_checksum": "sha256:5c037caa4b6d86dbb199ff8a0bf79dfab77f120b155fd394a6a0a2d7eae67ef3",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-4-5-20250929",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "15",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.75",
+      "id": "2ec6c3d1-81b6-4852-930e-b01f838129d7",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "6"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5-20250929",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5-20250929",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5-20250929",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-5-20250929",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "6"
+              }
+            }
+          ]
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "2ec6c3d1-81b6-4852-930e-b01f838129d7",
+      "source_checksum": "sha256:ba8629ab25012ca017c8daeb460d4e8d96ad864abfcc1047f010977be8ce297b",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-4-6",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "3",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "15",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.3",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "3.75",
+      "id": "0d4c4791-00b9-4c77-a3f7-e786f7d457ed",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "6"
+          }
+        }
+      ],
+      "extensions": {
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-4-6",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "6"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Sonnet 4.6",
+          "release_date": "2026-02-17",
+          "last_updated": "2026-03-13"
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "0d4c4791-00b9-4c77-a3f7-e786f7d457ed",
+      "source_checksum": "sha256:5953b09cc1f088f62bfdc94cec55141477af37d34b8252a669b39698b52c3d2d",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "id": "e4ab54b4-dbfa-44bc-8667-f99c85f083ec",
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.2",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "extensions": {
+        "price_type": "standard_api",
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "4"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Sonnet 5",
+          "release_date": "2026-06-29",
+          "last_updated": "2026-06-30"
+        }
+      },
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "4"
+          }
+        }
+      ],
+      "source_kind": "official",
+      "source_catalog_id": "e4ab54b4-dbfa-44bc-8667-f99c85f083ec",
+      "source_checksum": "sha256:fc22cfe4626febd8ba02317a23399dc0b28ab1d71c55f63fe00c076196f5c82b",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-5-5",
+      "currency_code": "USD",
+      "effective_to": null,
+      "timezone": "UTC",
+      "weekday_mask": 127,
+      "local_time_start": null,
+      "local_time_end": null,
+      "priority": 0,
+      "enabled": true,
+      "id": "818291fd-8441-4fc3-92a6-4d8f88809158",
+      "input_token_unit_size": 1000000,
+      "input_token_unit_price": "2",
+      "output_token_unit_size": 1000000,
+      "output_token_unit_price": "10",
+      "cache_hit_token_unit_size": 1000000,
+      "cache_hit_token_unit_price": "0.1",
+      "cache_write_token_unit_size": 1000000,
+      "cache_write_token_unit_price": "2.5",
+      "effective_from": "2026-10-31T02:01:38.612Z",
+      "rules": [
+        {
+          "when": {
+            "cache_write_ttl_seconds": 3600
+          },
+          "overrides": {
+            "cache_write_token_unit_price": "4"
+          }
+        }
+      ],
+      "extensions": {
+        "price_type": "standard_api",
+        "source": "community_pricing",
+        "price_sync": {
+          "synced_at": "2026-10-31T02:01:38.612Z",
+          "meters": {
+            "input": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-5",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json"
+            },
+            "output": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-5",
+              "field": "cost.output",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_hit": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-5",
+              "field": "cost.cache_read",
+              "url": "https://models.dev/api.json"
+            },
+            "cache_write": {
+              "source": "models.dev",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-5",
+              "field": "cost.cache_write",
+              "url": "https://models.dev/api.json"
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "cache_write_ttl_seconds": 3600
+              },
+              "overrides": {
+                "cache_write_token_unit_price": "4"
+              }
+            }
+          ]
+        },
+        "upstream_model": {
+          "name": "Claude Sonnet 5.5",
+          "canonical_model_id": "anthropic/claude-sonnet-5-5",
+          "release_date": "2026-09-28",
+          "last_updated": "2026-09-28"
+        }
+      },
+      "source_kind": "official",
+      "source_catalog_id": "818291fd-8441-4fc3-92a6-4d8f88809158",
+      "source_checksum": "sha256:f1a102e65373b51504ba98a44218d112acb7c86dcf640f277f2784df47e3d33b",
+      "source_version": "2026-12-28.2"
+    },
+    {
+      "provider_code": "anthropic",
+      "upstream_model_id": "claude-sonnet-5-6",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -936,54 +1484,48 @@
       "cache_hit_token_unit_price": "0.1",
       "cache_write_token_unit_size": 1000000,
       "cache_write_token_unit_price": "2.5",
-      "id": "a243c9b8-9b9d-49a7-8262-91505cc9b725",
-      "effective_from": "2026-11-29T03:47:58.323Z",
+      "id": "e7e2b4d5-18b2-4d41-ad45-351eec235828",
+      "effective_from": "2026-12-22T02:43:45.098Z",
       "rules": [
         {
           "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 272000
-            }
+            "cache_write_ttl_seconds": 3600
           },
           "overrides": {
-            "input_token_unit_price": "4",
-            "output_token_unit_price": "15",
-            "cache_hit_token_unit_price": "0.2",
-            "cache_write_token_unit_price": "5"
+            "cache_write_token_unit_price": "4"
           }
         }
       ],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-11-29T03:47:58.323Z",
+          "synced_at": "2026-12-22T02:43:45.098Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.2-sol",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-6",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.2-sol",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-6",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.2-sol",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-6",
               "field": "cost.cache_read",
               "url": "https://models.dev/api.json"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "gpt-6.2-sol",
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-6",
               "field": "cost.cache_write",
               "url": "https://models.dev/api.json"
             }
@@ -991,29 +1533,29 @@
           "rules": [
             {
               "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 272000
-                }
+                "cache_write_ttl_seconds": 3600
               },
               "overrides": {
-                "input_token_unit_price": "4",
-                "output_token_unit_price": "15",
-                "cache_hit_token_unit_price": "0.2",
-                "cache_write_token_unit_price": "5"
+                "cache_write_token_unit_price": "4"
               }
             }
           ]
+        },
+        "upstream_model": {
+          "name": "Claude Sonnet 5.6",
+          "canonical_model_id": "anthropic/claude-sonnet-5-6",
+          "release_date": "2026-12-21",
+          "last_updated": "2026-12-21"
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "a243c9b8-9b9d-49a7-8262-91505cc9b725",
-      "source_checksum": "sha256:d9386d8222a14a7a12fe6f3af407ddcd6e436703482f8c51513f5467d093ae13",
-      "source_version": "2026-12-28.1"
+      "source_catalog_id": "e7e2b4d5-18b2-4d41-ad45-351eec235828",
+      "source_checksum": "sha256:8fc17935f1780b037e9a5a27a2daea22954e0b8c0368f162d2387ba3b9d88157",
+      "source_version": "2026-12-28.2"
     },
     {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "minimax-m2.7",
+      "provider_code": "cohere",
+      "upstream_model_id": "c4ai-aya-expanse-32b",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1023,183 +1565,69 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.3",
+      "input_token_unit_price": "0.5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.2",
+      "output_token_unit_price": "1.5",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.06",
+      "cache_hit_token_unit_price": "0.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.375",
-      "id": "a28c5acd-a786-429c-80b6-03cb66099af7",
-      "effective_from": "2026-10-31T02:01:38.612Z",
+      "cache_write_token_unit_price": "0.5",
+      "id": "0586dd50-8c9a-45c8-a80a-5308c4ec2a6b",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "minimax-m2.7",
+              "provider": "cohere",
+              "model": "c4ai-aya-expanse-32b",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "minimax-m2.7",
+              "provider": "cohere",
+              "model": "c4ai-aya-expanse-32b",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "minimax-m2.7",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "provider": "cohere",
+              "model": "c4ai-aya-expanse-32b",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "minimax-m2.7",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "provider": "cohere",
+              "model": "c4ai-aya-expanse-32b",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             }
           },
           "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "a28c5acd-a786-429c-80b6-03cb66099af7",
-      "source_checksum": "sha256:969480a8012aaa56cd6dc3687f752c20dce613c0f5a0295d622b4cf07dad82e1",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "qwen3.5-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.0282",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.282",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.00282",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.03525",
-      "id": "196a8de9-bf5f-45f8-9d4e-5279f34a12ec",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 128000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.1126",
-            "output_token_unit_price": "1.126",
-            "cache_hit_token_unit_price": "0.01126",
-            "cache_write_token_unit_price": "0.14075"
-          }
         },
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 256000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.169",
-            "output_token_unit_price": "1.69",
-            "cache_hit_token_unit_price": "0.0169",
-            "cache_write_token_unit_price": "0.21125"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.5-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.5-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.5-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.5-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 128000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.1126",
-                "output_token_unit_price": "1.126",
-                "cache_hit_token_unit_price": "0.01126",
-                "cache_write_token_unit_price": "0.14075"
-              }
-            },
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 256000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.169",
-                "output_token_unit_price": "1.69",
-                "cache_hit_token_unit_price": "0.0169",
-                "cache_write_token_unit_price": "0.21125"
-              }
-            }
-          ]
+        "upstream_model": {
+          "name": "Aya Expanse 32B",
+          "canonical_model_id": "cohere/c4ai-aya-expanse-32b",
+          "release_date": "2024-10-24",
+          "last_updated": "2024-10-24"
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "196a8de9-bf5f-45f8-9d4e-5279f34a12ec",
-      "source_checksum": "sha256:5c8bb6b80cf1d9ee31e2ca70394146476eba9461adc253f4d0b23afda6608e2e",
-      "source_version": "2026-12-28.1"
+      "source_catalog_id": "0586dd50-8c9a-45c8-a80a-5308c4ec2a6b",
+      "source_checksum": "sha256:c3840dcb3cd72ffb652f8526fbf00c8a0eff41f6c0c4656953eb95b3015c64bd",
+      "source_version": "2026-12-28.2"
     },
     {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "qwen3.5-plus",
+      "provider_code": "cohere",
+      "upstream_model_id": "command-a-03-2025",
       "currency_code": "USD",
       "effective_to": null,
       "timezone": "UTC",
@@ -1209,647 +1637,65 @@
       "priority": 0,
       "enabled": true,
       "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.1096",
+      "input_token_unit_price": "2.5",
       "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.6576",
+      "output_token_unit_price": "10",
       "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.01096",
+      "cache_hit_token_unit_price": "2.5",
       "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.137",
-      "id": "5f0e3f62-7df3-4683-a44d-d6b0b8c35239",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 128000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.274",
-            "output_token_unit_price": "1.644",
-            "cache_hit_token_unit_price": "0.0274",
-            "cache_write_token_unit_price": "0.3425"
-          }
-        },
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 256000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.548",
-            "output_token_unit_price": "3.288",
-            "cache_hit_token_unit_price": "0.0548",
-            "cache_write_token_unit_price": "0.685"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.5-plus",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.5-plus",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.5-plus",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.5-plus",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 128000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.274",
-                "output_token_unit_price": "1.644",
-                "cache_hit_token_unit_price": "0.0274",
-                "cache_write_token_unit_price": "0.3425"
-              }
-            },
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 256000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.548",
-                "output_token_unit_price": "3.288",
-                "cache_hit_token_unit_price": "0.0548",
-                "cache_write_token_unit_price": "0.685"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "5f0e3f62-7df3-4683-a44d-d6b0b8c35239",
-      "source_checksum": "sha256:3494dde85eba66c68f589a0aa5d2a63cd4ee546c4b72d671ec0dfe090f9eafee",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "qwen3.6-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.169",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.014",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0169",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.21125",
-      "id": "1ca89c23-604b-4076-9cdd-ba18e7787111",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 256000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.676",
-            "output_token_unit_price": "4.056",
-            "cache_hit_token_unit_price": "0.0676",
-            "cache_write_token_unit_price": "0.845"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.6-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.6-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.6-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.6-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 256000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.676",
-                "output_token_unit_price": "4.056",
-                "cache_hit_token_unit_price": "0.0676",
-                "cache_write_token_unit_price": "0.845"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "1ca89c23-604b-4076-9cdd-ba18e7787111",
-      "source_checksum": "sha256:7019194160ad6e68a762505fa4b299e7528fb3192a8103055d629839910b3261",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "qwen3.6-max-preview",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.268",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "7.608",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.1268",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "1.585",
-      "id": "b7229d3b-295c-4a91-9686-da381dba34e7",
-      "effective_from": "2026-12-01T07:00:33.651Z",
+      "cache_write_token_unit_price": "2.5",
+      "id": "3e812f31-8f27-4d02-9e90-11d3665eb7ac",
+      "effective_from": "2026-12-04T05:17:38.755Z",
       "rules": [],
       "extensions": {
         "source": "community_pricing",
         "price_sync": {
-          "synced_at": "2026-12-01T07:00:33.651Z",
-          "meters": {
-            "input": {
-              "source": "litellm",
-              "provider": "aihubmix",
-              "model": "qwen3.6-max-preview",
-              "field": "input_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "output": {
-              "source": "litellm",
-              "provider": "aihubmix",
-              "model": "qwen3.6-max-preview",
-              "field": "output_cost_per_token",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_hit": {
-              "source": "litellm",
-              "provider": "aihubmix",
-              "model": "qwen3.6-max-preview",
-              "field": "cache_read_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            },
-            "cache_write": {
-              "source": "litellm",
-              "provider": "aihubmix",
-              "model": "qwen3.6-max-preview",
-              "field": "cache_creation_input_token_cost",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "b7229d3b-295c-4a91-9686-da381dba34e7",
-      "source_checksum": "sha256:0c0dbbad0b7aaab8a3489745353c2674c1110188f6207bf67b6117eceab1e3c6",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "qwen3.6-plus",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.282",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.692",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0282",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.3525",
-      "id": "ff5f7b35-6e40-4fd6-b1e5-e6154a33c1e0",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 256000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "1.128",
-            "output_token_unit_price": "6.768",
-            "cache_hit_token_unit_price": "0.1128",
-            "cache_write_token_unit_price": "1.41"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
+          "synced_at": "2026-12-04T05:17:38.755Z",
           "meters": {
             "input": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.6-plus",
+              "provider": "cohere",
+              "model": "command-a-03-2025",
               "field": "cost.input",
               "url": "https://models.dev/api.json"
             },
             "output": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.6-plus",
+              "provider": "cohere",
+              "model": "command-a-03-2025",
               "field": "cost.output",
               "url": "https://models.dev/api.json"
             },
             "cache_hit": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.6-plus",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
+              "provider": "cohere",
+              "model": "command-a-03-2025",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             },
             "cache_write": {
               "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.6-plus",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
+              "provider": "cohere",
+              "model": "command-a-03-2025",
+              "field": "cost.input",
+              "url": "https://models.dev/api.json",
+              "fallback_from": "input"
             }
           },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 256000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "1.128",
-                "output_token_unit_price": "6.768",
-                "cache_hit_token_unit_price": "0.1128",
-                "cache_write_token_unit_price": "1.41"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "ff5f7b35-6e40-4fd6-b1e5-e6154a33c1e0",
-      "source_checksum": "sha256:d9f95b18742c879deb1ebbe43914ba12879f77dc0367bd2c10eddb205570d864",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "qwen3.7-flash",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.0282",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "0.1128",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.00564",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.03525",
-      "id": "8ff1b2bd-9eb5-425d-ac3f-425f93355908",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 32000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.0845",
-            "output_token_unit_price": "0.338",
-            "cache_hit_token_unit_price": "0.0169",
-            "cache_write_token_unit_price": "0.105625"
-          }
+          "rules": []
         },
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 256000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.169",
-            "output_token_unit_price": "0.676",
-            "cache_hit_token_unit_price": "0.0338",
-            "cache_write_token_unit_price": "0.21125"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-flash",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-flash",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-flash",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-flash",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 32000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.0845",
-                "output_token_unit_price": "0.338",
-                "cache_hit_token_unit_price": "0.0169",
-                "cache_write_token_unit_price": "0.105625"
-              }
-            },
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 256000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.169",
-                "output_token_unit_price": "0.676",
-                "cache_hit_token_unit_price": "0.0338",
-                "cache_write_token_unit_price": "0.21125"
-              }
-            }
-          ]
+        "upstream_model": {
+          "name": "Command A",
+          "canonical_model_id": "cohere/command-a-03-2025",
+          "release_date": "2025-03-13",
+          "last_updated": "2025-03-13"
         }
       },
       "source_kind": "official",
-      "source_catalog_id": "8ff1b2bd-9eb5-425d-ac3f-425f93355908",
-      "source_checksum": "sha256:84ca5d4963ac3fb8df6d650136acb1b6d272794aac9bf6c436df6159ba6d22f9",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "qwen3.7-max",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "1.69",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "5.07",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.169",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "2.1125",
-      "id": "b93686c1-a7ab-46f6-b412-7cceb7553447",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-max",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-max",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-max",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-max",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": []
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "b93686c1-a7ab-46f6-b412-7cceb7553447",
-      "source_checksum": "sha256:fa482090e163ec63676312d77054fb1d324281c5863492d0c1436126bf21b6e9",
-      "source_version": "2026-12-28.1"
-    },
-    {
-      "provider_code": "aihubmix",
-      "upstream_model_id": "qwen3.7-plus",
-      "currency_code": "USD",
-      "effective_to": null,
-      "timezone": "UTC",
-      "weekday_mask": 127,
-      "local_time_start": null,
-      "local_time_end": null,
-      "priority": 0,
-      "enabled": true,
-      "input_token_unit_size": 1000000,
-      "input_token_unit_price": "0.282",
-      "output_token_unit_size": 1000000,
-      "output_token_unit_price": "1.128",
-      "cache_hit_token_unit_size": 1000000,
-      "cache_hit_token_unit_price": "0.0564",
-      "cache_write_token_unit_size": 1000000,
-      "cache_write_token_unit_price": "0.3525",
-      "id": "464516fd-8a56-4790-8961-fbc4230ace50",
-      "effective_from": "2026-10-31T02:01:38.612Z",
-      "rules": [
-        {
-          "when": {
-            "input_tokens": {
-              "operator": "gt",
-              "value": 256000
-            }
-          },
-          "overrides": {
-            "input_token_unit_price": "0.845",
-            "output_token_unit_price": "3.38",
-            "cache_hit_token_unit_price": "0.169",
-            "cache_write_token_unit_price": "1.05625"
-          }
-        }
-      ],
-      "extensions": {
-        "source": "community_pricing",
-        "price_sync": {
-          "synced_at": "2026-10-31T02:01:38.612Z",
-          "meters": {
-            "input": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-plus",
-              "field": "cost.input",
-              "url": "https://models.dev/api.json"
-            },
-            "output": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-plus",
-              "field": "cost.output",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_hit": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-plus",
-              "field": "cost.cache_read",
-              "url": "https://models.dev/api.json"
-            },
-            "cache_write": {
-              "source": "models.dev",
-              "provider": "aihubmix",
-              "model": "qwen3.7-plus",
-              "field": "cost.cache_write",
-              "url": "https://models.dev/api.json"
-            }
-          },
-          "rules": [
-            {
-              "when": {
-                "input_tokens": {
-                  "operator": "gt",
-                  "value": 256000
-                }
-              },
-              "overrides": {
-                "input_token_unit_price": "0.845",
-                "output_token_unit_price": "3.38",
-                "cache_hit_token_unit_price": "0.169",
-                "cache_write_token_unit_price": "1.05625"
-              }
-            }
-          ]
-        }
-      },
-      "source_kind": "official",
-      "source_catalog_id": "464516fd-8a56-4790-8961-fbc4230ace50",
-      "source_checksum": "sha256:ba016b56d5fecc9ae0ad2d7b4fe492bc636d3feebdad38a51381042bf717c3d3",
-      "source_version": "2026-12-28.1"
+      "source_catalog_id": "3e812f31-8f27-4d02-9e90-11d3665eb7ac",
+      "source_checksum": "sha256:84721c7a92c452445f27f86d0e28b08718e0e2520eec7fda4b30f1497f49aaf3",
+      "source_version": "2026-12-28.2"
     }
   ]
 }

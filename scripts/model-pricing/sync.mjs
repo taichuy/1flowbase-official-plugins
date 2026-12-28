@@ -83,15 +83,18 @@ function providerMapping(code) {
   return Object.hasOwn(PROVIDERS, code) ? PROVIDERS[code] : null;
 }
 
+export function isFirstPartyModel(code, id) {
+  const mapping = providerMapping(code);
+  return Boolean(mapping && id && (!mapping.modelPattern || mapping.modelPattern.test(id)));
+}
+
 // Discover native models from curated first-party AI model release vendors only.
 export function discoverUpstreamModels(modelsDev, liteLlm) {
   const models = new Map();
   const byModelsDev = new Map(Object.entries(PROVIDERS).map(([code, p]) => [p.modelsDev, code]));
   const byLiteLlm = new Map(Object.entries(PROVIDERS).map(([code, p]) => [p.liteLlm, code]));
   const add = (provider_code, upstream_model_id) => {
-    if (!provider_code || !upstream_model_id) return;
-    const mapping = providerMapping(provider_code);
-    if (!mapping || (mapping.modelPattern && !mapping.modelPattern.test(upstream_model_id))) return;
+    if (!isFirstPartyModel(provider_code, upstream_model_id)) return;
     const source = { provider_code, upstream_model_id };
     models.set(JSON.stringify([provider_code, upstream_model_id]), source);
   };
@@ -358,8 +361,12 @@ export function syncModelPricing({ repoRoot, modelsDev, liteLlm, now = new Date(
     const target = previous?.file ?? path.join(root, `@${source.provider_code}`, component(source.upstream_model_id), 'pricing.json');
     pending.push({ file: target, source: updated, model: label(source), added: !old, pricesChanged, metadataChanged });
   }
-  // Preserve all pre-existing historical files untouched rather than unlinking out-of-scope or retired entries.
+  // Only the vendor policy can retire a source, never a temporary upstream omission.
   for (const [key, entry] of existing) {
+    if (!isFirstPartyModel(entry.source.provider_code, entry.source.upstream_model_id)) {
+      removed.push({ file: entry.file, model: label(entry.source) });
+      continue;
+    }
     if (candidates.has(key)) continue;
     skipped.push({ model: label(entry.source), reason: 'local-only' });
   }

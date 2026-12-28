@@ -15,7 +15,7 @@
 的同一原生供应商补充。转换脚本仅使用 Node.js 标准库，不安装 SDK 或网关。
 上游 MIT 声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-仅发现 `scripts/model-pricing/sync.mjs` 中 `PROVIDERS` 定义的 14 家原厂模型，按同一厂商合并两份上游快照，不从中转商借价。保留上游消失的历史文件、禁用项和显式 `extensions.price_sync: false` 的配置。
+仅发现 `scripts/model-pricing/sync.mjs` 中 `PROVIDERS` 定义的 14 家原厂模型，按同一厂商合并两份上游快照，不从中转商借价。同步时清理非白名单厂家及原厂代售的其他模型族，并重建分页。白名单范围内保留上游消失的历史文件、禁用项和显式 `extensions.price_sync: false` 的配置。
 
 `_maintenance/upstream-models.json` 记录全部发现项、可得的 `upstream_model` 信息、原始报价以及同步状态和不可用原因。可用配置的 `extensions.upstream_model` 保存 Models.dev 提供的名称、规范模型 ID、发布日期和更新日期，不将版本名当作 API 调用名。仅元数据变化时发布新 UUID，保持价格生效时间；`metadata_updated` 与 `prices_updated` 分开统计，可重叠。输入、输出缺失或价格无效时不伪造报价；两源都未声明的缓存项沿用输入价，明确的零价保留。
 

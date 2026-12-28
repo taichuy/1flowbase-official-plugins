@@ -68,7 +68,7 @@ No SDK or gateway dependency is installed; the converter uses Node.js built-ins.
 Upstream MIT notices are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Only the 14 first-party vendors in `PROVIDERS` are discovered. Never borrow relay prices.
-Historical files, disabled entries and explicit opt-outs (`extensions.price_sync: false`) are retained.
+Sync removes out-of-scope vendors and hosted models from sources and generated pages. Within the allowlist, historical files, disabled entries and explicit opt-outs (`extensions.price_sync: false`) are retained.
 `_maintenance/upstream-models.json` tracks discovered identities, raw quotes, status and reasons.
 Where available, Models.dev name, canonical ID, release and update dates are recorded in
 `upstream_model` and published as `extensions.upstream_model`, not as new API aliases.

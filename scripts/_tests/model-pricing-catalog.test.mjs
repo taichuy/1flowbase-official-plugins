@@ -1,3 +1,4 @@
+import { PROVIDERS, isFirstPartyModel } from '../model-pricing/sync.mjs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -49,7 +50,7 @@ test('builds an Ed25519 signature over canonical rule bytes', () => {
   );
 });
 
-test('publishes unique standard configurations and the explicit zero fallback', () => {
+test('publishes unique configurations only for the 14 first-party vendors and their model families', () => {
   const rules = discoverModelPricingRules(path.resolve(import.meta.dirname, '../..'));
   assert.ok(rules.length > 0);
   assert.equal(new Set(rules.map(r => JSON.stringify([r.provider_code,r.upstream_model_id]))).size, rules.length);
@@ -61,8 +62,11 @@ test('publishes unique standard configurations and the explicit zero fallback', 
       assert.ok(published.has(JSON.stringify([model.provider_code, model.upstream_model_id])), `missing synchronized model ${model.model}`);
     }
   }
-  const zero = rules.find(r => r.provider_code === 'zero');
-  for (const meter of ['input','output','cache_hit','cache_write']) assert.equal(zero[`${meter}_token_unit_price`], '0');
+  assert.equal(Object.keys(PROVIDERS).length, 14);
+  assert.deepEqual(new Set(rules.map(r => r.provider_code)), new Set(Object.keys(PROVIDERS)));
+  for (const rule of rules) {
+    assert.ok(isFirstPartyModel(rule.provider_code, rule.upstream_model_id), `${rule.provider_code}/${rule.upstream_model_id}`);
+  }
 });
 
 test('default publication batches contain at most twenty models without losing identities', () => {
