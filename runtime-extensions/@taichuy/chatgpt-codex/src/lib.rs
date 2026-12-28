@@ -467,6 +467,13 @@ pub enum ProviderWireOperation {
     Compact,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProviderClientTransport {
+    Http,
+    Websocket,
+}
+
 #[derive(Debug, Clone, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 pub struct ProviderInvocationInput {
@@ -507,6 +514,10 @@ pub struct ProviderInvocationInput {
     pub client_protocol_envelope: Option<ProtocolContextEnvelope>,
     #[serde(default)]
     pub native_transport: Option<ProviderNativeTransport>,
+    // Ingress carrier is host evidence, not an override of the configured
+    // subscription transport. Native output is currently read over HTTP SSE.
+    #[serde(default)]
+    pub client_transport: Option<ProviderClientTransport>,
 }
 
 impl ProviderInvocationInput {
@@ -4535,6 +4546,24 @@ mod tests {
         assert!(!metadata.to_string().contains("raw-canary"));
         assert!(!metadata.to_string().contains("must-not-leak"));
         assert!(metadata.to_string().len() <= 512);
+    }
+
+    #[test]
+    fn current_host_transport_evidence_is_typed_not_forwarded_to_the_model() {
+        for carrier in ["http", "websocket", "invalid"] {
+            let input = serde_json::from_value::<ProviderInvocationInput>(json!({
+                "contract_version":"1flowbase.provider/v2", "provider_instance_id":"fixture",
+                "provider_code":"chatgpt-codex", "protocol":"openai_responses", "model":"test",
+                "client_transport":carrier
+            }));
+            if carrier == "invalid" {
+                assert!(input.is_err());
+            } else {
+                let input = input.unwrap();
+                assert!(input.client_transport.is_some());
+                assert!(build_openai_generate_request(&input).unwrap().body.get("client_transport").is_none());
+            }
+        }
     }
 
     #[test]
