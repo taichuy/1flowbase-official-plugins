@@ -3,14 +3,6 @@
   "provider_code": "deepseek",
   "upstream_model_id": "deepseek-v4-pro",
   "currency_code": "USD",
-  "id": "8987964e-b290-4303-adc3-aad44c92aa26",
-  "input_token_unit_size": 1000000,
-  "input_token_unit_price": "0.66",
-  "output_token_unit_size": 1000000,
-  "output_token_unit_price": "1.98",
-  "cache_hit_token_unit_size": 1000000,
-  "cache_hit_token_unit_price": "0.022",
-  "effective_from": "2026-10-14T04:54:44.855Z",
   "effective_to": null,
   "timezone": "UTC",
   "weekday_mask": 127,
@@ -18,32 +10,40 @@
   "local_time_end": null,
   "priority": 0,
   "enabled": true,
+  "id": "58f6dcac-312d-4029-a00e-90d3f656efaf",
+  "input_token_unit_size": 1000000,
+  "input_token_unit_price": "0.66",
+  "output_token_unit_size": 1000000,
+  "output_token_unit_price": "1.98",
+  "cache_hit_token_unit_size": 1000000,
+  "cache_hit_token_unit_price": "0.022",
+  "effective_from": "2026-12-28T07:52:37.396Z",
   "extensions": {
     "price_type": "standard_api",
     "source": "community_pricing",
     "price_sync": {
-      "synced_at": "2026-10-14T04:54:44.855Z",
+      "synced_at": "2026-12-28T07:52:37.396Z",
       "meters": {
         "input": {
-          "source": "models.dev",
+          "source": "litellm",
           "provider": "deepseek",
           "model": "deepseek-v4-pro",
-          "field": "cost.input",
-          "url": "https://models.dev/api.json"
+          "field": "off_peak_pricing.input_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
         },
         "output": {
-          "source": "models.dev",
+          "source": "litellm",
           "provider": "deepseek",
           "model": "deepseek-v4-pro",
-          "field": "cost.output",
-          "url": "https://models.dev/api.json"
+          "field": "off_peak_pricing.output_cost_per_token",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
         },
         "cache_hit": {
-          "source": "models.dev",
+          "source": "litellm",
           "provider": "deepseek",
           "model": "deepseek-v4-pro",
-          "field": "cost.cache_read",
-          "url": "https://models.dev/api.json"
+          "field": "off_peak_pricing.cache_read_input_token_cost",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
         },
         "cache_write": {
           "source": "litellm",
@@ -52,7 +52,119 @@
           "field": "cache_creation_input_token_cost",
           "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
         }
-      }
+      },
+      "rules": [
+        {
+          "when": {
+            "timezone": "UTC",
+            "weekday_mask": 31,
+            "local_time_start": "01:00:00",
+            "local_time_end": "04:00:00"
+          },
+          "overrides": {
+            "input_token_unit_price": "1.32",
+            "output_token_unit_price": "3.96",
+            "cache_hit_token_unit_price": "0.044"
+          }
+        },
+        {
+          "when": {
+            "timezone": "UTC",
+            "weekday_mask": 31,
+            "local_time_start": "06:00:00",
+            "local_time_end": "10:00:00"
+          },
+          "overrides": {
+            "input_token_unit_price": "1.32",
+            "output_token_unit_price": "3.96",
+            "cache_hit_token_unit_price": "0.044"
+          }
+        },
+        {
+          "when": {
+            "effective_from": "2027-01-01T00:00:00Z",
+            "effective_to": "2027-01-04T00:00:00Z"
+          },
+          "overrides": {
+            "input_token_unit_price": "0.66",
+            "output_token_unit_price": "1.98",
+            "cache_hit_token_unit_price": "0.022"
+          }
+        },
+        {
+          "when": {
+            "effective_from": "2027-02-05T00:00:00Z",
+            "effective_to": "2027-02-14T00:00:00Z"
+          },
+          "overrides": {
+            "input_token_unit_price": "0.66",
+            "output_token_unit_price": "1.98",
+            "cache_hit_token_unit_price": "0.022"
+          }
+        },
+        {
+          "when": {
+            "effective_from": "2027-04-03T00:00:00Z",
+            "effective_to": "2027-04-06T00:00:00Z"
+          },
+          "overrides": {
+            "input_token_unit_price": "0.66",
+            "output_token_unit_price": "1.98",
+            "cache_hit_token_unit_price": "0.022"
+          }
+        },
+        {
+          "when": {
+            "effective_from": "2027-05-01T00:00:00Z",
+            "effective_to": "2027-05-06T00:00:00Z"
+          },
+          "overrides": {
+            "input_token_unit_price": "0.66",
+            "output_token_unit_price": "1.98",
+            "cache_hit_token_unit_price": "0.022"
+          }
+        },
+        {
+          "when": {
+            "effective_from": "2027-06-09T00:00:00Z",
+            "effective_to": "2027-06-10T00:00:00Z"
+          },
+          "overrides": {
+            "input_token_unit_price": "0.66",
+            "output_token_unit_price": "1.98",
+            "cache_hit_token_unit_price": "0.022"
+          }
+        },
+        {
+          "when": {
+            "effective_from": "2027-09-15T00:00:00Z",
+            "effective_to": "2027-09-16T00:00:00Z"
+          },
+          "overrides": {
+            "input_token_unit_price": "0.66",
+            "output_token_unit_price": "1.98",
+            "cache_hit_token_unit_price": "0.022"
+          }
+        },
+        {
+          "when": {
+            "effective_from": "2027-10-01T00:00:00Z",
+            "effective_to": "2027-10-08T00:00:00Z"
+          },
+          "overrides": {
+            "input_token_unit_price": "0.66",
+            "output_token_unit_price": "1.98",
+            "cache_hit_token_unit_price": "0.022"
+          }
+        }
+      ],
+      "off_peak": true
+    },
+    "upstream_model": {
+      "name": "DeepSeek V4 Pro",
+      "canonical_model_id": "deepseek/deepseek-v4-pro-0813",
+      "release_date": "2026-08-13",
+      "last_updated": "2026-08-22"
     }
   },
   "cache_write_token_unit_size": 1000000,
@@ -68,8 +180,7 @@
       "overrides": {
         "input_token_unit_price": "1.32",
         "output_token_unit_price": "3.96",
-        "cache_hit_token_unit_price": "0.044",
-        "cache_write_token_unit_price": "1.32"
+        "cache_hit_token_unit_price": "0.044"
       }
     },
     {
@@ -82,8 +193,84 @@
       "overrides": {
         "input_token_unit_price": "1.32",
         "output_token_unit_price": "3.96",
-        "cache_hit_token_unit_price": "0.044",
-        "cache_write_token_unit_price": "1.32"
+        "cache_hit_token_unit_price": "0.044"
+      }
+    },
+    {
+      "when": {
+        "effective_from": "2027-01-01T00:00:00Z",
+        "effective_to": "2027-01-04T00:00:00Z"
+      },
+      "overrides": {
+        "input_token_unit_price": "0.66",
+        "output_token_unit_price": "1.98",
+        "cache_hit_token_unit_price": "0.022"
+      }
+    },
+    {
+      "when": {
+        "effective_from": "2027-02-05T00:00:00Z",
+        "effective_to": "2027-02-14T00:00:00Z"
+      },
+      "overrides": {
+        "input_token_unit_price": "0.66",
+        "output_token_unit_price": "1.98",
+        "cache_hit_token_unit_price": "0.022"
+      }
+    },
+    {
+      "when": {
+        "effective_from": "2027-04-03T00:00:00Z",
+        "effective_to": "2027-04-06T00:00:00Z"
+      },
+      "overrides": {
+        "input_token_unit_price": "0.66",
+        "output_token_unit_price": "1.98",
+        "cache_hit_token_unit_price": "0.022"
+      }
+    },
+    {
+      "when": {
+        "effective_from": "2027-05-01T00:00:00Z",
+        "effective_to": "2027-05-06T00:00:00Z"
+      },
+      "overrides": {
+        "input_token_unit_price": "0.66",
+        "output_token_unit_price": "1.98",
+        "cache_hit_token_unit_price": "0.022"
+      }
+    },
+    {
+      "when": {
+        "effective_from": "2027-06-09T00:00:00Z",
+        "effective_to": "2027-06-10T00:00:00Z"
+      },
+      "overrides": {
+        "input_token_unit_price": "0.66",
+        "output_token_unit_price": "1.98",
+        "cache_hit_token_unit_price": "0.022"
+      }
+    },
+    {
+      "when": {
+        "effective_from": "2027-09-15T00:00:00Z",
+        "effective_to": "2027-09-16T00:00:00Z"
+      },
+      "overrides": {
+        "input_token_unit_price": "0.66",
+        "output_token_unit_price": "1.98",
+        "cache_hit_token_unit_price": "0.022"
+      }
+    },
+    {
+      "when": {
+        "effective_from": "2027-10-01T00:00:00Z",
+        "effective_to": "2027-10-08T00:00:00Z"
+      },
+      "overrides": {
+        "input_token_unit_price": "0.66",
+        "output_token_unit_price": "1.98",
+        "cache_hit_token_unit_price": "0.022"
       }
     }
   ]
