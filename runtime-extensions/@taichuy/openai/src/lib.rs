@@ -1260,7 +1260,11 @@ fn resolve_responses_node_transport(
     config: &ProviderConfig,
     input: &ProviderInvocationInput,
 ) -> Result<OpenAiTransportMode> {
-    match input.model_parameters.get("responses_transport_policy") {
+    match input
+        .model_parameters
+        .get("transport_preference")
+        .or_else(|| input.model_parameters.get("responses_transport_policy"))
+    {
         Some(Value::String(policy)) => match policy.as_str() {
             "force_http_sse" => return Ok(OpenAiTransportMode::HttpSse),
             "force_websocket" => return Ok(OpenAiTransportMode::ForceWebsocket),
@@ -3942,11 +3946,12 @@ fn openai_model_intent(input: &ProviderInvocationInput) -> Result<OpenAiModelInt
                     unknown.join(", ")
                 );
             }
+            // A budget is a cross-provider hint, not an OpenAI wire field.
             if object
                 .get("budget_tokens")
-                .is_some_and(|value| !value.is_null())
+                .is_some_and(|value| !value.is_null() && !value.as_u64().is_some_and(|n| n > 0))
             {
-                bail!("OpenAI wire does not support reasoning budget_tokens");
+                bail!("reasoning.budget_tokens must be a positive integer");
             }
             let mode = match object.get("mode") {
                 Some(Value::Null) | None => None,
@@ -3986,12 +3991,12 @@ fn openai_reasoning_effort(
         Some(_) => bail!("reasoning_effort must be text"),
         None => None,
     };
-    let Some(reasoning) = model_intent.reasoning.as_ref() else {
-        return Ok(legacy_effort);
-    };
     if legacy_effort.is_some() {
-        bail!("reasoning and reasoning_effort have conflicting typed owners");
+        return Ok(legacy_effort);
     }
+    let Some(reasoning) = model_intent.reasoning.as_ref() else {
+        return Ok(None);
+    };
     match reasoning.mode {
         Some(OpenAiReasoningMode::Disabled) => {
             if reasoning.effort.is_some() {
@@ -5985,6 +5990,23 @@ mod tests {
             Request as ServerHandshakeRequest, Response as ServerHandshakeResponse,
         },
     };
+
+    #[test]
+    fn reasoning_intent_yields_one_effort_on_the_wire() {
+        let mut input = ProviderInvocationInput::default();
+        input.model = "example".into();
+        input.protocol = "openai_responses".into();
+        input.model_parameters.insert(
+            "reasoning".into(),
+            json!({"mode":"adaptive", "effort":"low", "budget_tokens":512}),
+        );
+        input
+            .model_parameters
+            .insert("reasoning_effort".into(), json!("high"));
+        let wire = build_responses_body(&input).unwrap();
+        assert_eq!(wire["reasoning"]["effort"], "high");
+        assert!(!(wire.get("reasoning").is_some() && wire.get("reasoning_effort").is_some()));
+    }
 
     #[test]
     fn full_url_requires_explicit_base_url() {
@@ -8677,6 +8699,14 @@ mod tests {
                 expected
             );
         }
+        input
+            .model_parameters
+            .insert("transport_preference".into(), json!("force_http_sse"));
+        assert_eq!(
+            resolve_responses_node_transport(&config, &input).unwrap(),
+            OpenAiTransportMode::HttpSse
+        );
+        input.model_parameters.remove("transport_preference");
         input.client_transport = Some(ProviderClientTransport::Http);
         input
             .model_parameters

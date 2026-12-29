@@ -21,11 +21,11 @@ mod recovery;
 mod stream_blocks;
 use stream_blocks::{process_anthropic_sse_data, AnthropicStreamParseState, ToolUseBuilder};
 #[cfg(test)]
-#[path = "_tests/stream_blocks.rs"]
-mod stream_blocks_tests;
-#[cfg(test)]
 #[path = "_tests/sse_codec.rs"]
 mod sse_codec;
+#[cfg(test)]
+#[path = "_tests/stream_blocks.rs"]
+mod stream_blocks_tests;
 #[cfg(test)]
 #[path = "_tests/stream_completion.rs"]
 mod stream_completion_tests;
@@ -481,7 +481,7 @@ struct TypedModelParameters {
 
 impl TypedModelParameters {
     fn from_input(input: &ProviderInvocationInput) -> Result<Self> {
-        let reasoning = input
+        let mut reasoning = input
             .model_parameters
             .get("reasoning")
             .map(|value| {
@@ -489,6 +489,17 @@ impl TypedModelParameters {
                     .context("reasoning must contain only typed mode, effort, and budget_tokens")
             })
             .transpose()?;
+        if let Some(effort) = input.model_parameters.get("reasoning_effort") {
+            let explicit = serde_json::from_value::<NativeReasoningEffort>(effort.clone())
+                .context("unsupported reasoning_effort")?;
+            reasoning
+                .get_or_insert(NativeReasoningParameters {
+                    mode: NativeReasoningMode::Adaptive,
+                    effort: None,
+                    budget_tokens: None,
+                })
+                .effort = Some(explicit);
+        }
         if reasoning
             .as_ref()
             .and_then(|reasoning| reasoning.budget_tokens)
@@ -2172,7 +2183,6 @@ where
     })
 }
 
-
 fn normalize_usage(raw: &Value) -> ProviderUsage {
     let input = raw.get("input_tokens").and_then(Value::as_u64);
     let output = raw.get("output_tokens").and_then(Value::as_u64);
@@ -2557,6 +2567,22 @@ mod tests {
                 }
             }),
         }
+    }
+
+    #[test]
+    fn reasoning_intent_yields_one_effort_on_the_wire() {
+        let mut input = ProviderInvocationInput::default();
+        input.model = "example".into();
+        input.model_parameters.insert(
+            "reasoning".into(),
+            json!({"mode":"adaptive", "effort":"low", "budget_tokens":512}),
+        );
+        input
+            .model_parameters
+            .insert("reasoning_effort".into(), json!("high"));
+        let wire = build_messages_body(&input).unwrap();
+        assert_eq!(wire["output_config"]["effort"], "high");
+        assert!(!(wire.get("reasoning").is_some() && wire.get("reasoning_effort").is_some()));
     }
 
     #[test]

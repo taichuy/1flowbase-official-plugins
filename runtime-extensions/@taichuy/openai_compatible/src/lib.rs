@@ -692,8 +692,7 @@ fn normalize_provider_config(input: &Value) -> Result<ProviderConfig> {
         .as_object()
         .ok_or_else(|| anyhow!("provider_config must be an object"))?;
 
-    let (base_url, inference_endpoint) =
-        provider_observation::endpoint::resolve(config, None)?;
+    let (base_url, inference_endpoint) = provider_observation::endpoint::resolve(config, None)?;
     let base_url = if inference_endpoint.is_none() {
         normalize_base_url(base_url)
     } else {
@@ -2393,6 +2392,22 @@ mod tests {
             bytes[chinese + 1..emoji + 2].to_vec(),
             bytes[emoji + 2..].to_vec(),
         ]
+    }
+
+    #[test]
+    fn reasoning_intent_yields_one_effort_on_the_wire() {
+        let mut input = ProviderInvocationInput::default();
+        input.model = "example".into();
+        input.model_parameters.insert(
+            "reasoning".into(),
+            json!({"mode":"adaptive", "effort":"low", "budget_tokens":512}),
+        );
+        input
+            .model_parameters
+            .insert("reasoning_effort".into(), json!("high"));
+        let wire = build_typed_chat_completion_body(&input).unwrap();
+        assert_eq!(wire["reasoning_effort"], "high");
+        assert!(!(wire.get("reasoning").is_some() && wire.get("reasoning_effort").is_some()));
     }
 
     #[test]

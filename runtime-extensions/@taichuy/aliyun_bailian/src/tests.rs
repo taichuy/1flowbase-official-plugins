@@ -397,3 +397,34 @@ fn ac_005_raw_sensitive_upstream_body_is_not_retained() {
     assert!(message.contains("provider request failed"));
     assert!(!message.contains(canary));
 }
+
+#[test]
+fn canonical_reasoning_is_lowered_only_on_supported_wires_with_native_precedence() {
+    let mut input = ProviderInvocationInput {
+        model: "qwen-plus".to_string(),
+        model_parameters: BTreeMap::from([(
+            "reasoning".into(),
+            json!({"mode":"enabled","effort":"high"}),
+        )]),
+        ..Default::default()
+    };
+    let chat = build_openai_chat_body(&input).unwrap();
+    assert_eq!(chat["enable_thinking"], true);
+    assert!(chat.get("reasoning").is_none());
+    assert_eq!(
+        build_responses_body(&input).unwrap()["reasoning"],
+        json!({"effort":"high"})
+    );
+    input
+        .model_parameters
+        .insert("enable_thinking".into(), json!(false));
+    assert_eq!(
+        build_openai_chat_body(&input).unwrap()["enable_thinking"],
+        false
+    );
+    input.model_parameters.remove("enable_thinking");
+    input.model_parameters.get_mut("reasoning").unwrap()["mode"] = json!("disabled");
+    let disabled = build_responses_body(&input).unwrap();
+    assert_eq!(disabled["enable_thinking"], false);
+    assert!(disabled.get("reasoning").is_none());
+}

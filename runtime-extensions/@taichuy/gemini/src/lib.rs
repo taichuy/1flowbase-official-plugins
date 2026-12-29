@@ -1675,7 +1675,18 @@ fn build_thinking_config(input: &ProviderInvocationInput) -> Option<Value> {
     }
 
     let include_thoughts = parameter_value(input, "include_thoughts").and_then(bool_value);
-    let thinking_budget = parameter_value(input, "thinking_budget").and_then(integer_value);
+    let thinking_budget = parameter_value(input, "thinking_budget")
+        .and_then(integer_value)
+        .or_else(|| {
+            let reasoning = input.model_parameters.get("reasoning")?.as_object()?;
+            if reasoning.get("mode").and_then(Value::as_str) == Some("disabled") {
+                return Some(0);
+            }
+            reasoning
+                .get("budget_tokens")?
+                .as_i64()
+                .filter(|budget| *budget > 0)
+        });
     if include_thoughts.is_none() && thinking_budget.is_none() {
         return None;
     }
@@ -2371,6 +2382,33 @@ mod tests {
         thread,
         time::Duration,
     };
+
+    #[test]
+    fn canonical_reasoning_budget_respects_native_configuration() {
+        let mut input = ProviderInvocationInput::default();
+        input.model_parameters.insert(
+            "reasoning".into(),
+            json!({"mode":"enabled", "budget_tokens":512}),
+        );
+        assert_eq!(
+            build_thinking_config(&input),
+            Some(json!({"thinkingBudget":512}))
+        );
+        input
+            .model_parameters
+            .insert("reasoning".into(), json!({"mode":"disabled"}));
+        assert_eq!(
+            build_thinking_config(&input),
+            Some(json!({"thinkingBudget":0}))
+        );
+        input
+            .model_parameters
+            .insert("thinking_budget".into(), json!(128));
+        assert_eq!(
+            build_thinking_config(&input),
+            Some(json!({"thinkingBudget":128}))
+        );
+    }
 
     #[test]
     fn ac_002_native_max_output_tokens_maps_to_gemini_wire_field() {

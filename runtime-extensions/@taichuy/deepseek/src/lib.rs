@@ -2011,6 +2011,22 @@ mod tests {
     }
 
     #[test]
+    fn reasoning_intent_yields_one_effort_on_the_wire() {
+        let mut input = ProviderInvocationInput::default();
+        input.model = "example".into();
+        input.model_parameters.insert(
+            "reasoning".into(),
+            json!({"mode":"adaptive", "effort":"low", "budget_tokens":512}),
+        );
+        input
+            .model_parameters
+            .insert("reasoning_effort".into(), json!("high"));
+        let wire = build_chat_completion_body(&input).unwrap();
+        assert_eq!(wire["reasoning_effort"], "high");
+        assert!(!(wire.get("reasoning").is_some() && wire.get("reasoning_effort").is_some()));
+    }
+
+    #[test]
     fn normalize_provider_config_defaults_base_url() {
         let config =
             normalize_provider_config(&serde_json::json!({ "api_key": "secret" })).unwrap();

@@ -1674,11 +1674,26 @@ fn is_empty_content(content: &Value) -> bool {
 }
 
 fn parameter_value(input: &ProviderInvocationInput, key: &str) -> Option<Value> {
-    input
-        .model_parameters
-        .get(key)
-        .cloned()
-        .and_then(normalize_scalar_parameter)
+    if let Some(value) = input.model_parameters.get(key) {
+        return normalize_scalar_parameter(value.clone());
+    }
+    let reasoning = input.model_parameters.get("reasoning")?.as_object()?;
+    let enabled = reasoning.get("mode").and_then(Value::as_str) != Some("disabled");
+    match key {
+        "enable_thinking" => Some(json!(enabled)),
+        "reasoning_effort"
+            if enabled
+                && input.model_parameters.get("enable_thinking") != Some(&Value::Bool(false)) =>
+        {
+            reasoning
+                .get("effort")?
+                .as_str()
+                .map(str::trim)
+                .filter(|effort| !effort.is_empty())
+                .map(|effort| json!(effort))
+        }
+        _ => None,
+    }
 }
 
 fn message_role_name(role: ProviderMessageRole) -> &'static str {
