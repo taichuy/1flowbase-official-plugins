@@ -1,7 +1,7 @@
 # Clash / Mihomo Proxy
 
 `clash-proxy` exposes selected proxies from an encrypted HTTPS Clash/Mihomo subscription through
-the stable `1flowbase.network_egress_provider/v1` worker ABI. It rejects base64 payloads, proxy
+the stable `1flowbase.network_egress_provider/v1` worker ABI over `stdio_json_multiplex_v1`. It rejects base64 payloads, proxy
 providers, and V2Ray JSON.
 
 The host passes the secret only at process start as a private config file. Its JSON value contains

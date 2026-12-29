@@ -17,7 +17,7 @@ test('NC-06 declares the network egress worker ABI and subscription URL input', 
   assert.doesNotMatch(manifest, /^plugin_type:/m);
   assert.match(manifest, /contract_version: 1flowbase\.network_egress_provider\/v1/);
   assert.match(manifest, /execution_mode: stateful_runtime_worker/);
-  assert.match(manifest, /protocol: stdio_json_worker/);
+  assert.match(manifest, /protocol: stdio_json_multiplex_v1/);
   assert.match(contract, /carrier: json_string/);
   for (const forbidden of ['base64', 'provider', 'v2ray_json']) {
     assert.match(contract, new RegExp(`- ${forbidden}`));

@@ -49,7 +49,7 @@ export async function manifestText(sha256, businessModules) {
     selection_mode: 'assignment_then_select', minimum_host_version: '0.6.3',
     contract_version: '1flowbase.extension-bus/v1',
     permissions: { network: 'none', secrets: 'none', storage: 'none', mcp: 'none', subprocess: 'deny' },
-    runtime: { protocol: 'stdio_json', entry: 'bin/taichuy-calendar' },
+    runtime: { protocol: 'stdio_json_multiplex_v1', entry: 'bin/taichuy-calendar' },
     managed: {
       module: { bus_version: 'v1', module_id: 'taichuy-calendar', module_version: '0.1.21', module_kind: 'runtime',
         contributions: [...operations.map(op => ({ contribution_id: operationId(op.name), contributor_module_id: 'taichuy-calendar', point_id: '1flowbase.managed-service.operation', contract_version: '1', required_permissions: ['service.execute'], mode: 'append' })), ...frontendContributions.map((name) => ({
@@ -59,7 +59,7 @@ export async function manifestText(sha256, businessModules) {
         }))],
       },
       // Frontend payloads stay declarative; backend bindings are explicitly separate.
-      execution_bindings: [...operations.map(op => ({ contribution_id: operationId(op.name), execution_mode: 'process_per_call', runtime: { protocol: 'stdio_json', entry: 'bin/taichuy-calendar' }, handler: op.name })), ...frontendContributions.map((name) => ({
+      execution_bindings: [...operations.map(op => ({ contribution_id: operationId(op.name), execution_mode: 'process_per_call', runtime: { protocol: 'stdio_json_multiplex_v1', entry: 'bin/taichuy-calendar' }, handler: op.name })), ...frontendContributions.map((name) => ({
         contribution_id: `taichuy-calendar.${name}`, execution_mode: 'declarative_only',
         runtime: { protocol: 'stdio_json', entry: 'bin/taichuy-calendar' },
         handler: `taichuy-calendar.render.${name}`,

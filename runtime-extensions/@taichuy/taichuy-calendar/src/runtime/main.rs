@@ -1,14 +1,11 @@
-//! One stdio request per process. Host owns registration/auth/policy/deadline/process reap.
+//! SDK multiplex worker; each call runs in a fresh JavaScript context. Host owns registration/auth/policy/deadline/process reap.
 use runtime_extension_sdk::{
     javascript::{load_packaged_script, run_script, Limits, PackagedScript},
-    CapabilityExecutionBudget, CapabilityStdioError, CapabilityStdioMethod, CapabilityStdioRequest,
-    CapabilityStdioResponse, CAPABILITY_STDIO_FRAME_BYTES,
+    serve, tokio, CapabilityExecutionBudget, CapabilityStdioError, CapabilityStdioMethod,
+    CapabilityStdioRequest, CapabilityStdioResponse,
 };
 use serde_json::{json, Value};
-use std::{
-    io::{self, Read, Write},
-    time::Duration,
-};
+use std::time::Duration;
 const DESCRIPTOR: &str = include_str!("../../_assets/runtime/descriptor.json");
 fn transport_error(code: &str) -> CapabilityStdioResponse {
     CapabilityStdioResponse {
@@ -20,8 +17,8 @@ fn transport_error(code: &str) -> CapabilityStdioResponse {
         }),
     }
 }
-fn execute(bytes: &[u8]) -> CapabilityStdioResponse {
-    let request: CapabilityStdioRequest = match serde_json::from_slice(bytes) {
+fn execute(request: Value) -> CapabilityStdioResponse {
+    let request: CapabilityStdioRequest = match serde_json::from_value(request) {
         Ok(v) => v,
         Err(_) => return transport_error("invalid_request"),
     };
@@ -66,7 +63,7 @@ fn execute(bytes: &[u8]) -> CapabilityStdioResponse {
     .expect("fixed envelope serializes")
     .len()
         - 4;
-    let Some(max_output_bytes) = max_output_bytes.checked_sub(envelope_bytes + 1) else {
+    let Some(max_output_bytes) = max_output_bytes.checked_sub(envelope_bytes) else {
         return transport_error("invalid_limits");
     };
     let limits = Limits {
@@ -88,19 +85,15 @@ fn execute(bytes: &[u8]) -> CapabilityStdioResponse {
         Err(error) => transport_error(error.code()),
     }
 }
-fn main() -> io::Result<()> {
-    let mut bytes = Vec::new();
-    // Match the existing Host unary frame contract; not a private business/input quota.
-    let response = match io::stdin()
-        .take(CAPABILITY_STDIO_FRAME_BYTES + 1)
-        .read_to_end(&mut bytes)
-    {
-        Ok(_) if bytes.len() <= CAPABILITY_STDIO_FRAME_BYTES as usize => execute(&bytes),
-        Ok(_) => transport_error("input_frame_exceeded"),
-        Err(_) => transport_error("input_read_failed"),
-    };
-    let stdout = io::stdout();
-    let mut writer = stdout.lock();
-    serde_json::to_writer(&mut writer, &response)?;
-    writeln!(writer)
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> Result<(), runtime_extension_sdk::MultiplexError> {
+    serve(|request, _| async move {
+        // Keep synchronous QuickJS execution off the SDK's I/O and cancellation loop.
+        let response = tokio::task::spawn_blocking(move || execute(request))
+            .await
+            .unwrap_or_else(|_| transport_error("execution_failed"));
+        serde_json::to_value(response).expect("capability response serializes")
+    })
+    .await
 }

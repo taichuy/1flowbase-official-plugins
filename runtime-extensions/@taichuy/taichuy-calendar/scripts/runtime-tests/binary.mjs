@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { basename, resolve } from 'node:path';
 import { finitePlainTree } from './reference.mjs';
 
-export const FRAME_BYTES = 1024 * 1024; // shared CapabilityStdioRequest unary frame
+export const protocol = 'stdio_json_multiplex_v1';
 export const binaryName = process.platform === 'win32' ? 'taichuy-calendar.exe' : 'taichuy-calendar';
 export const executionBudget = { timeout_ms: 30_000, memory_bytes: null, max_output_bytes: 1_048_576 };
 export function hostEnvelope(operation, body) {
@@ -34,21 +34,36 @@ export function copyInstalledPackage(sourceRoot, targetParent, version) {
   cpSync(resolve(sourceRoot, '_assets/runtime'), resolve(root, '_assets/runtime'), { recursive: true });
   return root;
 }
-export function runBinary(root, request, { cwd = root, TZ = 'UTC', raw = false, executable, emptyPath } = {}) {
-  const input = raw ? request : JSON.stringify(finitePlainTree(request));
-  assert.ok(Buffer.byteLength(input) <= FRAME_BYTES + 1, 'fixture frame is intentionally bounded');
+export function runBinary(root, request, options) {
+  return runBatch(root, [request], options)[0];
+}
+export function runBatch(root, requests, { cwd = root, TZ = 'UTC', executable, emptyPath } = {}) {
+  const frames = requests.map((request, index) => ({
+    protocol, kind: 'call', call_id: String(index + 1), request: finitePlainTree(request),
+  }));
+  const input = frames.map(frame => JSON.stringify(frame) + '\n').join('');
   const result = spawnSync(executable ?? resolve(root, 'bin', binaryName), [], {
     input, cwd, env: { ...process.env, TZ, ...(emptyPath ? { PATH: emptyPath, NODE_PATH: '', NODE_OPTIONS: '' } : {}) },
-    encoding: 'utf8', timeout: 35_000, maxBuffer: 2 * FRAME_BYTES,
+    encoding: 'utf8', timeout: 35_000, maxBuffer: 2 * frames.length * executionBudget.max_output_bytes,
   });
   assert.ifError(result.error);
   assert.equal(result.signal, null, 'binary must complete within the host budget');
   assert.equal(result.status, 0, `binary transport process failed: ${result.stderr.slice(0, 2000)}`);
   assert.equal(result.stderr, '', 'normal protocol calls must not emit stderr');
-  assert.ok(Buffer.byteLength(result.stdout) <= executionBudget.max_output_bytes, 'canonical output frame exceeds budget');
-  assert.equal(result.stdout.split('\n').length, 2, 'exactly one newline-delimited protocol response');
   assert.ok(result.stdout.endsWith('\n'));
-  return finitePlainTree(JSON.parse(result.stdout));
+  const replies = new Map();
+  for (const line of result.stdout.slice(0, -1).split('\n')) {
+    const { call_id, response, ...header } = JSON.parse(line);
+    assert.deepEqual(header, { protocol, kind: 'response' });
+    assert.ok(!replies.has(call_id), 'duplicate terminal response');
+    assert.ok(Buffer.byteLength(JSON.stringify(response)) <= executionBudget.max_output_bytes);
+    replies.set(call_id, finitePlainTree(response));
+  }
+  assert.equal(replies.size, frames.length);
+  return frames.map(({ call_id }) => {
+    assert.ok(replies.has(call_id), `missing response ${call_id}`);
+    return replies.get(call_id);
+  });
 }
 export function unwrapBusiness(response) {
   assert.deepEqual(Object.keys(response).sort(), ['error', 'ok', 'result']);

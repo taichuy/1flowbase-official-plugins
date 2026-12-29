@@ -1,7 +1,7 @@
 use std::{
     collections::BTreeMap,
     fmt, fs,
-    io::{BufRead, BufReader, Read, Write},
+    io::{Read, Write},
     net::{SocketAddr, TcpListener, TcpStream},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
@@ -13,7 +13,10 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
+#[cfg(test)]
+mod _tests;
 mod provider_core;
+use runtime_extension_sdk::tokio;
 
 use provider_core::{ManagedProviderCore, ProviderCore, ProviderCoreError};
 
@@ -805,29 +808,29 @@ fn now_millis() -> u64 {
 }
 
 pub fn run_stdio(config_path: &Path) -> Result<()> {
-    let mut worker = Worker::start(config_path)?;
-    let stdin = std::io::stdin();
-    let mut stdout = std::io::stdout().lock();
-    for line in BufReader::new(stdin.lock()).lines() {
-        let request = line
-            .context("cannot read worker request")
-            .and_then(|line| serde_json::from_str::<Value>(&line).context("invalid JSON request"));
-        let response = match request {
-            Ok(request) => {
-                let operation = request
-                    .get("operation")
-                    .and_then(Value::as_str)
-                    .map(str::to_owned);
-                worker
-                    .handle(request)
-                    .unwrap_or_else(|error| safe_error_response(operation.as_deref(), &error))
-            }
-            Err(error) => safe_error_response(None, &error),
-        };
-        writeln!(stdout, "{}", serde_json::to_string(&response)?)?;
-        stdout.flush()?;
-    }
+    let worker = Arc::new(tokio::sync::Mutex::new(Worker::start(config_path)?));
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?
+        .block_on(runtime_extension_sdk::serve(move |request, _| {
+            dispatch(worker.clone(), request)
+        }))?;
     Ok(())
+}
+
+async fn dispatch(worker: Arc<tokio::sync::Mutex<Worker>>, request: Value) -> Value {
+    let operation = request
+        .get("operation")
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    // Serialize lease changes before entering the blocking pool. A cancelled call
+    // cannot unlock the worker while its core is still starting or shutting down.
+    let mut worker = worker.lock_owned().await;
+    match tokio::task::spawn_blocking(move || worker.handle(request)).await {
+        Ok(Ok(response)) => response,
+        Ok(Err(error)) => safe_error_response(operation.as_deref(), &error),
+        Err(_) => safe_error_response(operation.as_deref(), &anyhow!("worker unavailable")),
+    }
 }
 
 fn safe_error_response(operation: Option<&str>, error: &anyhow::Error) -> Value {

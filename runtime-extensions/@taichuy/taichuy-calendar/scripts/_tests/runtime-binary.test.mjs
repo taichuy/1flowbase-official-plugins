@@ -5,8 +5,19 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { corpus, stateSequence, timezones } from '../runtime-tests/corpus.mjs';
-import { assertFixture, createReference, observe } from '../runtime-tests/reference.mjs';
-import { assertTransportError, binaryName, copyInstalledPackage, FRAME_BYTES, hostEnvelope, readInstalledPackage, runBinary, unwrapBusiness } from '../runtime-tests/binary.mjs';
+import { assertFixture, createReference, observe, pluginRoot } from '../runtime-tests/reference.mjs';
+import { assertTransportError, binaryName, copyInstalledPackage, hostEnvelope, runBatch, protocol, readInstalledPackage, runBinary, unwrapBusiness } from '../runtime-tests/binary.mjs';
+
+test('calendar multiplexes exactly the eight executable operations', () => {
+  const manifest = readFileSync(resolve(pluginRoot, 'manifest.yaml'), 'utf8');
+  assert.ok(manifest.includes(`\nruntime:\n  protocol: ${protocol}\n`));
+  const bindings = manifest.split('  execution_bindings:\n')[1].split('    - contribution_id: ').slice(1);
+  assert.equal(bindings.filter(binding => binding.includes('execution_mode: process_per_call')).length, 8);
+  for (const binding of bindings) {
+    const expected = binding.includes('execution_mode: declarative_only') ? 'stdio_json' : protocol;
+    assert.equal(binding.match(/protocol: (\w+)/)?.[1], expected);
+  }
+});
 
 // Missing installed package is a visible SKIP, never an engine pass or a fallback
 // to target/release, a Node child, cargo, build scripts or a downloaded executable.
@@ -128,7 +139,7 @@ test('runtime installed binary: symlink asset cannot escape installed version ro
 
 const request = () => hostEnvelope('birth.normalize', fixtureById('birth-known-leap-instant').body);
 const protocolCases = [
-  ['malformed JSON', () => '{', 'invalid_request', true],
+  ['malformed inner request', () => null, 'invalid_request'],
   ['unknown method', () => ({ ...request(), method: 'not_a_method' }), 'invalid_request'],
   ['supported but unimplemented method', () => ({ ...request(), method: 'validate_config' }), 'unsupported_method'],
   ['missing handler', () => { const value = request(); delete value.input.handler; return value; }, 'invalid_request'],
@@ -137,14 +148,17 @@ const protocolCases = [
   ['malformed execution budget', () => { const value = request(); value.input.execution_budget.timeout_ms = -1; return value; }, 'execution_budget_missing'],
   ['host output budget', () => { const value = request(); value.input.execution_budget.max_output_bytes = 100; return value; }, 'output_limit_exceeded'],
 ];
-for (const [name, make, code, raw = false] of protocolCases) test(`runtime installed binary transport: ${name}`, binaryOnly, () => {
-  assertTransportError(run(copied, make(), { raw }), code);
+for (const [name, make, code] of protocolCases) test(`runtime installed binary transport: ${name}`, binaryOnly, () => {
+  assertTransportError(run(copied, make()), code);
 });
-test('runtime installed binary transport: canonical 1 MiB input boundary, not a private 64 KiB limit', binaryOnly, () => {
-  const encoded = JSON.stringify(request());
-  const exactFrame = encoded + ' '.repeat(FRAME_BYTES - Buffer.byteLength(encoded));
-  assert.equal(Buffer.byteLength(exactFrame), FRAME_BYTES);
-  const output = unwrapBusiness(run(copied, exactFrame, { raw: true }));
-  assertFixture(fixtureById('birth-known-leap-instant'), output);
-  assertTransportError(run(copied, exactFrame + ' ', { raw: true }), 'input_frame_exceeded');
+test('runtime installed binary: one worker correlates success, failure and retry', binaryOnly, () => {
+  const [first, failure, retry] = runBatch(copied, [request(), {}, request()]);
+  assertFixture(fixtureById('birth-known-leap-instant'), unwrapBusiness(first));
+  assertTransportError(failure, 'invalid_request');
+  assert.deepEqual(retry, first);
+});
+test('runtime installed binary: multiplex accepts frames beyond the old unary limit', binaryOnly, () => {
+  const large = request();
+  large.input.config_payload = { padding: 'x'.repeat(1024 * 1024) };
+  assertFixture(fixtureById('birth-known-leap-instant'), unwrapBusiness(run(copied, large)));
 });
