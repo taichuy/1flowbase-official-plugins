@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-version=0.8.2
+version=0.8.3
 root=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 dir="${XDG_DATA_HOME:-$HOME/.local/share}/1flowbase/agent-logs/$version"
 bin="$dir/codex-logs-collector"

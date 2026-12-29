@@ -1,4 +1,4 @@
-# 1FlowBase Agent Logs · Codex 本地插件 0.8.2
+# 1FlowBase Agent Logs · Codex 本地插件 0.8.3
 
 在 Codex App 的插件页选择「添加 → 添加插件市场」，把解压后含 .agents 的文件夹路径填入「来源」，其余留空。安装 **1FlowBase Agent Logs**。旧版与新版市场同名，升级时先移除旧市场引用，再添加新目录。无需删除采集器数据。更新后打开新会话并在设置中复核插件钩子。
 
