@@ -373,3 +373,16 @@ managed_service:
   assert.equal(detect('read').length, 1);
   assert.equal(detect('other').length, 0);
 });
+
+test('managed authentication releases require a nonempty declaration without a provider slot', () => {
+  const path = 'runtime-extensions/@taichuy/github-login/manifest.yaml';
+  const detect = afterContent => detectVersionReleases([{ path, afterContent }]);
+  const yaml = notificationManifest('1.0.0').replace('wechat-chat-channels', 'github-login')
+    .replace('notification_types:', 'authentication_providers:').replace('type_code: 1flowbase/wechat-chat-channels/private', 'auth_type: 1flowbase/github-login');
+  assert.equal(detect(yaml)[0]?.release_tag, 'github-login-v1.0.0');
+  assert.deepEqual(detect(yaml.replace(/authentication_providers:\n  - .+/, 'authentication_providers: []')), []);
+  const manifest = { manifest_version: 2, version: '1.0.0', consumption_kind: 'runtime_extension',
+    slot_codes: [], managed: {}, authentication_providers: [{ auth_type: '1flowbase/github-login' }] };
+  assert.equal(detect(JSON.stringify(manifest))[0]?.release_tag, 'github-login-v1.0.0');
+  assert.deepEqual(detect(JSON.stringify({ ...manifest, authentication_providers: [] })), []);
+});

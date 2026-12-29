@@ -63,12 +63,12 @@ for (const provider of ['taichuy-calendar', 'github-login']) {
   });
 }
 
-test('ordinary providers still default to main and accept an explicit host ref', t => {
+test('ordinary providers default to the pinned host and accept an explicit host ref', t => {
   const dir = fixture(t, '');
   for (const requested of ['', 'release/host']) {
     const result = select(dir, 'openai', requested);
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.output, `ref=${requested || 'main'}\n`);
+    assert.equal(result.output, `ref=${requested || fs.readFileSync(path.join(root, '.github/host-repo-ref'), 'utf8').trim()}\n`);
   }
 });
 

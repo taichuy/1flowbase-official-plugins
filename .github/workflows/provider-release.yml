@@ -18,7 +18,7 @@ on:
         required: false
         type: string
       host_repo_ref:
-        description: Optional host ref; defaults to main except SDK-pinned browser/calendar (must match pin)
+        description: Optional host ref; defaults to the repository pin except SDK-pinned browser/calendar/GitHub login (must match pin)
         required: false
         type: string
       allow_existing_tag_repair:
@@ -178,7 +178,7 @@ jobs:
           elif [ "${PROVIDER_CODE}" = "taichuy-calendar" ] || [ "${PROVIDER_CODE}" = "github-login" ]; then
             host_ref="$(node scripts/browser-obscura-ci/source.mjs "${PLUGIN_DIR}/Cargo.toml")"
           else
-            host_ref="${REQUESTED_HOST_SHA:-main}"
+            host_ref="${REQUESTED_HOST_SHA:-$(cat .github/host-repo-ref)}"
           fi
           echo "ref=${host_ref}" >> "${GITHUB_OUTPUT}"
 

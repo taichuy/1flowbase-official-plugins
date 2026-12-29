@@ -120,19 +120,20 @@ export function hasManagedServiceOperations(content) {
 
 function isPublishableRuntimeManifest(content) {
   if (hasManagedServiceOperations(content)) return true;
-  // Managed notification contributors are runtime extensions without a provider slot.
+  // Managed notification and authentication contributors are runtime extensions without a provider slot.
   // Their existing managed binding, rather than a synthetic model-provider slot,
   // supplies the execution contract.
   const manifest = content.trimStart().startsWith('{') ? JSON.parse(content) : null;
   if (manifest?.manifest_version === 2
       && manifest.consumption_kind === 'runtime_extension'
-      && Array.isArray(manifest.notification_types) && manifest.notification_types.length > 0
+      && [manifest.notification_types, manifest.authentication_providers]
+        .some(items => Array.isArray(items) && items.length > 0)
       && manifest.managed && typeof manifest.managed === 'object') {
     return true;
   }
   if (/^manifest_version:\s*2\s*$/m.test(content)
       && /^consumption_kind:\s*runtime_extension\s*$/m.test(content)
-      && /^notification_types:\s*\n\s+-\s/m.test(content)
+      && /^(?:notification_types|authentication_providers):\s*\n\s+-\s/m.test(content)
       && /^managed:\s*$/m.test(content)) {
     return true;
   }

@@ -69,6 +69,7 @@ const crlf = file => {
 function stage(f, windows = false) {
   const root = fs.mkdtempSync(path.join(f.base, 'package staging '));
   fs.cpSync(path.join(f.root, '_assets'), path.join(root, '_assets'), { recursive: true });
+  fs.cpSync(path.join(f.root, 'ui'), path.join(root, 'ui'), { recursive: true });
   let manifest = fs.readFileSync(path.join(f.root, 'manifest.yaml'), 'utf8');
   if (windows) manifest = manifest.replace(/^(\s*entry: bin\/taichuy-calendar)$/gm, '$1.exe');
   fs.writeFileSync(path.join(root, 'manifest.yaml'), manifest);
