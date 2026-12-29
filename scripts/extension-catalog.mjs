@@ -405,6 +405,7 @@ function runtimeEntries(repoRoot) {
         publisher_registry: 'official-registry.json',
         plugin_id: plugin.plugin_id,
         plugin_type: plugin.plugin_type,
+        ...(plugin.runtime_capabilities ? { runtime_capabilities: plugin.runtime_capabilities } : {}),
         ...(plugin.required_permissions ? { required_permissions: plugin.required_permissions } : {}),
         contract_version: plugin.contract_version,
         provider_code: plugin.provider_code,

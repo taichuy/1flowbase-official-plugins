@@ -350,6 +350,9 @@ export function buildRegistryEntry({ pluginDir, providerCode, version, artifacts
   }
   const slotCodes = readListField(manifest, 'slot_codes');
   const pluginType = pluginTypeForSlots(slotCodes, manifest);
+  const runtimeCapabilities = manifest.trimStart().startsWith('{')
+    ? normalizeList(JSON.parse(manifest).runtime?.capabilities ?? [])
+    : readListField((manifest.match(/^runtime:[ \t]*\r?\n((?:  .*\r?\n?)*)/m)?.[1] ?? '').replace(/^  /gm, ''), 'capabilities');
   const manifestMetadata = parseManifestMetadata(manifest);
   const icon = resolveRegistryIcon(pluginDir, readField(manifest, 'icon', ''));
   const providerPath = path.join(pluginDir, 'provider', `${providerCode}.yaml`);
@@ -370,6 +373,7 @@ export function buildRegistryEntry({ pluginDir, providerCode, version, artifacts
     provider_code: providerCode,
     slot_codes: slotCodes,
     required_permissions: contributionPermissions(manifest),
+    ...(runtimeCapabilities.length ? { runtime_capabilities: runtimeCapabilities } : {}),
     keywords: readListField(manifest, 'keywords'),
     display_name:
       readField(providerYaml, 'display_name', '') ||

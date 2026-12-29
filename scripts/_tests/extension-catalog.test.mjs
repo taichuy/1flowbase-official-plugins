@@ -453,6 +453,15 @@ test('AC-CAT-1 source locators resolve independently from publisher-based runtim
     assert.ok(entry.source.model_discovery_mode.length > 0);
   }
 
+  const privacy = runtimeEntries.find(entry => entry.artifact === 'privacy-masking');
+  const published = buildRegistryEntry({
+    pluginDir: path.dirname(path.join(repositoryRoot, privacy.source.locator)),
+    providerCode: privacy.artifact, version: privacy.version, artifacts: [],
+  });
+  assert.deepEqual(published.runtime_capabilities, ['privacy_masking']);
+  assert.deepEqual(privacy.source.runtime_capabilities, published.runtime_capabilities);
+  assert.deepEqual(privacy.slot_codes, []);
+
   // Pin the existing multiplex integrations independently of manifest-derived expectations.
   for (const [artifact, protocol] of [
     ['taichuy-calendar', 'stdio_json_multiplex_v1'],
