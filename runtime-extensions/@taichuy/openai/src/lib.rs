@@ -554,6 +554,8 @@ struct PreparedOpenAiRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ProviderToolCall {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub namespace: Option<String>,
     pub id: String,
     pub name: String,
     #[serde(default)]
@@ -656,6 +658,8 @@ pub enum ProviderOutputItemPhase {
 struct ResponseToolCalls {
     calls: Vec<ProviderToolCall>,
     item_id_to_call_id: HashMap<String, String>,
+    // Scaffolding is not a callable tool until a name has arrived.
+    pending_namespaces: HashMap<String, String>,
     done_output_indices: BTreeSet<usize>,
 }
 
@@ -672,10 +676,39 @@ impl ResponseToolCalls {
         self.calls
     }
 
+    fn observe_namespace(&mut self, item: &Value) {
+        if let Some(ns) = item.get("namespace").and_then(Value::as_str) {
+            for key in ["id", "item_id", "call_id"] {
+                if let Some(id) = item
+                    .get(key)
+                    .and_then(Value::as_str)
+                    .filter(|id| !id.is_empty())
+                {
+                    self.pending_namespaces.insert(id.to_owned(), ns.to_owned());
+                }
+            }
+        }
+    }
+
+    fn restore_namespace(&self, item: &mut Value) {
+        if item["type"] != "function_call" || item["namespace"].is_string() {
+            return;
+        }
+        if let Some(ns) = ["call_id", "id"].iter().find_map(|k| {
+            let id = item[*k].as_str()?;
+            self.find_by_id_or_item_id(id)
+                .and_then(|call| call.namespace.as_ref())
+                .or_else(|| self.pending_namespaces.get(id))
+        }) {
+            item["namespace"] = json!(ns);
+        }
+    }
+
     fn upsert_from_added_item(&mut self, item: Option<&Value>) {
         let Some(item) = item else {
             return;
         };
+        self.observe_namespace(item);
         let has_stable_tool_identity = item
             .get("name")
             .and_then(Value::as_str)
@@ -693,6 +726,13 @@ impl ResponseToolCalls {
     }
 
     fn upsert(&mut self, mut call: ProviderToolCall, item_id: Option<String>) {
+        if call.namespace.is_none() {
+            call.namespace = self
+                .pending_namespaces
+                .get(&call.id)
+                .or_else(|| self.pending_namespaces.get(item_id.as_ref()?))
+                .cloned();
+        }
         if let Some(item_id) = item_id.filter(|value| !value.is_empty()) {
             if item_id != call.id {
                 if let Some(position) = self
@@ -724,6 +764,9 @@ impl ResponseToolCalls {
 }
 
 fn merge_tool_call_fields(call: &mut ProviderToolCall, previous: ProviderToolCall) {
+    if call.namespace.is_none() {
+        call.namespace = previous.namespace;
+    }
     if call.name == "unknown_tool" && previous.name != "unknown_tool" {
         call.name = previous.name;
     }
@@ -3588,12 +3631,12 @@ fn response_output_input_items(result: &ProviderInvocationResult) -> Vec<Value> 
         }));
     }
     for call in &result.tool_calls {
-        items.push(json!({
-            "type": "function_call",
-            "call_id": call.id,
-            "name": call.name,
-            "arguments": response_tool_arguments(&call.arguments),
-        }));
+        items.push(response_call_item(
+            &call.id,
+            &call.name,
+            call.namespace.as_deref(),
+            response_tool_arguments(&call.arguments),
+        ));
     }
     items
 }
@@ -3855,12 +3898,25 @@ fn response_function_call_from_native(tool_call: &Value, index: usize) -> Option
         .filter(|value| !value.trim().is_empty())
         .map(ToOwned::to_owned)
         .unwrap_or_else(|| format!("call_{index}"));
-    Some(json!({
-        "type": "function_call",
-        "call_id": call_id,
-        "name": name,
-        "arguments": arguments,
-    }))
+    let namespace = object
+        .get("namespace")
+        .or_else(|| function?.get("namespace"))
+        .and_then(Value::as_str);
+    Some(response_call_item(&call_id, name, namespace, arguments))
+}
+
+fn response_call_item(
+    call_id: &str,
+    name: &str,
+    namespace: Option<&str>,
+    arguments: String,
+) -> Value {
+    let mut item =
+        json!({"type":"function_call","call_id":call_id,"name":name,"arguments":arguments});
+    if let Some(ns) = namespace {
+        item["namespace"] = json!(ns);
+    }
+    item
 }
 
 // Semantic ingress uses tagged choices; Responses wire uses scalars for policy
@@ -3871,6 +3927,13 @@ fn responses_tool_choice(value: Value) -> Value {
     };
     match choice.get("type").and_then(Value::as_str) {
         Some(kind @ ("auto" | "none" | "required")) if choice.len() == 1 => json!(kind),
+        Some("tool")
+            if choice.len() == 3
+                && choice.get("namespace").is_some_and(Value::is_string)
+                && choice.get("name").is_some_and(Value::is_string) =>
+        {
+            json!({"type":"function","namespace":choice["namespace"],"name":choice["name"]})
+        }
         Some("tool") if choice.len() == 2 => {
             match choice
                 .get("name")
@@ -3899,6 +3962,13 @@ fn build_response_tool(tool: &Value) -> Value {
     };
     let mut mapped = Map::new();
     mapped.insert("type".to_string(), Value::String("function".to_string()));
+    if let Some(ns) = tool
+        .get("namespace")
+        .or_else(|| function.get("namespace"))
+        .and_then(Value::as_str)
+    {
+        mapped.insert("namespace".into(), json!(ns));
+    }
     if let Some(name) = function.get("name") {
         mapped.insert("name".to_string(), name.clone());
     }
@@ -4851,6 +4921,9 @@ where
     visibility
         .flush(&mut all_events, on_event)
         .map_err(WebsocketInvocationError::fallback_blocked)?;
+    for item in completed_output.iter_mut().flatten() {
+        tool_calls.restore_namespace(item);
+    }
     let output = finalize_response_stream(
         all_events,
         text,
@@ -4963,6 +5036,7 @@ impl ChatToolCallState {
             serde_json::from_str(&self.arguments).unwrap_or_else(|_| Value::String(self.arguments))
         };
         ProviderToolCall {
+            namespace: None,
             id: self.id.unwrap_or_else(|| format!("call_{index}")),
             name: if self.name.is_empty() {
                 "unknown_tool".to_string()
@@ -5532,6 +5606,7 @@ fn process_response_sse_payload(
             }
         }
         "response.function_call_arguments.done" => {
+            tool_calls.observe_namespace(&payload);
             if let Some(call) = provider_tool_call_from_function_call_arguments_done(
                 &payload,
                 tool_calls,
@@ -5551,10 +5626,14 @@ fn process_response_sse_payload(
         }
         "response.output_item.done" => {
             tool_calls.upsert_from_item(payload.get("item"));
-            if let Some(event) =
+            if let Some(mut event) =
                 typed_response_output_item(&payload, ProviderOutputItemPhase::Done)?
             {
-                if let ProviderStreamEvent::OutputItem { output_index, .. } = &event {
+                if let ProviderStreamEvent::OutputItem {
+                    output_index, item, ..
+                } = &mut event
+                {
+                    tool_calls.restore_namespace(item);
                     tool_calls.done_output_indices.insert(*output_index);
                 }
                 events.push(event);
@@ -5582,7 +5661,8 @@ fn process_response_sse_payload(
             // A completed response is authoritative even when upstream omitted per-item
             // done frames. Incomplete/failed responses cannot complete unfinished tools.
             if let Some(items) = completed_native_output(&payload) {
-                for (output_index, item) in items.into_iter().enumerate() {
+                for (output_index, mut item) in items.into_iter().enumerate() {
+                    tool_calls.restore_namespace(&mut item);
                     let input_field = match item["type"].as_str() {
                         Some("function_call") => "arguments",
                         Some("custom_tool_call") => "input",
@@ -5757,7 +5837,8 @@ fn upsert_tool_call(tool_calls: &mut Vec<ProviderToolCall>, call: ProviderToolCa
         .iter_mut()
         .find(|existing| existing.id == call.id)
     {
-        *existing = call;
+        let previous = std::mem::replace(existing, call);
+        merge_tool_call_fields(existing, previous);
     } else {
         tool_calls.push(call);
     }
@@ -5780,6 +5861,10 @@ fn provider_tool_call_from_response_item(item: Option<&Value>) -> Option<Provide
         _ => return None,
     };
     Some(ProviderToolCall {
+        namespace: item
+            .get("namespace")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
         id: item
             .get("call_id")
             .or_else(|| item.get("id"))
@@ -5861,6 +5946,12 @@ fn provider_tool_call_from_function_call_arguments_done(
     };
 
     Some(ProviderToolCall {
+        namespace: payload
+            .get("namespace")
+            .or_else(|| payload.get("item")?.get("namespace"))
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            .or_else(|| existing.and_then(|call| call.namespace.clone())),
         id,
         name,
         arguments,
@@ -8432,6 +8523,7 @@ mod tests {
         assert_eq!(
             call,
             ProviderToolCall {
+                namespace: None,
                 id: "call_custom".to_string(),
                 name: "shell".to_string(),
                 arguments: json!({ "cmd": "pwd" })

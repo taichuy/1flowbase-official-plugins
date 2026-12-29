@@ -230,11 +230,13 @@ async fn completed_and_done_release_held_http_body_with_terminal_only_output() {
                 envelope.result.tool_calls,
                 vec![
                     ProviderToolCall {
+                        namespace: None,
                         id: "call_function".into(),
                         name: "lookup".into(),
                         arguments: json!({"key":"value"})
                     },
                     ProviderToolCall {
+                        namespace: None,
                         id: "call_custom".into(),
                         name: "exec".into(),
                         arguments: json!({"input":"printf '🙂'"})

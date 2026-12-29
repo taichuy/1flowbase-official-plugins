@@ -93,3 +93,32 @@ fn native_responses_choice_bypasses_semantic_conversion() {
         assert_eq!(body["tool_choice"], transport.wire_body["tool_choice"]);
     }
 }
+
+#[test]
+fn namespaced_choice_and_history_survive_http_and_websocket_request_bodies() {
+    let mut input = semantic_probe_input(
+        json!({"type":"tool","namespace":"multi_agent_v1","name":"wait_agent"}),
+    );
+    input.tools = vec![
+        json!({"type":"namespace","name":"multi_agent_v1","tools":[{"type":"function","name":"wait_agent"}]}),
+        json!({"type":"function","namespace":"other","function":{"name":"wait_agent"}}),
+    ];
+    let mut history = input.messages[0].clone();
+    history.role = ProviderMessageRole::Assistant;
+    history.content.clear();
+    history.tool_calls = Some(
+        json!([{"id":"a","namespace":"multi_agent_v1","name":"wait_agent","arguments":{}},{"id":"b","name":"wait_agent","arguments":{}}]),
+    );
+    input.messages.push(history);
+    let body = build_responses_request_body(&input).unwrap();
+    for wire in [body.clone(), build_websocket_response_create_body(body)] {
+        assert_eq!(wire["tools"][0], input.tools[0]);
+        assert_eq!(wire["tools"][1]["namespace"], "other");
+        assert_eq!(
+            wire["tool_choice"],
+            json!({"type":"function","namespace":"multi_agent_v1","name":"wait_agent"})
+        );
+        assert_eq!(wire["input"][1]["namespace"], "multi_agent_v1");
+        assert!(wire["input"][2].get("namespace").is_none());
+    }
+}

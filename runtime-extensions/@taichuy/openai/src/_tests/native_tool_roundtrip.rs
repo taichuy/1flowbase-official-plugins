@@ -51,7 +51,7 @@ async fn native_full_context_fallback_fixture(case: NativeFallbackCase) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
     let reasoning = json!({"id":"rs_1","type":"reasoning","summary":[],"encrypted_content":"opaque+/=ciphertext","opaque_extension":{"keep":true}});
-    let tool = json!({"id":"fc_1","type":"function_call","call_id":"call_once","name":"exec","arguments":"{\"path\":\"fixture\"}","status":"completed"});
+    let tool = json!({"id":"fc_1","type":"function_call","call_id":"call_once","namespace":"multi_agent_v1","name":"spawn_agent","arguments":"{\"path\":\"fixture\"}","status":"completed"});
     let output = json!([reasoning, tool]);
     let result_item =
         json!({"type":"function_call_output","call_id":"call_once","output":"committed-once"});
@@ -1387,4 +1387,76 @@ async fn native_foreign_invalid_or_explicit_bound_owner_loss_stays_terminal() {
             );
         }
     }
+}
+
+#[test]
+fn response_namespace_survives_item_delta_completion_and_native_replay() {
+    let mut calls = ResponseToolCalls::default();
+    for (index, (ns, name)) in [
+        (Some("multi_agent_v1"), "spawn_agent"),
+        (Some("other"), "spawn_agent"),
+        (Some("multi_agent_v1"), "send_input"),
+        (Some("multi_agent_v1"), "wait_agent"),
+        (None, "spawn_agent"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut item = json!({"type":"function_call","id":format!("fc_{index}"),"call_id":format!("call_{index}"),"name":name,"arguments":"{}"});
+        if let Some(ns) = ns {
+            item["namespace"] = json!(ns);
+        }
+        let parsed = provider_tool_call_from_response_item(Some(&item)).unwrap();
+        let native = serde_json::to_value(&parsed).unwrap();
+        assert_eq!(native.get("namespace"), item.get("namespace"));
+        let replay = response_function_call_from_native(&native, index).unwrap();
+        assert_eq!(replay.get("namespace"), item.get("namespace"));
+        for frame in [
+            json!({"type":"response.output_item.added","output_index":index,"item":item}),
+            json!({"type":"response.function_call_arguments.done","item_id":item["id"],"arguments":"{}"}),
+        ] {
+            process_response_sse_data(
+                &frame.to_string(),
+                &mut vec![],
+                &mut String::new(),
+                &mut calls,
+                &mut ProviderUsage::default(),
+                &mut ProviderFinishReason::Unknown,
+                &mut Value::Null,
+            )
+            .unwrap();
+        }
+        assert_eq!(calls[index], parsed);
+        item.as_object_mut().unwrap().remove("namespace");
+        calls.upsert_from_item(Some(&item));
+        assert_eq!(calls[index], parsed);
+    }
+}
+
+#[test]
+fn late_tool_name_keeps_early_namespace_in_done_item_and_commit() {
+    let mut calls = ResponseToolCalls::default();
+    let mut events = Vec::new();
+    for frame in [
+        json!({"type":"response.output_item.added","output_index":1,"item":{"type":"function_call","id":"fc_2","call_id":"call_2","namespace":"other"}}),
+        json!({"type":"response.output_item.done","output_index":1,"item":{"type":"function_call","id":"fc_2","call_id":"call_2","name":"send_input","arguments":"{}"}}),
+    ] {
+        process_response_sse_data(
+            &frame.to_string(),
+            &mut events,
+            &mut String::new(),
+            &mut calls,
+            &mut ProviderUsage::default(),
+            &mut ProviderFinishReason::Unknown,
+            &mut Value::Null,
+        )
+        .unwrap();
+    }
+    assert_eq!(
+        serde_json::to_value(&calls[0]).unwrap()["namespace"],
+        "other"
+    );
+    assert!(
+        matches!(events.last(),Some(ProviderStreamEvent::OutputItem { phase:ProviderOutputItemPhase::Done,item,.. }) if item["namespace"]=="other")
+    );
 }
