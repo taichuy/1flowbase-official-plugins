@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,6 +70,37 @@ export function syncManifestContent(content, options = {}) {
   };
 }
 
+const bundlePath = '_assets/mcp/manifest.json';
+
+function syncMcpBundle(manifestPath, result) {
+  const file = path.join(path.dirname(manifestPath), bundlePath);
+  const referenced = result.content.includes(bundlePath);
+  if (!referenced && !fs.existsSync(file)) return;
+
+  const original = fs.readFileSync(file, 'utf8');
+  const bundle = JSON.parse(original);
+  if (!result.version || typeof bundle.bundle_version !== 'string') {
+    throw new Error(`Missing plugin or MCP bundle version: ${manifestPath}`);
+  }
+  // Preserve formatting and file-level checksums: the digest covers the exact JSON bytes.
+  const next = original.replace(/("bundle_version"\s*:\s*)"[^"]*"/, (_, prefix) =>
+    prefix + JSON.stringify(result.version));
+  if (JSON.parse(next).bundle_version !== result.version) throw new Error(`Invalid version: ${file}`);
+  if (referenced) {
+    // Both block YAML and inline JSON templates store the digest after the path.
+    const pin = /(_assets\/mcp\/manifest\.json["']?\s*,?\s*"?sha256"?:\s*"?)sha256:[a-f0-9]{64}/g;
+    if (!result.content.match(pin)) throw new Error(`Missing MCP template digest: ${manifestPath}`);
+    const digest = createHash('sha256').update(next).digest('hex');
+    const updated = result.content.replace(pin, `$1sha256:${digest}`);
+    result.changed ||= updated !== result.content;
+    result.content = updated;
+  }
+  if (next !== original) {
+    fs.writeFileSync(file, next);
+    result.changed = true;
+  }
+}
+
 export function syncProviderManifestFile(manifestPath, options = {}) {
   const content = fs.readFileSync(manifestPath, 'utf8');
   const result = syncManifestContent(content, {
@@ -76,7 +108,8 @@ export function syncProviderManifestFile(manifestPath, options = {}) {
       options.fallbackProviderCode || path.basename(path.dirname(manifestPath)),
   });
 
-  if (result.changed) {
+  syncMcpBundle(manifestPath, result);
+  if (result.content !== content) {
     fs.writeFileSync(manifestPath, result.content);
   }
 
@@ -87,7 +120,7 @@ export function syncProviderManifestFile(manifestPath, options = {}) {
 }
 
 export function syncProviderManifestVersions(rootDir = repoRoot) {
-  const providersDir = path.join(rootDir, 'runtime-extensions', '@taichuy');
+  const providersDir = path.join(rootDir, 'runtime-extensions');
   if (!fs.existsSync(providersDir)) {
     return {
       scannedFiles: [],
@@ -97,8 +130,13 @@ export function syncProviderManifestVersions(rootDir = repoRoot) {
 
   const manifestPaths = fs
     .readdirSync(providersDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => path.join(providersDir, entry.name, 'manifest.yaml'))
+    .filter(org => org.isDirectory() && org.name.startsWith('@'))
+    .flatMap(org => {
+      const dir = path.join(providersDir, org.name);
+      return fs.readdirSync(dir, { withFileTypes: true })
+        .filter(entry => entry.isDirectory())
+        .map(entry => path.join(dir, entry.name, 'manifest.yaml'));
+    })
     .filter((manifestPath) => fs.existsSync(manifestPath))
     .sort((left, right) => left.localeCompare(right));
 

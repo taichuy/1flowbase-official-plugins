@@ -52,6 +52,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Verify embedded MCP versions and digests before tagging
+        run: node --test scripts/_tests/mcp-bundle-version.test.mjs
+
       - name: Detect providers with version changes
         id: detect
         shell: bash

@@ -1,7 +1,7 @@
 manifest_version: 2
 schema_version: 1flowbase.plugin.manifest/v2
 plugin_id: umami
-version: 0.1.11
+version: 0.1.12
 publisher_namespace: taichuy
 vendor: Taichuy
 display_name: Umami
@@ -22,12 +22,12 @@ runtime:
   entry: bin/umami
   capabilities: ["runtime_host_call/v1"]
   limits: {}
-managed: {"module":{"bus_version":"v1","module_id":"umami","module_version":"0.1.11","module_kind":"runtime","contributions":[{"contribution_id":"umami.data","contributor_module_id":"umami","point_id":"1flowbase.plugin-data.owned-collection","contract_version":"1flowbase.plugin-data-model/v1","required_permissions":["plugin_data.owned.write"],"mode":"append"}]},"execution_bindings":[{"contribution_id":"umami.data","execution_mode":"declarative_only","runtime":{"protocol":"stdio_json","entry":"manifest.yaml"},"handler":"data","payload":{"kind":"data_models"}}]}
+managed: {"module":{"bus_version":"v1","module_id":"umami","module_version":"0.1.12","module_kind":"runtime","contributions":[{"contribution_id":"umami.data","contributor_module_id":"umami","point_id":"1flowbase.plugin-data.owned-collection","contract_version":"1flowbase.plugin-data-model/v1","required_permissions":["plugin_data.owned.write"],"mode":"append"}]},"execution_bindings":[{"contribution_id":"umami.data","execution_mode":"declarative_only","runtime":{"protocol":"stdio_json","entry":"manifest.yaml"},"handler":"data","payload":{"kind":"data_models"}}]}
 data_models: [{"contribution_version":"1flowbase.plugin-data-model/v1","storage_binding":"main","owned_collections":[{"collection_code":"umami_hosts","fields":[{"field_code":"host_id","field_type":"string","nullable":false},{"field_code":"name","field_type":"string","nullable":false},{"field_code":"base_url","field_type":"string","nullable":false},{"field_code":"username","field_type":"string","nullable":false},{"field_code":"enabled","field_type":"boolean","nullable":false},{"field_code":"credential_id","field_type":"string","nullable":false}]}]}]
 managed_service:
   scope: system
   worker_lifetime: actor_scope
-  mcp_instance: {"instance_id":"umami","name":"Umami","description":"Complete Umami management and analytics through shared saved connections.","template":{"path":"_assets/mcp/manifest.json","sha256":"sha256:14c7290422ff021ab4ee8187155dec6c6652dc8ccc17763ad194417fb5c27dc4"},"reset_on_activation":true}
+  mcp_instance: {"instance_id":"umami","name":"Umami","description":"Complete Umami management and analytics through shared saved connections.","template":{"path":"_assets/mcp/manifest.json","sha256":"sha256:5b1d6e76c934eee4c0a2bcd5a66edff45529b8ddb429f3211e9d8a8a02bd3e90"},"reset_on_activation":true}
   feature: {"feature_id":"umami.management","label":"Umami","description":"View analytics, monitor realtime traffic and manage Umami connections","route_id":"umami","path":"/settings/umami","icon":"bar-chart"}
   operations:
     - {"method":"GET","summary":"List Umami connections","description":"List shared saved Umami connections. Passwords and session tokens are never returned.","input_schema":{"$k":[2,"object",{"$k":[3,{"$s":0},{"$k":[2,"object",{"page":{"type":"integer","minimum":1},"page_size":{"$k":[11,"integer",1,100]},"search":{"$s":1}},[],false]},{"$s":0}]},["path","query","body"],false]},"output_schema":{"$k":[2,"object",{"success":{"$s":2},"items":{"$k":[5,"array",{"$s":3}]},"total":{"$s":4},"page":{"$s":4},"page_size":{"$s":4},"error":{"$s":5}},["success"],false]},"handler":"hosts.list","interface_id":"umami.hosts.list","execution_concurrency":"serialized","path":"/hosts","permission_profile":"list"}
