@@ -60,17 +60,44 @@ function hasBoundOperation(managed) {
       && bindings.some(binding => binding.contribution_id === contribution.contribution_id));
 }
 
+// Generated manifests use one JSON-valued operation per YAML list item.
+export function compactServiceFields(content) {
+  const profiles = content.match(/^permission_profiles: (.*)$/m);
+  if (!profiles) return null;
+  const service = content.split(/^managed_service: *\r?$/m)[1]?.split(/^[^\s]/m)[0];
+  const rows = service?.match(/^  operations: *\r?\n((?:    - .*\r?\n?)+)/m);
+  return {
+    permission_profiles: JSON.parse(profiles[1]),
+    managed_service: { operations: rows ? rows[1].trimEnd().split(/\r?\n/).map(row => JSON.parse(row.slice(6))) : [] },
+  };
+}
+
+function hasCompactOperations(managed, profiles, operations) {
+  return Boolean(managed?.module?.module_id && Array.isArray(operations) && operations.length
+    && operations.every(op => {
+      const grants = profiles?.[op.permission_profile];
+      return op.interface_id && !Object.hasOwn(op, 'contribution_id') && typeof op.handler === 'string'
+        && op.handler.trim() && Array.isArray(grants) && grants.includes('service.execute');
+    }));
+}
+
 export function hasManagedServiceOperations(content) {
   if (content.trimStart().startsWith('{')) {
     const manifest = JSON.parse(content);
     if (manifest.manifest_version !== 2 || manifest.consumption_kind !== 'runtime_extension') return false;
-    return hasBoundOperation(manifest.managed);
+    return hasBoundOperation(manifest.managed)
+      || hasCompactOperations(manifest.managed, manifest.permission_profiles, manifest.managed_service?.operations);
   }
   if (!/^manifest_version:\s*2\s*$/m.test(content)
       || !/^consumption_kind:\s*runtime_extension\s*$/m.test(content)) return false;
   const lines = content.split(/\r?\n/);
   const inline = content.match(/^managed:[ \t]*(\{.*\})[ \t]*$/m);
-  if (inline) return hasBoundOperation(JSON.parse(inline[1]));
+  if (inline) {
+    const managed = JSON.parse(inline[1]);
+    const compact = compactServiceFields(content);
+    if (!compact) return hasBoundOperation(managed);
+    return hasCompactOperations(managed, compact.permission_profiles, compact.managed_service.operations);
+  }
   const start = lines.findIndex(line => /^managed:\s*$/.test(line));
   if (start < 0) return false;
   const block = [];

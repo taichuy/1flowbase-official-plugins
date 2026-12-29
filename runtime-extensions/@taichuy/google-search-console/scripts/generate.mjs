@@ -1,10 +1,13 @@
+import { compactManifest } from '../../../_maintenance/compact-manifest.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 export const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const version = '0.1.5';
+const version = fs.readFileSync(path.join(pluginRoot, 'Cargo.toml'), 'utf8')
+  .match(/^version\s*=\s*"(\d+\.\d+\.\d+)"\s*$/m)?.[1];
+if (!version) throw new Error('Missing plugin version');
 const minHost = '0.6.6';
 const pluginId = 'google-search-console';
 const instanceId = 'google_search_console';
@@ -722,7 +725,7 @@ export function generate(root = pluginRoot, { check = false } = {}) {
     schema_version: '1flowbase.mcp.bundle/v2',
     organization: 'taichuy',
     bundle_id: pluginId,
-    bundle_version: version,
+    bundle_version: '0.1.5', // Independently versioned MCP bundle; preserve its published digest.
     locale: 'zh_Hans',
     minimum_host_version: minHost,
     exported_from_system_version: minHost,
@@ -730,14 +733,6 @@ export function generate(root = pluginRoot, { check = false } = {}) {
     files: mcpManifestFiles,
   });
 
-  const permissions = [
-    'service.execute',
-    'plugin_data.owned.write',
-    'credential.manage',
-    'ephemeral.manage',
-    'execution.gate',
-    'network.http.request',
-  ];
 
   const dataModels = [{
     contribution_version: '1flowbase.plugin-data-model/v1',
@@ -795,6 +790,7 @@ export function generate(root = pluginRoot, { check = false } = {}) {
     vendor: 'Taichuy',
     display_name: 'Google Search Console',
     description: 'One-click Google OAuth login, Search Console sites, sitemaps, search analytics, URL inspection, and MCP tools.',
+    icon: '_assets/icon.svg',
     source_kind: 'official_registry',
     trust_level: 'verified_official',
     consumption_kind: 'runtime_extension',
@@ -824,14 +820,6 @@ export function generate(root = pluginRoot, { check = false } = {}) {
         module_version: version,
         module_kind: 'runtime',
         contributions: [
-          ...operations.map((op) => ({
-            contribution_id: op.contribution_id,
-            contributor_module_id: pluginId,
-            point_id: '1flowbase.managed-service.operation',
-            contract_version: '1',
-            required_permissions: permissions,
-            mode: 'append',
-          })),
           {
             contribution_id: `${pluginId}.data`,
             contributor_module_id: pluginId,
@@ -843,16 +831,6 @@ export function generate(root = pluginRoot, { check = false } = {}) {
         ],
       },
       execution_bindings: [
-        ...operations.map((op) => ({
-          contribution_id: op.contribution_id,
-          execution_mode: 'process_per_call',
-          runtime: {
-            protocol: 'stdio_json_multiplex_v1',
-            entry: `bin/${pluginId}`,
-            capabilities: ['runtime_host_call/v1'],
-          },
-          handler: op.handler,
-        })),
         {
           contribution_id: `${pluginId}.data`,
           execution_mode: 'declarative_only',
@@ -886,7 +864,7 @@ export function generate(root = pluginRoot, { check = false } = {}) {
         path: `/settings/${pluginId}`,
         icon: 'bar-chart',
       },
-      operations: operations.map(({ operation_id, handler, mcp, record_permission, ...op }) => ({
+      operations: operations.map(({ operation_id, mcp, record_permission, ...op }) => ({
         ...(record_permission ? { record_permission } : {}),
         ...op,
       })),
@@ -900,6 +878,28 @@ export function generate(root = pluginRoot, { check = false } = {}) {
     keywords: ['google', 'search-console', 'seo', 'sitemaps', 'analytics', 'mcp'],
   };
 
+  const read = ['service.execute', 'plugin_data.owned.read'];
+  const write = ['service.execute', 'plugin_data.owned.write'];
+  const secret = [...write, 'credential.manage'];
+  const revoke = [...secret, 'ephemeral.manage'];
+  const exchange = [...revoke, 'network.http.request'];
+  // Refresh can persist reauthorization status even on read-only Google requests.
+  compactManifest(manifest, {
+    read, secret, revoke, exchange,
+    update: [...write, 'ephemeral.manage'],
+    authorize: [...read, 'credential.manage', 'ephemeral.manage'],
+    google: [...exchange, 'execution.gate'],
+  }, handler => ({
+    'oauth_config.get': 'read', 'oauth_config.save': 'secret',
+    'oauth.start': 'authorize', 'oauth.complete': 'exchange',
+    'accounts.list': 'read', 'accounts.get': 'read', 'accounts.update': 'update',
+    'accounts.delete': 'revoke', 'sites.list': 'read',
+    'accounts.test': 'google', 'sites.sync': 'google', 'sites.get': 'google',
+    'sites.add': 'google', 'sites.delete': 'google', 'sites.overview': 'google',
+    'sitemaps.list': 'google', 'sitemaps.get': 'google', 'sitemaps.submit': 'google',
+    'sitemaps.delete': 'google', 'sitemaps.fetch_entries': 'google',
+    'analytics.query': 'google', 'inspection.inspect': 'google',
+  })[handler]);
   const scalar = (value) => (typeof value === 'string' && /^[A-Za-z0-9_./@-]+$/.test(value) ? value : JSON.stringify(value));
   const lines = [];
   for (const [name, value] of Object.entries(manifest)) {

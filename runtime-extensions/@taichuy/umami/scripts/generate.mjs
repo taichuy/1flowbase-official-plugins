@@ -1,3 +1,4 @@
+import { compactManifest } from '../../../_maintenance/compact-manifest.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -158,14 +159,13 @@ export function generate(root = pluginRoot, { check = false } = {}) {
   });
   const hash = value => `sha256:${createHash('sha256').update(value).digest('hex')}`;
   write('_assets/mcp/manifest.json', { schema_version: '1flowbase.mcp.bundle/v2', organization: 'taichuy', bundle_id: 'umami', bundle_version: version, locale: 'zh_Hans', minimum_host_version: '0.6.3', exported_from_system_version: '0.6.3', exported_at: '2026-11-15T00:00:00Z', files: [...files].filter(([file]) => file.startsWith('_assets/mcp/')).map(([file, bytes]) => ({ path: file.slice('_assets/mcp/'.length), kind: file.includes('/tools/') ? 'tool' : 'instance', sha256: hash(bytes) })) });
-  const permissions = ['service.execute', 'plugin_data.owned.write', 'credential.manage', 'ephemeral.manage', 'network.http.request'];
   const manifest = {
     manifest_version: 2, schema_version: '1flowbase.plugin.manifest/v2', plugin_id: 'umami', version, publisher_namespace: 'taichuy', vendor: 'Taichuy', display_name: 'Umami', description: 'Shared Umami connections, automatic authentication and the complete self-hosted API with MCP.', icon: '_assets/icon.svg', source_kind: 'official_registry', trust_level: 'verified_official', consumption_kind: 'runtime_extension', execution_mode: 'process_per_call', slot_codes: [], binding_targets: ['system'], selection_mode: 'assignment_then_select', minimum_host_version: '0.6.3', contract_version: '1flowbase.extension-bus/v1',
     permissions: { network: 'outbound_only', secrets: 'host_managed', storage: 'host_managed', mcp: 'none', subprocess: 'deny' },
     runtime: { protocol: 'stdio_json_multiplex_v1', entry: 'bin/umami', capabilities: ['runtime_host_call/v1'], limits: {} },
-    managed: { module: { bus_version: 'v1', module_id: 'umami', module_version: version, module_kind: 'runtime', contributions: registrations.map(op => ({ contribution_id: op.contribution_id, contributor_module_id: 'umami', point_id: '1flowbase.managed-service.operation', contract_version: '1', required_permissions: permissions, mode: 'append' })) }, execution_bindings: registrations.map(op => ({ contribution_id: op.contribution_id, execution_mode: 'process_per_call', runtime: { protocol: 'stdio_json_multiplex_v1', entry: 'bin/umami', capabilities: ['runtime_host_call/v1'] }, handler: op.handler })) },
+    managed: { module: { bus_version: 'v1', module_id: 'umami', module_version: version, module_kind: 'runtime', contributions: [] }, execution_bindings: [] },
     data_models: [{ contribution_version: '1flowbase.plugin-data-model/v1', storage_binding: 'main', owned_collections: [{ collection_code: 'umami_hosts', fields: ['host_id', 'name', 'base_url', 'username', 'enabled', 'credential_id'].map(field => ({ field_code: field, field_type: field === 'enabled' ? 'boolean' : 'string', nullable: false })) }] }],
-    managed_service: { scope: 'system', worker_lifetime: 'actor_scope', mcp_instance: { instance_id: 'umami', name: 'Umami', description: 'Complete Umami management and analytics through shared saved connections.', template: { path: '_assets/mcp/manifest.json', sha256: hash(files.get('_assets/mcp/manifest.json')) }, reset_on_activation: true }, feature: { feature_id: 'umami.management', label: 'Umami', description: 'View analytics, monitor realtime traffic and manage Umami connections', route_id: 'umami', path: '/settings/umami', icon: 'bar-chart' }, operations: registrations.map(({ operation_id, group, handler, ...op }) => ({ ...op, execution_concurrency: operation_id.startsWith('hosts.') ? 'serialized' : 'parallel' })) },
+    managed_service: { scope: 'system', worker_lifetime: 'actor_scope', mcp_instance: { instance_id: 'umami', name: 'Umami', description: 'Complete Umami management and analytics through shared saved connections.', template: { path: '_assets/mcp/manifest.json', sha256: hash(files.get('_assets/mcp/manifest.json')) }, reset_on_activation: true }, feature: { feature_id: 'umami.management', label: 'Umami', description: 'View analytics, monitor realtime traffic and manage Umami connections', route_id: 'umami', path: '/settings/umami', icon: 'bar-chart' }, operations: registrations.map(({ operation_id, group, ...op }) => ({ ...op, execution_concurrency: operation_id.startsWith('hosts.') ? 'serialized' : 'parallel' })) },
     settings_pages: [{ feature_id: 'umami.management', contribution_code: 'umami_settings', source_file: 'ui/settings.tsx', language: 'tsx' }], keywords: ['umami', 'analytics', 'websites', 'mcp'],
   };
   manifest.managed.module.contributions.push({ contribution_id: 'umami.data', contributor_module_id: 'umami', point_id: '1flowbase.plugin-data.owned-collection', contract_version: '1flowbase.plugin-data-model/v1', required_permissions: ['plugin_data.owned.write'], mode: 'append' });
@@ -173,6 +173,18 @@ export function generate(root = pluginRoot, { check = false } = {}) {
   // Keep the runtime section in conventional YAML for the existing packager.
   // Managed bindings are a supported JSON-valued YAML field; operation records
   // remain one per line so generated manifests stay reviewable and bounded.
+  const readGrants = ['service.execute', 'plugin_data.owned.read'];
+  const writeGrants = ['service.execute', 'plugin_data.owned.write', 'credential.manage', 'ephemeral.manage'];
+  compactManifest(manifest, {
+    list: readGrants,
+    save: [...writeGrants, 'network.http.request'],
+    remove: writeGrants,
+    draft: [...readGrants, 'credential.manage', 'network.http.request'],
+    remote: [...readGrants, 'credential.manage', 'ephemeral.manage', 'network.http.request'],
+  }, handler => handler.startsWith('upstream.') ? 'remote' : ({
+    'hosts.list': 'list', 'hosts.create': 'save', 'hosts.update': 'save',
+    'hosts.delete': 'remove', 'hosts.test_draft': 'draft', 'hosts.test': 'remote',
+  })[handler]);
   const scalar = value => typeof value === 'string' && /^[A-Za-z0-9_./@-]+$/.test(value) ? value : JSON.stringify(value);
   const manifestLines = [];
   for (const [name, value] of Object.entries(manifest)) {

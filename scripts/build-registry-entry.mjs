@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { hasManagedServiceOperations } from './detect-version-releases.mjs';
+import { compactServiceFields, hasManagedServiceOperations } from './detect-version-releases.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -48,9 +48,18 @@ function readListField(content, fieldName) {
 
 // Display metadata only. The host verifies the packaged manifest for authorization.
 export function contributionPermissions(content) {
-  if (content.trimStart().startsWith('{')) {
-    const contributions = JSON.parse(content).managed?.module?.contributions ?? [];
-    return normalizeList(contributions.flatMap((item) => item.required_permissions ?? []));
+  const inline = content.match(/^managed:[ \t]*(\{.*\})[ \t]*$/m);
+  if (inline || content.trimStart().startsWith('{')) {
+    const doc = inline ? { managed: JSON.parse(inline[1]), ...compactServiceFields(content) } : JSON.parse(content);
+    const grants = (doc.managed?.module?.contributions ?? []).flatMap(item => item.required_permissions ?? []);
+    if (doc.permission_profiles) {
+      for (const op of doc.managed_service?.operations ?? []) {
+        const profile = doc.permission_profiles[op.permission_profile];
+        if (!Array.isArray(profile)) throw new Error(`Unknown permission profile: ${op.permission_profile}`);
+        grants.push(...profile);
+      }
+    }
+    return normalizeList(grants);
   }
   // Match the managed module only; ignore comments and derive block depth from its keys.
   const lines = content.split(/\r?\n/).map((line) => line.replace(/(?:^|\s+)#.*$/, '').trimEnd()).filter(Boolean);

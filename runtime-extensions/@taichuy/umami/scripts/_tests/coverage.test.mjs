@@ -8,7 +8,17 @@ import { generate, pluginRoot } from '../generate.mjs';
 const json = file => JSON.parse(fs.readFileSync(path.join(pluginRoot, file), 'utf8'));
 const source = json('_assets/api/upstream-contracts.json');
 const lines = fs.readFileSync(path.join(pluginRoot, 'manifest.yaml'), 'utf8').split('\n');
-const operations = lines.filter(line => line.startsWith('    - {')).map(line => JSON.parse(line.slice(6)));
+const keys = JSON.parse(lines.find(line => line.startsWith('schema_keys: ')).slice('schema_keys: '.length));
+function unpack(_, value) {
+  if (!value?.$k) return value;
+  const [index, ...values] = value.$k;
+  return Object.fromEntries(keys[index].map((name, i) => [name, values[i]]));
+}
+const fragments = JSON.parse(lines.find(line => line.startsWith('schema_fragments: ')).slice('schema_fragments: '.length), unpack);
+for (let i = fragments.length - 2; i >= 0; i--) {
+  fragments[i] = JSON.parse(JSON.stringify(fragments[i]), (_, value) => value?.$s === undefined ? value : fragments[i + 1][value.$s]);
+}
+const operations = lines.filter(line => line.startsWith('    - {')).map(line => JSON.parse(line.slice(6), (_, value) => value?.$s === undefined ? unpack(_, value) : fragments[0][value.$s]));
 const managed = JSON.parse(lines.find(line => line.startsWith('managed: ')).slice('managed: '.length));
 const bundle = json('_assets/mcp/manifest.json');
 const toolFiles = bundle.files.filter(file => file.kind === 'tool');
@@ -36,14 +46,14 @@ test('all canonical and legacy routes have registered operations, execution bind
   assert.equal(dataBindings.length, 1, 'Owned collections require one explicit declarative payload binding');
   assert.equal(dataBindings[0].execution_mode, 'declarative_only');
   assert.ok(managed.module.contributions.some(contribution => contribution.contribution_id === dataBindings[0].contribution_id && contribution.point_id === '1flowbase.plugin-data.owned-collection'));
-  const canonicalFields = new Set(['interface_id', 'contribution_id', 'method', 'path', 'summary', 'description', 'input_schema', 'output_schema', 'execution_concurrency']);
+  const canonicalFields = new Set(['interface_id', 'handler', 'permission_profile', 'method', 'path', 'summary', 'description', 'input_schema', 'output_schema', 'execution_concurrency']);
   for (const operation of operations) for (const field of Object.keys(operation)) assert.ok(canonicalFields.has(field), `Unknown ManagedServiceOperation field: ${field}`);
   for (const upstream of inventory) {
     const id = `umami.api.${upstream.operation_id}`;
     const operation = operations.find(op => op.interface_id === id);
     assert.ok(operation, id);
-    assert.equal(key(operation), `${upstream.method} /api/console/managed-services/umami/hosts/{host_id}${upstream.path}`);
-    assert.ok(managed.execution_bindings.some(binding => binding.contribution_id === id && binding.handler === `upstream.${upstream.operation_id}`));
+    assert.equal(key(operation), `${upstream.method} /hosts/{host_id}${upstream.path}`);
+    assert.equal(operation.handler, `upstream.${upstream.operation_id}`);
     assert.equal(tools.filter(tool => tool.execution_target.interface_id === id).length, 1, id);
   }
   assert.equal(tools.length, 208);

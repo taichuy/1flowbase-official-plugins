@@ -1,3 +1,4 @@
+import { compactManifest } from '../../../_maintenance/compact-manifest.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -322,11 +323,6 @@ function generate(root, { check }) {
         sha256: hash(bytes),
       })),
   });
-  const permissions = [
-    "service.execute",
-    "credential.manage",
-    "network.http.request",
-  ];
   const manifest = {
     manifest_version: 2,
     schema_version: "1flowbase.plugin.manifest/v2",
@@ -365,25 +361,9 @@ function generate(root, { check }) {
         module_id: "horizon",
         module_version: version,
         module_kind: "runtime",
-        contributions: registrations.map((op) => ({
-          contribution_id: op.contribution_id,
-          contributor_module_id: "horizon",
-          point_id: "1flowbase.managed-service.operation",
-          contract_version: "1",
-          required_permissions: permissions,
-          mode: "append",
-        })),
+        contributions: [],
       },
-      execution_bindings: registrations.map((op) => ({
-        contribution_id: op.contribution_id,
-        execution_mode: "process_per_call",
-        runtime: {
-          protocol: "stdio_json_multiplex_v1",
-          entry: "bin/horizon",
-          capabilities: ["runtime_host_call/v1"],
-        },
-        handler: op.handler,
-      })),
+      execution_bindings: [],
     },
     managed_service: {
       scope: "system",
@@ -407,7 +387,7 @@ function generate(root, { check }) {
         icon: "bar-chart",
       },
       operations: registrations.map(
-        ({ operation_id, group, handler, ...op }) => ({
+        ({ operation_id, group, ...op }) => ({
           ...op,
           execution_concurrency:
             operation_id === "save" ? "serialized" : "parallel",
@@ -427,6 +407,11 @@ function generate(root, { check }) {
   // Keep the runtime section in conventional YAML for the existing packager.
   // Managed bindings are a supported JSON-valued YAML field; operation records
   // remain one per line so generated manifests stay reviewable and bounded.
+  const local = ["service.execute", "credential.manage"];
+  compactManifest(manifest, {
+    local,
+    remote: [...local, "network.http.request"],
+  }, handler => ["settings", "save", "list_channels"].includes(handler) ? "local" : "remote");
   const scalar = (value) =>
     typeof value === "string" && /^[A-Za-z0-9_./@-]+$/.test(value)
       ? value
