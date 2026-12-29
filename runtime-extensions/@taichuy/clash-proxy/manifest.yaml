@@ -1,7 +1,7 @@
 manifest_version: 1
 plugin_id: clash-proxy
 publisher_namespace: 1flowbase
-version: 0.3.2
+version: 0.3.3
 vendor: 1flowbase
 display_name: Clash / Mihomo Proxy
 description: Loopback-only HTTP forward proxy backed by an encrypted Clash/Mihomo subscription URL
@@ -27,7 +27,9 @@ permissions:
   secrets: provider_instance_only
   storage: none
   mcp: none
-  subprocess: deny
+  # The packager fills this list from the staged target core before signing.
+  subprocess: bundled_allowlist
+  bundled_allowlist: []
 runtime:
   protocol: stdio_json_worker
   entry: bin/clash-proxy-provider

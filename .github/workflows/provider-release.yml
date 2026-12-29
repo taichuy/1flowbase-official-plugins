@@ -341,6 +341,14 @@ jobs:
               execFileSync('tar', ['-xzf', packageFile, '-C', root]);
               const publicKey = crypto.createPublicKey(fs.readFileSync(process.env.SIGNING_KEY_FILE, 'utf8'));
               const receipt = verifySignedRuntimeCoreRelease(root, publicKey);
+              const manifest = fs.readFileSync(path.join(root, 'manifest.yaml'), 'utf8');
+              assert.ok(manifest.includes([
+                '  subprocess: bundled_allowlist',
+                '  bundled_allowlist:',
+                `    - path: ${receipt.runtime_core.artifact_path}`,
+                `      sha256: ${receipt.runtime_core.artifact_sha256}`,
+                '',
+              ].join('\n')), 'signed manifest must pin the staged Mihomo core');
               const core = path.join(root, ...receipt.runtime_core.artifact_path.split('/'));
               fs.appendFileSync(core, 'tamper');
               assert.throws(() => verifySignedRuntimeCoreRelease(root, publicKey), /artifact_sha256/);

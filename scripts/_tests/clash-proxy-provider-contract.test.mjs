@@ -47,3 +47,12 @@ test('NC-06 release builds pinned Mihomo Alpha as a separately attested core and
   assert.match(workflow, /verifySignedRuntimeCoreRelease/);
   assert.match(workflow, /appendFileSync\(core, 'tamper'\)/);
 });
+
+test('Mihomo requires the target-specific signed bundled subprocess declaration', () => {
+  const manifest = read('manifest.yaml');
+  assert.match(manifest, /^  subprocess: bundled_allowlist$/m);
+  assert.match(manifest, /^  bundled_allowlist: \[\]$/m);
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/provider-release.yml'), 'utf8');
+  assert.match(workflow, /receipt\.runtime_core\.artifact_sha256/);
+  assert.match(workflow, /receipt\.runtime_core\.artifact_path/);
+});
