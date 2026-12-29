@@ -359,10 +359,12 @@ test('AC-CAT-1 source locators resolve independently from publisher-based runtim
     : 0;
   // Publisher registries and canonical published entries are independent inputs.
   // Compare identities as well as counts so adding a client cannot hide a lost host.
+  const { plugins } = read(repositoryRoot, 'official-registry.json');
+  for (const { manifest_locator } of plugins) {
+    assert.ok(fs.existsSync(path.join(repositoryRoot, manifest_locator)), manifest_locator);
+  }
   const runtimeIdentities = new Set(
-    read(repositoryRoot, 'official-registry.json').plugins
-      .filter((plugin) => fs.existsSync(path.join(repositoryRoot, plugin.manifest_locator)))
-      .map((plugin) => `runtime-extensions:${plugin.publisher_namespace}/${plugin.provider_code}`),
+    plugins.map((plugin) => `runtime-extensions:${plugin.publisher_namespace}/${plugin.provider_code}`),
   );
   const runtimeRoot = path.join(repositoryRoot, 'runtime-extensions');
   for (const organization of fs.readdirSync(runtimeRoot, { withFileTypes: true })) {
@@ -453,7 +455,7 @@ test('AC-CAT-1 source locators resolve independently from publisher-based runtim
 
   // Pin the existing multiplex integrations independently of manifest-derived expectations.
   for (const [artifact, protocol] of [
-    ['taichuy-calendar', 'stdio_json'],
+    ['taichuy-calendar', 'stdio_json_multiplex_v1'],
     ['browser-obscura', 'stdio_json_multiplex_v1'],
     ['wechat-chat-channels', 'stdio_json_multiplex_v1'],
   ]) {
