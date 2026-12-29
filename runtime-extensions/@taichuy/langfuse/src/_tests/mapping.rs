@@ -47,6 +47,9 @@ fn lossless_capsule_roundtrip_preserves_large_raw_values_and_original_identity()
     let attributes = exported["resourceSpans"][0]["scopeSpans"][0]["spans"][0]["attributes"]
         .as_array()
         .unwrap();
+    assert!(!attributes
+        .iter()
+        .any(|attr| attr["key"] == "1flowbase.agent_log.source_fact"));
     let metadata = attributes
         .iter()
         .find(|a| a["key"] == "langfuse.observation.metadata")

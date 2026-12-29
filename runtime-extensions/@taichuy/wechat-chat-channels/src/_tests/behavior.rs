@@ -184,6 +184,11 @@ async fn qr_flow_recovers_host_secrets_redirects_then_binds_scanner() {
     assert_eq!(view(&begun), NotificationAuthorizationStatus::Pending);
     apply(&mut stored, &begun);
     assert_eq!(stored["qr_credential"], "challenge");
+    let wire = serde_json::to_value(&begun).unwrap();
+    assert_eq!(
+        wire["authorization"]["user_action"]["uri"],
+        stored["qr_code_url"]
+    );
     for _ in 0..3 {
         let polled = run(
             &mock,

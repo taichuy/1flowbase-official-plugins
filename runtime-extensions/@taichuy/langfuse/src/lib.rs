@@ -36,9 +36,6 @@ impl From<ApplicationLogsClientError> for Failure {
                 status: error.status,
                 details: error.details,
             },
-            ApplicationLogsClientError::Transport(
-                runtime_extension_sdk::MultiplexError::FrameTooLarge,
-            ) => fail("host_application_logs_frame_too_large"),
             _ => fail("host_application_logs_transport"),
         }
     }

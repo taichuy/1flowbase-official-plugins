@@ -47,9 +47,6 @@ impl Transport {
                     status: error.status,
                     details: error.details,
                 },
-                HttpEgressClientError::Transport(
-                    runtime_extension_sdk::MultiplexError::FrameTooLarge,
-                ) => fail("host_http_frame_too_large"),
                 _ => fail("host_http_transport"),
             })?;
         let bytes = STANDARD

@@ -100,6 +100,14 @@ pub fn to_langfuse(mut otlp: Value) -> Result<Value> {
                 if let Some(encoded) = text(&attributes, SOURCE) {
                     let metadata = json!({"1flowbase_agent_log":encoded});
                     capsule(&metadata)?;
+                    // The provider projection replaces, never duplicates, the neutral authority.
+                    if attributes
+                        .iter()
+                        .any(|attr| attr["key"] == "langfuse.observation.metadata")
+                    {
+                        return Err(fail("langfuse_source_fact_ambiguous"));
+                    }
+                    attributes.retain(|attr| attr["key"] != SOURCE);
                     attributes.push(attribute("langfuse.observation.metadata", metadata));
                 }
                 for (from, to) in [

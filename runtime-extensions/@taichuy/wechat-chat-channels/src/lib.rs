@@ -1,9 +1,8 @@
 //! Tencent iLink notification supplier. Host owns all persistence and trusted call scope.
 use base64::{engine::general_purpose::STANDARD, Engine};
 use runtime_extension_sdk::{
-    execute_communication, notification_send_receipt, CapabilityStdioRequest,
-    NotificationActivityState, NotificationAuthorizationActionKind,
-    NotificationAuthorizationOperation, NotificationAuthorizationStatus,
+    execute_communication, notification_send_receipt, AuthChallenge, CapabilityStdioRequest,
+    NotificationActivityState, NotificationAuthorizationOperation, NotificationAuthorizationStatus,
     NotificationAuthorizationUserAction, NotificationAuthorizationView,
     NotificationDeliveryWindowStatus, NotificationDeliveryWindowView, NotificationFailureCode,
     NotificationOperation, NotificationRuntimeInput, NotificationRuntimeResult,
@@ -282,8 +281,9 @@ fn pending(secrets: &Secrets) -> Result<NotificationAuthorizationView, ProviderE
         status: NotificationAuthorizationStatus::Pending,
         delivery_window: None,
         user_action: Some(NotificationAuthorizationUserAction {
-            kind: NotificationAuthorizationActionKind::QrCode,
-            qr_code_url: raw.to_string(),
+            challenge: AuthChallenge::QrCode {
+                uri: raw.to_string(),
+            },
             poll_interval_seconds: 2,
             expires_at: None,
         }),
