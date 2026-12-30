@@ -14,7 +14,6 @@ use serde_json::{json, Map, Value};
 
 mod count_tokens;
 mod dsml;
-mod tool_choice;
 mod upstream_error;
 
 #[cfg(test)]
@@ -278,8 +277,11 @@ pub struct ProviderInvocationInput {
     pub request_context: NativeModelRequestContext,
     #[serde(default)]
     pub required_capabilities: BTreeSet<ProviderInvocationCapability>,
-    #[serde(default)]
-    pub tools: Vec<Value>,
+    #[serde(
+        default,
+        deserialize_with = "provider_observation::chat::deserialize_tools"
+    )]
+    pub tools: Option<Vec<Value>>,
     #[serde(default)]
     pub mcp_bindings: Vec<Value>,
     #[serde(default)]
@@ -921,9 +923,9 @@ fn build_chat_completion_body(input: &ProviderInvocationInput) -> Result<Value> 
     {
         body.insert("response_format".to_string(), response_format);
     }
-    if !input.tools.is_empty() {
-        body.insert("tools".to_string(), Value::Array(input.tools.clone()));
-    } else if let Some(tools) = parameter_value(input, "tools") {
+    if let Some(tools) = provider_observation::chat::tools(input.tools.as_deref(), || {
+        parameter_value(input, "tools")
+    }) {
         body.insert("tools".to_string(), tools);
     }
     if let Some(user_id) = parameter_value(input, "user_id") {
@@ -946,7 +948,10 @@ fn build_chat_completion_body(input: &ProviderInvocationInput) -> Result<Value> 
         }
     }
     if let Some(value) = input.model_parameters.get("tool_choice") {
-        body.insert("tool_choice".to_string(), tool_choice::to_chat_wire(value)?);
+        body.insert(
+            "tool_choice".to_string(),
+            provider_observation::chat::tool_choice(value)?,
+        );
     }
 
     Ok(Value::Object(body))
@@ -2300,10 +2305,10 @@ mod tests {
                     content_blocks: None,
                 },
             ],
-            tools: vec![serde_json::json!({
+            tools: Some(vec![serde_json::json!({
                 "type": "function",
                 "function": { "name": "lookup", "parameters": { "type": "object" } }
-            })],
+            })]),
             model_parameters: BTreeMap::from([
                 ("thinking_type".to_string(), serde_json::json!("enabled")),
                 ("reasoning_effort".to_string(), serde_json::json!("max")),
@@ -2556,7 +2561,7 @@ mod tests {
                     content_blocks: None,
                 },
             ],
-            tools: vec![serde_json::json!({
+            tools: Some(vec![serde_json::json!({
                 "type": "function",
                 "function": {
                     "name": "get_weather",
@@ -2571,7 +2576,7 @@ mod tests {
                         "additionalProperties": false
                     }
                 }
-            })],
+            })]),
             model_parameters: BTreeMap::from([(
                 "tool_choice".to_string(),
                 serde_json::json!("required"),

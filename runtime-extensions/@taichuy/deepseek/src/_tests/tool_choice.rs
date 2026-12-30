@@ -4,10 +4,10 @@ use serde_json::{json, Value};
 fn request_with_choice(choice: Value) -> anyhow::Result<Value> {
     let mut input = ProviderInvocationInput {
         model: "deepseek-chat".to_string(),
-        tools: vec![json!({
+        tools: Some(vec![json!({
             "type": "function",
             "function": {"name": "get_weather", "parameters": {"type": "object"}}
-        })],
+        })]),
         ..ProviderInvocationInput::default()
     };
     input.model_parameters.insert("tool_choice".into(), choice);
@@ -92,4 +92,22 @@ fn request_builder_keeps_absent_choice_absent() {
         .unwrap()
         .get("tool_choice")
         .is_none());
+}
+
+#[test]
+fn outbound_only_absent_tools_inherit_parameter() {
+    let old = json!([{"type":"function","function":{"name":"old"}}]);
+    let mut raw = json!({"contract_version":"1flowbase.provider/v2","provider_instance_id":"test",
+        "provider_code":"deepseek","protocol":"deepseek","model":"test","messages":[{"role":"user","content":"hi"}],
+        "model_parameters":{"tools":old.to_string()}});
+    let wire = |raw: &Value| {
+        build_chat_completion_body(&serde_json::from_value(raw.clone()).unwrap()).unwrap()
+    };
+    assert_eq!(wire(&raw)["tools"], old);
+    raw["tools"] = json!([]);
+    assert!(wire(&raw).get("tools").is_none());
+    raw["tools"] = json!([{"type":"function","function":{"name":"new"}}]);
+    assert_eq!(wire(&raw)["tools"], raw["tools"]);
+    raw["tools"] = Value::Null;
+    assert!(serde_json::from_value::<ProviderInvocationInput>(raw).is_err());
 }

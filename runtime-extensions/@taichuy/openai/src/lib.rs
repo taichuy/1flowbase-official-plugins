@@ -1,3 +1,4 @@
+use provider_observation::chat::{chat_content_item, responses_image_content_item};
 mod protocol_observation;
 use protocol_observation::{ObserveRequest, ObserveResponse};
 use std::{
@@ -89,7 +90,6 @@ const PASSTHROUGH_RESPONSE_PARAMETERS: &[&str] = &[
 const PASSTHROUGH_CHAT_PARAMETERS: &[&str] = &[
     "temperature",
     "top_p",
-    "tool_choice",
     "store",
     "parallel_tool_calls",
     "service_tier",
@@ -3251,6 +3251,12 @@ fn build_chat_request_body(
             Value::String(reasoning_effort),
         );
     }
+    if let Some(value) = input.model_parameters.get("tool_choice") {
+        body.insert(
+            "tool_choice".to_string(),
+            provider_observation::chat::tool_choice(value)?,
+        );
+    }
     for key in PASSTHROUGH_CHAT_PARAMETERS {
         if let Some(value) = parameter_value(input, key) {
             body.insert((*key).to_string(), value);
@@ -3336,27 +3342,6 @@ fn chat_message_content(message: &ProviderMessage) -> Value {
         return Value::String(message.content.clone());
     }
     Value::Array(items.into_iter().filter_map(chat_content_item).collect())
-}
-
-fn chat_content_item(item: Value) -> Option<Value> {
-    match item.get("type").and_then(Value::as_str) {
-        Some("input_text") => Some(json!({
-            "type": "text",
-            "text": item.get("text")?.clone(),
-        })),
-        Some("input_image") => {
-            let mut image_url = Map::new();
-            image_url.insert("url".to_string(), item.get("image_url")?.clone());
-            if let Some(detail) = item.get("detail") {
-                image_url.insert("detail".to_string(), detail.clone());
-            }
-            Some(json!({
-                "type": "image_url",
-                "image_url": image_url,
-            }))
-        }
-        _ => None,
-    }
 }
 
 fn build_native_responses_request_body(
@@ -3795,60 +3780,6 @@ fn responses_content_item(part: &Value) -> Option<Value> {
 fn responses_text_content_item(text: &str) -> Option<Value> {
     let trimmed = text.trim();
     (!trimmed.is_empty()).then(|| json!({ "type": "input_text", "text": text }))
-}
-
-fn responses_image_content_item(object: &Map<String, Value>) -> Option<Value> {
-    let image_url = object
-        .get("source")
-        .and_then(responses_image_source_url)
-        .or_else(|| object.get("image_url").and_then(responses_image_url))
-        .or_else(|| object.get("image").and_then(responses_image_url))
-        .or_else(|| object.get("url").and_then(responses_image_url))?;
-    let mut item = Map::new();
-    item.insert("type".to_string(), Value::String("input_image".to_string()));
-    item.insert("image_url".to_string(), Value::String(image_url));
-    if let Some(detail) = object
-        .get("detail")
-        .or_else(|| {
-            object
-                .get("image_url")
-                .and_then(|value| value.get("detail"))
-        })
-        .cloned()
-    {
-        item.insert("detail".to_string(), detail);
-    }
-    Some(Value::Object(item))
-}
-
-fn responses_image_source_url(source: &Value) -> Option<String> {
-    let object = source.as_object()?;
-    match object.get("type").and_then(Value::as_str) {
-        Some("base64") | None => responses_base64_image_source_url(object),
-        Some("url") => object
-            .get("url")
-            .and_then(Value::as_str)
-            .map(ToOwned::to_owned),
-        _ => None,
-    }
-}
-
-fn responses_base64_image_source_url(object: &Map<String, Value>) -> Option<String> {
-    let media_type = object
-        .get("media_type")
-        .and_then(Value::as_str)
-        .unwrap_or("image/png");
-    let data = object.get("data").and_then(Value::as_str)?;
-    Some(format!("data:{media_type};base64,{data}"))
-}
-
-fn responses_image_url(value: &Value) -> Option<String> {
-    value.as_str().map(ToOwned::to_owned).or_else(|| {
-        value
-            .get("url")
-            .and_then(Value::as_str)
-            .map(ToOwned::to_owned)
-    })
 }
 
 fn responses_content_items_contain_media(items: &[Value]) -> bool {

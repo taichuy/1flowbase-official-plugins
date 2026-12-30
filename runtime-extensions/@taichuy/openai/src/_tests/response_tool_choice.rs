@@ -122,3 +122,31 @@ fn namespaced_choice_and_history_survive_http_and_websocket_request_bodies() {
         assert!(wire["input"][2].get("namespace").is_none());
     }
 }
+
+#[test]
+fn outbound_chat_uses_nested_function_and_scalar_policies_only() {
+    for (choice, expected) in [
+        (json!({"type":"none"}), json!("none")),
+        (json!({"type":"auto"}), json!("auto")),
+        (json!({"type":"required"}), json!("required")),
+        (
+            json!({"type":"tool","name":"test_signal"}),
+            json!({"type":"function","function":{"name":"test_signal"}}),
+        ),
+    ] {
+        let mut input = semantic_probe_input(choice);
+        input.protocol = "openai_chat".into();
+        input
+            .model_parameters
+            .insert("tools".into(), json!([{"name":"obsolete"}]));
+        let body = build_openai_generate_request(&input).unwrap().body;
+        assert_eq!(body["tool_choice"], expected);
+        assert_eq!(body["tools"], json!(input.tools));
+        input.tools.clear();
+        assert!(build_openai_generate_request(&input)
+            .unwrap()
+            .body
+            .get("tools")
+            .is_none());
+    }
+}

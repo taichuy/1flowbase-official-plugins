@@ -37,7 +37,6 @@ const PASSTHROUGH_CHAT_COMPLETION_PARAMETERS: &[&str] = &[
     "top_logprobs",
     "user",
     "seed",
-    "tool_choice",
     "parallel_tool_calls",
     "store",
     "metadata",
@@ -51,7 +50,6 @@ const JSON_CHAT_COMPLETION_PARAMETERS: &[&str] = &[
     "metadata",
     "modalities",
     "response_format",
-    "tool_choice",
     "tools",
 ];
 
@@ -298,8 +296,11 @@ pub struct ProviderInvocationInput {
     pub request_context: NativeModelRequestContext,
     #[serde(default)]
     pub required_capabilities: BTreeSet<ProviderInvocationCapability>,
-    #[serde(default)]
-    pub tools: Vec<Value>,
+    #[serde(
+        default,
+        deserialize_with = "provider_observation::chat::deserialize_tools"
+    )]
+    pub tools: Option<Vec<Value>>,
     #[serde(default)]
     pub mcp_bindings: Vec<Value>,
     #[serde(default)]
@@ -1344,8 +1345,8 @@ fn build_invocation_messages(input: &ProviderInvocationInput) -> Result<Vec<Valu
             ProviderMessageRole::Tool => "tool",
         };
         item.insert("role".to_string(), Value::String(role.to_string()));
-        let (content, reasoning_content) = lower_message_content(message)?;
-        item.insert("content".to_string(), Value::String(content));
+        let (content, reasoning_content) = lower_message_content(message, role)?;
+        item.insert("content".to_string(), content);
         if let Some(reasoning_content) = reasoning_content {
             item.insert(
                 "reasoning_content".to_string(),
@@ -1423,27 +1424,22 @@ fn response_tool_arguments(arguments: &Value) -> String {
     }
 }
 
-fn normalize_message_content(content: &Value) -> String {
-    match content {
-        Value::String(text) => text.clone(),
-        Value::Array(parts) => parts
-            .iter()
-            .filter(|part| part.get("type").and_then(Value::as_str) == Some("text"))
-            .filter_map(|part| part.get("text").and_then(Value::as_str))
-            .collect::<Vec<_>>()
-            .join(""),
-        Value::Null => String::new(),
-        other => other.to_string(),
-    }
-}
-
-fn lower_message_content(message: &ProviderMessage) -> Result<(String, Option<String>)> {
+fn lower_message_content(message: &ProviderMessage, role: &str) -> Result<(Value, Option<String>)> {
+    use provider_observation::chat::{chat_content_item, responses_image_content_item};
     let Some(content_blocks) = message.content_blocks.as_ref() else {
-        return Ok((message.content.clone(), None));
+        return Ok((Value::String(message.content.clone()), None));
     };
     let blocks = content_blocks
         .as_array()
         .ok_or_else(|| anyhow!("canonical content_blocks must be an array"))?;
+    let has_image = blocks.iter().any(|block| {
+        matches!(
+            block.get("type").and_then(Value::as_str),
+            Some("image" | "image_url" | "input_image")
+        )
+    });
+    let mut parts = Vec::new();
+    let mut text = String::new();
     let mut reasoning_text = Vec::new();
     for (index, block) in blocks.iter().enumerate() {
         let block_type = block
@@ -1452,6 +1448,35 @@ fn lower_message_content(message: &ProviderMessage) -> Result<(String, Option<St
             .and_then(Value::as_str)
             .ok_or_else(|| anyhow!("canonical content_blocks[{index}].type must be a string"))?;
         match block_type {
+            "text" | "input_text" => {
+                let value = block
+                    .get("text")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| anyhow!("content_blocks[{index}] must contain string text"))?;
+                if has_image {
+                    parts.push(json!({"type":"text", "text":value}));
+                } else {
+                    text.push_str(value);
+                }
+            }
+            "image" | "image_url" | "input_image" => {
+                if message.role != ProviderMessageRole::User {
+                    bail!("OpenAI-compatible Chat does not support image content_blocks[{index}] on role {role}");
+                }
+                let part = block
+                    .as_object()
+                    .and_then(responses_image_content_item)
+                    .and_then(chat_content_item)
+                    .filter(|part| {
+                        part["image_url"]["url"]
+                            .as_str()
+                            .is_some_and(|url| !url.trim().is_empty())
+                    })
+                    .ok_or_else(|| {
+                        anyhow!("invalid image source in content_blocks[{index}] on role {role}")
+                    })?;
+                parts.push(part);
+            }
             "reasoning" => {
                 if message.role != ProviderMessageRole::Assistant {
                     bail!("canonical reasoning history is only valid on assistant messages")
@@ -1468,11 +1493,12 @@ fn lower_message_content(message: &ProviderMessage) -> Result<(String, Option<St
             _ => {}
         }
     }
-    let content = normalize_message_content(content_blocks);
-    let content = if content.is_empty() {
-        message.content.clone()
+    let content = if has_image {
+        Value::Array(parts)
+    } else if text.is_empty() {
+        Value::String(message.content.clone())
     } else {
-        content
+        Value::String(text)
     };
     let reasoning_content = (!reasoning_text.is_empty()).then(|| reasoning_text.join("\n"));
     Ok((content, reasoning_content))
@@ -1614,9 +1640,9 @@ fn build_typed_chat_completion_body(input: &ProviderInvocationInput) -> Result<V
     {
         body.insert("response_format".to_string(), response_format);
     }
-    if !input.tools.is_empty() {
-        body.insert("tools".to_string(), Value::Array(input.tools.clone()));
-    } else if let Some(tools) = parameter_value(&input, "tools") {
+    if let Some(tools) = provider_observation::chat::tools(input.tools.as_deref(), || {
+        parameter_value(input, "tools")
+    }) {
         body.insert("tools".to_string(), tools);
     }
     if let Some(max_output_tokens) = typed_parameters.max_output_tokens {
@@ -1633,6 +1659,12 @@ fn build_typed_chat_completion_body(input: &ProviderInvocationInput) -> Result<V
                 Value::String(effort.to_string()),
             );
         }
+    }
+    if let Some(value) = input.model_parameters.get("tool_choice") {
+        body.insert(
+            "tool_choice".to_string(),
+            provider_observation::chat::tool_choice(value)?,
+        );
     }
     for key in PASSTHROUGH_CHAT_COMPLETION_PARAMETERS {
         if *key == "reasoning_effort"
@@ -3555,3 +3587,7 @@ mod cache_write_usage_tests;
 #[cfg(test)]
 #[path = "_tests/reasoning_history.rs"]
 mod reasoning_history_tests;
+
+#[cfg(test)]
+#[path = "_tests/outbound.rs"]
+mod outbound_tests;
