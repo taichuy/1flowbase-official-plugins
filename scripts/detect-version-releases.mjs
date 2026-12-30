@@ -4,7 +4,21 @@ import { fileURLToPath } from 'node:url';
 const MANIFEST_PATH_PATTERN = /^runtime-extensions\/@taichuy\/([^/]+)\/manifest\.yaml$/;
 const PROVIDER_PATH_PATTERN = /^runtime-extensions\/@taichuy\/([^/]+)\/(.+)$/;
 const OBSERVATION_CONSUMERS = ['openai', 'openai_compatible', 'anthropic', 'gemini', 'deepseek', 'aliyun_bailian', 'chatgpt-codex'];
-const observationSdkInput = (path) => path.startsWith('sdk/provider-observation/') && !path.includes('/target/');
+const SHARED_INPUTS = {
+  'sdk/provider-observation': OBSERVATION_CONSUMERS,
+  'sdk/chat-protocol': ['deepseek', 'openai', 'openai_compatible'],
+};
+const sharedRoots = Object.keys(SHARED_INPUTS);
+
+function sharedConsumers(path) {
+  if (path.includes('/target/')) return [];
+  const root = sharedRoots.find(dir => path.startsWith(`${dir}/`));
+  return SHARED_INPUTS[root] ?? [];
+}
+
+function affectedByPath(path) {
+  return providerPackageInput(path) ? [path.match(PROVIDER_PATH_PATTERN)[1]] : sharedConsumers(path);
+}
 
 const NON_PACKAGE_PATH_PATTERN = /^(?:readme|demo|tests|target)\//;
 
@@ -144,12 +158,7 @@ function isPublishableRuntimeManifest(content) {
 }
 
 export function detectVersionReleases(changes) {
-  const affectedProviders = new Set(
-    changes.flatMap(({ path }) => {
-      const match = path.match(PROVIDER_PATH_PATTERN);
-      return observationSdkInput(path) ? OBSERVATION_CONSUMERS : match && providerPackageInput(path) ? [match[1]] : [];
-    })
-  );
+  const affectedProviders = new Set(changes.flatMap(({ path }) => affectedByPath(path)));
   const manifestChanges = new Map(
     changes.flatMap((change) => {
       const match = change.path.match(MANIFEST_PATH_PATTERN);
@@ -165,8 +174,8 @@ export function detectVersionReleases(changes) {
       const nextVersion = parseManifestVersion(afterContent);
 
       if (!nextVersion) {
-        if (changes.some(({ path }) => observationSdkInput(path))) {
-          throw new Error(`provider_version_bump_required: shared observation SDK changed without manifest version for ${providerCode}`);
+        if (changes.some(({ path }) => sharedConsumers(path).includes(providerCode))) {
+          throw new Error(`provider_version_bump_required: shared source changed without manifest version for ${providerCode}`);
         }
         return [];
       }
@@ -216,7 +225,7 @@ function listChangedProviderPaths(baseRef, headRef) {
       headRef,
       '--',
       'runtime-extensions/@taichuy',
-    'sdk/provider-observation',
+      ...sharedRoots,
     ]);
 
     return output ? output.split('\n').filter(Boolean) : [];
@@ -229,11 +238,11 @@ function listChangedProviderPaths(baseRef, headRef) {
     headRef,
     '--',
     'runtime-extensions/@taichuy',
-    'sdk/provider-observation',
+    ...sharedRoots,
   ]);
   return output
     .split('\n')
-    .filter((path) => providerPackageInput(path) || observationSdkInput(path));
+    .filter((path) => affectedByPath(path).length > 0);
 }
 
 function readFileAtRef(ref, path) {
@@ -253,12 +262,7 @@ function readFileAtRef(ref, path) {
 
 export function detectVersionReleasesBetweenRefs(baseRef, headRef) {
   const changedPaths = listChangedProviderPaths(baseRef, headRef);
-  const providerCodes = new Set(
-    changedPaths.flatMap((path) => {
-      const match = path.match(PROVIDER_PATH_PATTERN);
-      return observationSdkInput(path) ? OBSERVATION_CONSUMERS : match && providerPackageInput(path) ? [match[1]] : [];
-    })
-  );
+  const providerCodes = new Set(changedPaths.flatMap(affectedByPath));
   const manifestChanges = [...providerCodes].map((providerCode) => {
     const path = `runtime-extensions/@taichuy/${providerCode}/manifest.yaml`;
     return {

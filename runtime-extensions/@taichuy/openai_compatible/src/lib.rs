@@ -1,3 +1,9 @@
+#[path = "../../../../sdk/chat-protocol/choice.rs"]
+mod chat_choice;
+#[path = "../../../../sdk/chat-protocol/content.rs"]
+mod chat_content;
+#[path = "../../../../sdk/chat-protocol/tools.rs"]
+mod chat_tools;
 mod protocol_observation;
 use protocol_observation::{ObserveRequest, ObserveResponse};
 use std::{
@@ -296,10 +302,7 @@ pub struct ProviderInvocationInput {
     pub request_context: NativeModelRequestContext,
     #[serde(default)]
     pub required_capabilities: BTreeSet<ProviderInvocationCapability>,
-    #[serde(
-        default,
-        deserialize_with = "provider_observation::chat::deserialize_tools"
-    )]
+    #[serde(default, deserialize_with = "chat_tools::deserialize_tools")]
     pub tools: Option<Vec<Value>>,
     #[serde(default)]
     pub mcp_bindings: Vec<Value>,
@@ -1425,7 +1428,7 @@ fn response_tool_arguments(arguments: &Value) -> String {
 }
 
 fn lower_message_content(message: &ProviderMessage, role: &str) -> Result<(Value, Option<String>)> {
-    use provider_observation::chat::{chat_content_item, responses_image_content_item};
+    use chat_content::{chat_content_item, responses_image_content_item};
     let Some(content_blocks) = message.content_blocks.as_ref() else {
         return Ok((Value::String(message.content.clone()), None));
     };
@@ -1640,9 +1643,9 @@ fn build_typed_chat_completion_body(input: &ProviderInvocationInput) -> Result<V
     {
         body.insert("response_format".to_string(), response_format);
     }
-    if let Some(tools) = provider_observation::chat::tools(input.tools.as_deref(), || {
-        parameter_value(input, "tools")
-    }) {
+    if let Some(tools) =
+        chat_tools::tools(input.tools.as_deref(), || parameter_value(input, "tools"))
+    {
         body.insert("tools".to_string(), tools);
     }
     if let Some(max_output_tokens) = typed_parameters.max_output_tokens {
@@ -1661,10 +1664,7 @@ fn build_typed_chat_completion_body(input: &ProviderInvocationInput) -> Result<V
         }
     }
     if let Some(value) = input.model_parameters.get("tool_choice") {
-        body.insert(
-            "tool_choice".to_string(),
-            provider_observation::chat::tool_choice(value)?,
-        );
+        body.insert("tool_choice".to_string(), chat_choice::tool_choice(value)?);
     }
     for key in PASSTHROUGH_CHAT_COMPLETION_PARAMETERS {
         if *key == "reasoning_effort"

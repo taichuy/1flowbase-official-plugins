@@ -1,3 +1,7 @@
+#[path = "../../../../sdk/chat-protocol/choice.rs"]
+mod chat_choice;
+#[path = "../../../../sdk/chat-protocol/tools.rs"]
+mod chat_tools;
 mod protocol_observation;
 use protocol_observation::{ObserveRequest, ObserveResponse};
 use std::collections::{BTreeMap, BTreeSet};
@@ -277,10 +281,7 @@ pub struct ProviderInvocationInput {
     pub request_context: NativeModelRequestContext,
     #[serde(default)]
     pub required_capabilities: BTreeSet<ProviderInvocationCapability>,
-    #[serde(
-        default,
-        deserialize_with = "provider_observation::chat::deserialize_tools"
-    )]
+    #[serde(default, deserialize_with = "chat_tools::deserialize_tools")]
     pub tools: Option<Vec<Value>>,
     #[serde(default)]
     pub mcp_bindings: Vec<Value>,
@@ -923,9 +924,9 @@ fn build_chat_completion_body(input: &ProviderInvocationInput) -> Result<Value> 
     {
         body.insert("response_format".to_string(), response_format);
     }
-    if let Some(tools) = provider_observation::chat::tools(input.tools.as_deref(), || {
-        parameter_value(input, "tools")
-    }) {
+    if let Some(tools) =
+        chat_tools::tools(input.tools.as_deref(), || parameter_value(input, "tools"))
+    {
         body.insert("tools".to_string(), tools);
     }
     if let Some(user_id) = parameter_value(input, "user_id") {
@@ -948,10 +949,7 @@ fn build_chat_completion_body(input: &ProviderInvocationInput) -> Result<Value> 
         }
     }
     if let Some(value) = input.model_parameters.get("tool_choice") {
-        body.insert(
-            "tool_choice".to_string(),
-            provider_observation::chat::tool_choice(value)?,
-        );
+        body.insert("tool_choice".to_string(), chat_choice::tool_choice(value)?);
     }
 
     Ok(Value::Object(body))

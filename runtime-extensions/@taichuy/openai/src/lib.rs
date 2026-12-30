@@ -1,4 +1,8 @@
-use provider_observation::chat::{chat_content_item, responses_image_content_item};
+#[path = "../../../../sdk/chat-protocol/choice.rs"]
+mod chat_choice;
+#[path = "../../../../sdk/chat-protocol/content.rs"]
+mod chat_content;
+use chat_content::{chat_content_item, responses_image_content_item};
 mod protocol_observation;
 use protocol_observation::{ObserveRequest, ObserveResponse};
 use std::{
@@ -3252,10 +3256,7 @@ fn build_chat_request_body(
         );
     }
     if let Some(value) = input.model_parameters.get("tool_choice") {
-        body.insert(
-            "tool_choice".to_string(),
-            provider_observation::chat::tool_choice(value)?,
-        );
+        body.insert("tool_choice".to_string(), chat_choice::tool_choice(value)?);
     }
     for key in PASSTHROUGH_CHAT_PARAMETERS {
         if let Some(value) = parameter_value(input, key) {

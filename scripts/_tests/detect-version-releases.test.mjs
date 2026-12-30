@@ -386,3 +386,28 @@ test('managed authentication releases require a nonempty declaration without a p
   assert.equal(detect(JSON.stringify(manifest))[0]?.release_tag, 'github-login-v1.0.0');
   assert.deepEqual(detect(JSON.stringify({ ...manifest, authentication_providers: [] })), []);
 });
+
+test('shared Chat source alone requires exactly the three Chat manifests to advance', t => {
+  const providers = ['deepseek', 'openai', 'openai_compatible'];
+  const source = 'sdk/chat-protocol/choice.rs';
+  const fixture = gitManifestFixture(t, 'version: 1.0.0');
+  const write = (file, content) => {
+    const absolute = path.join(fixture.directory, file);
+    fs.mkdirSync(path.dirname(absolute), { recursive: true });
+    fs.writeFileSync(absolute, content);
+    fixture.git('add', '--', file);
+  };
+  const manifest = provider => `runtime-extensions/@taichuy/${provider}/manifest.yaml`;
+  for (const provider of providers) write(manifest(provider), 'version: 1.0.0');
+  write(source, '// original');
+  const base = fixture.commit('version: 1.0.0');
+  write(source, '// revised');
+  fixture.commit('version: 1.0.0');
+  for (const provider of providers) {
+    assert.throws(() => fixture.detect(base), /provider_version_bump_required/);
+    write(manifest(provider), 'version: 1.0.1');
+    fixture.commit('version: 1.0.0');
+  }
+  assert.deepEqual(fixture.detect(base).include.map(row => row.provider_code), providers);
+  assert.throws(() => detectVersionReleases([{ path: source }]), /provider_version_bump_required/);
+});

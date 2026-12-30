@@ -1,5 +1,4 @@
 //! Shared provider plaintext observation boundary. Credentials, headers and URLs are excluded.
-pub mod chat;
 pub mod endpoint;
 use anyhow::Result;
 use std::{
