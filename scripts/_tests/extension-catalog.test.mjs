@@ -202,7 +202,7 @@ test('AC-CAT-RUNTIME derives identity from publisher namespace and slot classifi
     plugins: [
       {
         plugin_id: 'acme.alpha', publisher_namespace: 'acme', manifest_locator: manifestLocators.get('alpha'), provider_code: 'alpha',
-        plugin_type: 'model_provider', display_name: 'Alpha', latest_version: '1.0.0',
+        plugin_type: 'data_source', display_name: 'Alpha', latest_version: '1.0.0',
         minimum_host_version: '0.3.0', protocol: 'alpha', model_discovery_mode: 'hybrid',
         slot_codes: ['data_source'], required_permissions: ['service.execute'], keywords: ['warehouse'], artifacts: [],
       },
@@ -224,6 +224,7 @@ test('AC-CAT-RUNTIME derives identity from publisher namespace and slot classifi
   assert.deepEqual(entries[1].source.required_permissions, ['service.execute']);
   assert.equal(entries[0].source.locator, manifestLocators.get('beta'));
   assert.equal(entries[1].source.locator, manifestLocators.get('alpha'));
+  assert.equal(entries[1].source.plugin_type, 'data_source');
   assert.equal(fs.existsSync(path.join(repoRoot, entries[0].source.locator)), true);
   assert.equal(fs.existsSync(path.join(repoRoot, entries[1].source.locator)), true);
 });
@@ -438,7 +439,7 @@ test('AC-CAT-1 source locators resolve independently from publisher-based runtim
       continue;
     }
     assert.ok(
-      ['model_provider', 'network_egress_provider', 'provider_distribution_rule', 'runtime_extension'].includes(entry.source.plugin_type),
+      ['model_provider', 'data_source', 'network_egress_provider', 'provider_distribution_rule', 'runtime_extension'].includes(entry.source.plugin_type),
       `${entry.id} must expose a supported runtime plugin type`
     );
     if (entry.source.plugin_type === 'runtime_extension') {
@@ -522,4 +523,25 @@ test('AC-CAT-4 and AC-CAT-5 workflows detect drift, rebuild, and invoke publishe
     'the public catalog must be updated only after the immutable release exists',
   );
   assert.match(providerWorkflow, /--category runtime-extensions/);
+});
+
+test('registry and both runtime catalog projections retain manifest identity', () => {
+  const { plugins } = read(repositoryRoot, 'official-registry.json');
+  const base = 'runtime-extensions/catalog/v1';
+  const { pages } = read(repositoryRoot, `${base}/index.json`);
+  const projections = [
+    read(repositoryRoot, `${base}/search-index.json`).entries,
+    pages.flatMap(({ page }) => read(repositoryRoot, `${base}/pages/${page}.json`).entries),
+  ].map(entries => new Map(entries.map(entry => [entry.id, entry])));
+  for (const plugin of plugins) {
+    const declared = buildRegistryEntry({
+      pluginDir: path.dirname(path.join(repositoryRoot, plugin.manifest_locator)),
+      providerCode: plugin.provider_code, version: plugin.latest_version, artifacts: [], repositoryRoot,
+    });
+    const id = `runtime-extensions:${declared.publisher_namespace}/${plugin.provider_code}`;
+    for (const record of [plugin, ...projections.map(index => index.get(id)?.source)]) {
+      assert.equal(record?.plugin_id, declared.plugin_id, id);
+      assert.equal(record.plugin_type, declared.plugin_type, id);
+    }
+  }
 });

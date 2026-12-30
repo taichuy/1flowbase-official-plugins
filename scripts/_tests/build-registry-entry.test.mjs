@@ -110,13 +110,13 @@ test('managed notification JSON retains catalog identity and runtime metadata', 
 
 test('buildRegistryEntry emits plugin_type, minimum_host_version and i18n_summary', () => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'official-registry-entry-'));
-  mkdirSync(path.join(root, 'provider'), { recursive: true });
+  mkdirSync(path.join(root, 'datasource'), { recursive: true });
   mkdirSync(path.join(root, 'i18n'), { recursive: true });
 
   writeFileSync(
     path.join(root, 'manifest.yaml'),
     [
-      'plugin_type: model_provider',
+      'manifest_version: 1',
       'publisher_namespace: acme',
       'version: 0.2.1',
       'slot_codes:',
@@ -128,8 +128,8 @@ test('buildRegistryEntry emits plugin_type, minimum_host_version and i18n_summar
     ].join('\n')
   );
   writeFileSync(
-    path.join(root, 'provider', 'openai_compatible.yaml'),
-    'provider_code: openai_compatible\nprotocol: openai_compatible\nmodel_discovery: hybrid\n'
+    path.join(root, 'datasource', 'openai_compatible.yaml'),
+    'source_code: openai_compatible\n'
   );
   writeFileSync(
     path.join(root, 'i18n', 'en_US.json'),
@@ -173,7 +173,9 @@ test('buildRegistryEntry emits plugin_type, minimum_host_version and i18n_summar
     ],
   });
 
-  assert.equal(entry.plugin_type, 'model_provider');
+  assert.equal(entry.plugin_type, 'data_source');
+  assert.equal(entry.protocol, 'data_source');
+  assert.equal(entry.model_discovery_mode, 'not_applicable');
   assert.equal(entry.plugin_id, 'acme.openai_compatible');
   assert.equal(entry.publisher_namespace, 'acme');
   assert.equal(entry.manifest_locator, 'manifest.yaml');
@@ -449,4 +451,46 @@ test('display permissions follow the managed module through YAML comments and in
   // YAML permits a block sequence at the same indentation as its parent key.
   assert.deepEqual(contributionPermissions(yaml.replace(/^ {12}/gm, '        ')), expected);
   assert.deepEqual(contributionPermissions(yaml.replace(/^ {18}-/gm, '              -')), expected);
+});
+
+for (const [name, fields, expected] of [
+  ...['runtime_extension', 'host_extension', 'capability_plugin'].map(kind => [
+    `managed ${kind}`, `manifest_version: 2\nconsumption_kind: ${kind}\nmanaged:\n  module: {}`, kind,
+  ]),
+  ['missing kind', 'manifest_version: 2\nmanaged:\n  module: {}', /consumption_kind/],
+  ['duplicate slot', 'manifest_version: 1\nslot_codes: [model_provider, model_provider]', /exactly one/],
+  ['missing managed block', 'manifest_version: 2\nconsumption_kind: runtime_extension', /managed/],
+  ['internal route is not a kind', 'manifest_version: 2\nconsumption_kind: managed_contributions\nmanaged:\n  module: {}', /consumption_kind/],
+  ['missing slot', 'manifest_version: 1\nslot_codes: []', /exactly one/],
+  ['multiple slots', 'manifest_version: 1\nslot_codes: [data_source, model_provider]', /exactly one/],
+  ['unknown slot', 'manifest_version: 1\nslot_codes: [unknown]', /unsupported/],
+  ['missing source definition', 'manifest_version: 1\nslot_codes: [data_source]', /datasource\/fixture.yaml/],
+]) {
+  test(`catalog identity: ${name}`, (t) => {
+    const root = mkdtempSync(path.join(os.tmpdir(), 'catalog-route-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    writeFileSync(path.join(root, 'manifest.yaml'), `publisher_namespace: acme\nplugin_id: fixture\n${fields}\n`);
+    const build = () => buildRegistryEntry({ pluginDir: root, repositoryRoot: root, providerCode: 'fixture', version: '1.0.0', artifacts: [] });
+    if (expected instanceof RegExp) return assert.throws(build, expected);
+    const entry = build();
+    assert.equal(entry.plugin_id, 'acme.fixture');
+    assert.equal(entry.plugin_type, expected);
+    assert.equal(entry.model_discovery_mode, 'not_applicable');
+  });
+}
+
+test('data source definition follows the manifest code rather than the artifact name', (t) => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'catalog-source-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, 'datasource'));
+  writeFileSync(path.join(root, 'manifest.yaml'), JSON.stringify({
+    publisher_namespace: 'acme', plugin_id: 'sales_db', manifest_version: 1,
+    consumption_kind: 'runtime_extension', slot_codes: ['data_source'],
+  }));
+  const definition = path.join(root, 'datasource', 'sales_db.yaml');
+  const build = () => buildRegistryEntry({ pluginDir: root, repositoryRoot: root, providerCode: 'sales-db', version: '1.0.0', artifacts: [] });
+  writeFileSync(definition, 'source_code: wrong\n');
+  assert.throws(build, /source_code/);
+  writeFileSync(definition, 'source_code: sales_db\n');
+  assert.equal(build().plugin_id, 'acme.sales_db');
 });

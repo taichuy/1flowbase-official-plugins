@@ -22,8 +22,10 @@ function nullableField(content, fieldName) {
 }
 
 function readListField(content, fieldName) {
+  // Slot cardinality is part of routing, so do not collapse duplicates before validation.
+  const project = fieldName === 'slot_codes' ? values => values.map(value => value.trim()).filter(Boolean) : normalizeList;
   if (content.trimStart().startsWith('{')) {
-    return normalizeList(JSON.parse(content)[fieldName] ?? []);
+    return project(JSON.parse(content)[fieldName] ?? []);
   }
   const escapedField = fieldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const lines = content.split(/\r?\n/);
@@ -35,7 +37,7 @@ function readListField(content, fieldName) {
     if (!inline.startsWith('[') || !inline.endsWith(']')) {
       throw new Error(`${fieldName} must be a YAML list`);
     }
-    return normalizeList(inline.slice(1, -1).split(','));
+    return project(inline.slice(1, -1).split(','));
   }
   const values = [];
   for (let index = fieldIndex + 1; index < lines.length; index += 1) {
@@ -43,7 +45,7 @@ function readListField(content, fieldName) {
     if (!match) break;
     values.push(match[1]);
   }
-  return normalizeList(values);
+  return project(values);
 }
 
 // Display metadata only. The host verifies the packaged manifest for authorization.
@@ -107,41 +109,37 @@ function readRuntimeField(content, fieldName, fallback = '') {
   return fallback;
 }
 
-function pluginTypeForSlots(slotCodes, manifest) {
-  const object = manifest.trimStart().startsWith('{') ? JSON.parse(manifest) : null;
-  if (slotCodes.length === 0 && object?.manifest_version === 2
-      && object.consumption_kind === 'runtime_extension'
-      && ((Array.isArray(object.notification_types) && object.notification_types.length > 0)
-          || (Array.isArray(object.authentication_providers) && object.authentication_providers.length > 0)
-          || (object.managed_service && typeof object.managed_service === 'object'
-              && !Array.isArray(object.managed_service)))
-      && object.managed && typeof object.managed === 'object') {
-    return 'runtime_extension';
+// Match the host's catalog_plugin_type, not its internal installation route.
+function catalogPluginType(manifest, slotCodes) {
+  const version = readField(manifest, 'manifest_version');
+  const kind = readField(manifest, 'consumption_kind', version === '2' ? '' : 'runtime_extension');
+  if (!['runtime_extension', 'host_extension', 'capability_plugin'].includes(kind)) {
+    throw new Error(`unsupported consumption_kind: ${kind}`);
   }
-  if (slotCodes.length === 0
-      && /^manifest_version:\s*2\s*$/m.test(manifest)
-      && /^consumption_kind:\s*runtime_extension\s*$/m.test(manifest)
-      && (/^(?:notification_types|authentication_providers):\s*\n\s+-\s/m.test(manifest)
-          || /^managed_service:\s*$/m.test(manifest))
-      && (/^managed:\s*$/m.test(manifest) || hasManagedServiceOperations(manifest))) {
-    return 'runtime_extension';
+  if (version === '2') {
+    const inline = manifest.match(/^managed:[ \t]*(\{.*\})[ \t]*$/m);
+    const managed = manifest.trimStart().startsWith('{') ? JSON.parse(manifest).managed
+      : inline ? JSON.parse(inline[1]) : null;
+    const block = /^managed:[ \t]*(?:#.*)?\r?\n(?:[ \t]*(?:#.*)?\r?\n)*[ \t]+[\w-]+:/m.test(manifest);
+    if (!block && (!managed || typeof managed !== 'object' || Array.isArray(managed))) {
+      throw new Error('manifest version 2 requires managed metadata');
+    }
+    if (inline && /^managed_service: *$/m.test(manifest) && !hasManagedServiceOperations(manifest)) {
+      throw new Error('invalid inline managed service operations');
+    }
+    return kind;
   }
-  if (slotCodes.length === 0) {
-    return 'model_provider';
-  }
+  if (kind !== 'runtime_extension') return kind;
+  // Unversioned legacy metadata can omit the provider slot.
+  if (!version && slotCodes.length === 0) return 'model_provider';
   if (slotCodes.length !== 1) {
     throw new Error('runtime extension manifest must declare exactly one publishable slot');
   }
-  const pluginType = {
-    model_provider: 'model_provider',
-    data_source: 'model_provider',
-    network_egress_provider: 'network_egress_provider',
-    provider_distribution_rule: 'provider_distribution_rule',
-  }[slotCodes[0]];
-  if (!pluginType) {
-    throw new Error(`unsupported runtime extension slot: ${slotCodes[0]}`);
+  const [slot] = slotCodes;
+  if (!['model_provider', 'data_source', 'network_egress_provider', 'provider_distribution_rule'].includes(slot)) {
+    throw new Error(`unsupported runtime extension slot: ${slot}`);
   }
-  return pluginType;
+  return slot;
 }
 
 function normalizeList(values) {
@@ -349,16 +347,25 @@ export function buildRegistryEntry({ pluginDir, providerCode, version, artifacts
     throw new Error('manifest publisher_namespace must be a non-empty string');
   }
   const slotCodes = readListField(manifest, 'slot_codes');
-  const pluginType = pluginTypeForSlots(slotCodes, manifest);
+  const pluginType = catalogPluginType(manifest, slotCodes);
   const runtimeCapabilities = manifest.trimStart().startsWith('{')
     ? normalizeList(JSON.parse(manifest).runtime?.capabilities ?? [])
     : readListField((manifest.match(/^runtime:[ \t]*\r?\n((?:  .*\r?\n?)*)/m)?.[1] ?? '').replace(/^  /gm, ''), 'capabilities');
   const manifestMetadata = parseManifestMetadata(manifest);
   const icon = resolveRegistryIcon(pluginDir, readField(manifest, 'icon', ''));
-  const providerPath = path.join(pluginDir, 'provider', `${providerCode}.yaml`);
-  const providerYaml = fs.existsSync(providerPath) ? fs.readFileSync(providerPath, 'utf8') : '';
-  if (!['provider_distribution_rule', 'runtime_extension'].includes(pluginType) && !providerYaml) {
-    throw new Error(`${pluginType} registry metadata requires provider/${providerCode}.yaml`);
+  const isDataSource = pluginType === 'data_source';
+  const needsProvider = ['model_provider', 'network_egress_provider'].includes(pluginType);
+  const pluginId = readField(manifest, 'plugin_id', providerCode);
+  const code = isDataSource ? pluginId.split('@', 1)[0] : providerCode;
+  if (!code || /[/\\]/.test(code)) throw new Error('invalid registry definition code');
+  const definition = `${isDataSource ? 'datasource' : 'provider'}/${code}.yaml`;
+  const definitionPath = path.join(pluginDir, definition);
+  const definitionYaml = fs.existsSync(definitionPath) ? fs.readFileSync(definitionPath, 'utf8') : '';
+  if ((isDataSource || needsProvider) && !definitionYaml) {
+    throw new Error(`${pluginType} registry metadata requires ${definition}`);
+  }
+  if (isDataSource && readField(definitionYaml, 'source_code') !== code) {
+    throw new Error(`${definition} source_code must match ${code}`);
   }
   const i18nSummary = applyManifestMetadataToI18nSummary(
     buildI18nSummary(path.join(pluginDir, 'i18n')),
@@ -366,31 +373,27 @@ export function buildRegistryEntry({ pluginDir, providerCode, version, artifacts
   );
 
   return {
-    plugin_id: `${publisherNamespace}.${readField(manifest, 'plugin_id', providerCode)}`,
+    plugin_id: `${publisherNamespace}.${pluginId}`,
     plugin_type: pluginType,
     publisher_namespace: publisherNamespace,
     manifest_locator: repositoryLocator(repositoryRoot, manifestPath),
     provider_code: providerCode,
-    slot_codes: slotCodes,
+    slot_codes: normalizeList(slotCodes),
     required_permissions: contributionPermissions(manifest),
     ...(runtimeCapabilities.length ? { runtime_capabilities: runtimeCapabilities } : {}),
     keywords: readListField(manifest, 'keywords'),
     display_name:
-      readField(providerYaml, 'display_name', '') ||
+      readField(definitionYaml, 'display_name', '') ||
       i18nSummary.bundles[i18nSummary.default_locale]?.provider?.label ||
       readField(manifest, 'display_name', '') ||
       providerCode,
     icon,
-    protocol: readField(providerYaml, 'protocol', '') || readRuntimeField(manifest, 'protocol', providerCode),
+    protocol: isDataSource ? 'data_source' : readField(definitionYaml, 'protocol', '') || readRuntimeField(manifest, 'protocol', providerCode),
     contract_version: readField(manifest, 'contract_version', ''),
     latest_version: version,
     minimum_host_version: readField(manifest, 'minimum_host_version', '0.1.0'),
-    help_url: nullableField(providerYaml, 'help_url'),
-    model_discovery_mode: readField(
-      providerYaml,
-      'model_discovery',
-      ['provider_distribution_rule', 'runtime_extension'].includes(pluginType) ? 'not_applicable' : 'hybrid'
-    ),
+    help_url: nullableField(definitionYaml, 'help_url'),
+    model_discovery_mode: needsProvider ? readField(definitionYaml, 'model_discovery', 'hybrid') : 'not_applicable',
     i18n_summary: i18nSummary,
     artifacts: [...(Array.isArray(artifacts) ? artifacts : [])]
       .map(normalizeArtifact)
