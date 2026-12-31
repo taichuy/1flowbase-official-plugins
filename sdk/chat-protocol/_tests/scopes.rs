@@ -45,3 +45,20 @@ fn never_guess_a_missing_or_duplicate_scope() {
     assert!(Scopes::project(&mut vec![t.clone()], Some(&mut choice), []).is_err());
     assert!(Scopes::project(&mut vec![t.clone(), t], None, []).is_err());
 }
+#[test]
+fn retired_unscoped_history_reserves_flat_and_nested_names() {
+    let mut tools =
+        vec![json!({"type":"namespace","name":"a","tools":[{"type":"function","name":"read"}]})];
+    let mut choice = json!({"type":"tool","namespace":"a","name":"read"});
+    let mut history = json!([{"id":"old","name":"a__read","arguments":{"n":1}},{"id":"nested","function":{"name":"a__read_1","arguments":"{}"}},{"namespace":"a","name":"read","id":"new"}]);
+    let before = history.clone();
+    let aliases = Scopes::project(&mut tools, Some(&mut choice), [&mut history]).unwrap();
+    assert_eq!(
+        &history.as_array().unwrap()[..2],
+        &before.as_array().unwrap()[..2]
+    );
+    assert_eq!(choice["name"], "a__read_2");
+    assert_eq!(history[2]["name"], choice["name"]);
+    assert_eq!(tools[0]["function"]["name"], choice["name"]);
+    assert_eq!(aliases.0["a__read_2"], ("a".into(), "read".into()));
+}

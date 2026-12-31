@@ -42,7 +42,20 @@ impl Scopes {
         choice: Option<&mut Value>,
         history: impl IntoIterator<Item = &'a mut Value>,
     ) -> Result<Self> {
+        let history: Vec<_> = history.into_iter().collect();
         let mut used = HashSet::new();
+        // Retired functions can survive in the transcript without being callable.
+        for call in history
+            .iter()
+            .flat_map(|calls| calls.as_array().into_iter().flatten())
+        {
+            let f = call.get("function").unwrap_or(call);
+            if call.get("namespace").is_none() && f.get("namespace").is_none() {
+                if let Ok(n) = name(f) {
+                    used.insert(n.to_ascii_lowercase());
+                }
+            }
+        }
         for t in tools
             .iter()
             .filter(|t| t["type"] != "namespace" && t.get("namespace").is_none())
