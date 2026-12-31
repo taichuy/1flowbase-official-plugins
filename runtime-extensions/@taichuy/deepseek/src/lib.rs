@@ -1,5 +1,9 @@
 #[path = "../../../../sdk/chat-protocol/choice.rs"]
 mod chat_choice;
+#[path = "../../../../sdk/chat-protocol/content.rs"]
+mod chat_content;
+#[path = "../../../../sdk/chat-protocol/multimodal.rs"]
+mod chat_multimodal;
 #[path = "../../../../sdk/chat-protocol/scopes.rs"]
 mod chat_scopes;
 #[path = "../../../../sdk/chat-protocol/tools.rs"]
@@ -1058,7 +1062,7 @@ fn build_invocation_messages(input: &ProviderInvocationInput) -> Result<Vec<Valu
             ProviderMessageRole::Tool => "tool",
         };
         item.insert("role".to_string(), Value::String(role.to_string()));
-        let (content, reasoning_content) = lower_message_content(message)?;
+        let (content, reasoning_content) = lower_message_content(message, role)?;
         item.insert("content".to_string(), content);
         if let Some(reasoning_content) = reasoning_content {
             item.insert(
@@ -1094,13 +1098,18 @@ fn build_invocation_messages(input: &ProviderInvocationInput) -> Result<Vec<Valu
     Ok(messages)
 }
 
-fn lower_message_content(message: &ProviderMessage) -> Result<(Value, Option<String>)> {
+fn lower_message_content(message: &ProviderMessage, role: &str) -> Result<(Value, Option<String>)> {
     let Some(content_blocks) = message.content_blocks.as_ref() else {
         return Ok((Value::String(message.content.clone()), None));
     };
     let blocks = content_blocks
         .as_array()
         .ok_or_else(|| anyhow!("canonical content_blocks must be an array"))?;
+    if let Some(content) =
+        chat_multimodal::image_content(blocks, role, message.tool_call_id.as_deref())?
+    {
+        return Ok((content, None));
+    }
     let mut visible_text = Vec::new();
     let mut reasoning_text = Vec::new();
     for (index, block) in blocks.iter().enumerate() {
@@ -1130,7 +1139,7 @@ fn lower_message_content(message: &ProviderMessage) -> Result<(Value, Option<Str
             "reasoning_redacted" => {
                 bail!("DeepSeek cannot safely lower redacted reasoning history")
             }
-            "image" | "image_url" | "document" => {
+            "document" => {
                 bail!("DeepSeek does not support canonical media block type: {block_type}")
             }
             "tool_use" | "tool_result" => {

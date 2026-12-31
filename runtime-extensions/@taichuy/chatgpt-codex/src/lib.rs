@@ -4696,7 +4696,7 @@ mod tests {
         let manifest = include_str!("../manifest.yaml");
 
         assert!(manifest.contains("plugin_id: chatgpt-codex"));
-        assert!(manifest.lines().any(|line| line == "version: 0.1.9"));
+        assert!(manifest.lines().any(|line| line == "version: 0.7.0"));
         assert!(manifest.contains("- reasoning_output_supported"));
         assert!(manifest.contains("- native_continuation_supported"));
         assert!(!manifest.contains("- reasoning_history_input_supported"));

@@ -312,8 +312,8 @@ function generate(root, { check }) {
     bundle_id: "horizon",
     bundle_version: version,
     locale: "zh_Hans",
-    minimum_host_version: "0.6.3",
-    exported_from_system_version: "0.6.3",
+    minimum_host_version: "0.7.0",
+    exported_from_system_version: "0.7.0",
     exported_at: "2026-12-26T00:00:00Z",
     files: [...files]
       .filter(([file]) => file.startsWith("_assets/mcp/"))
@@ -340,7 +340,7 @@ function generate(root, { check }) {
     slot_codes: [],
     binding_targets: ["system"],
     selection_mode: "assignment_then_select",
-    minimum_host_version: "0.6.3",
+    minimum_host_version: "0.7.0",
     contract_version: "1flowbase.extension-bus/v1",
     permissions: {
       network: "outbound_only",

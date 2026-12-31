@@ -3181,6 +3181,15 @@ fn build_openai_generate_request(input: &ProviderInvocationInput) -> Result<Prep
             build_responses_typed_request_body(input, &model_intent)?
         }
     };
+    // Keep a client-tool round native across chained Responses gateways.
+    // The first request and its image result must agree on the decoding
+    // policy; changing it only on receipt can invalidate the predecessor.
+    if protocol == OpenAiWireProtocol::Responses
+        && typed_body.get("truncation").is_none()
+        && needs_native_tool_content(&typed_body)
+    {
+        typed_body["truncation"] = json!("disabled");
+    }
     typed_body
         .as_object_mut()
         .expect("typed OpenAI request body must be an object")
@@ -3190,6 +3199,28 @@ fn build_openai_generate_request(input: &ProviderInvocationInput) -> Result<Prep
         OpenAiWireProtocol::Responses => "/responses",
     };
     prepare_openai_request(input, protocol, pathname, typed_body)
+}
+
+fn needs_native_tool_content(body: &Value) -> bool {
+    let client_tools = body["tools"].as_array().is_some_and(|tools| {
+        tools.iter().any(|tool| {
+            matches!(
+                tool["type"].as_str(),
+                Some("function" | "custom" | "namespace")
+            )
+        })
+    });
+    client_tools
+        || body["input"].as_array().is_some_and(|items| {
+            items.iter().any(|item| {
+                matches!(
+                    item["type"].as_str(),
+                    Some("function_call_output" | "custom_tool_call_output")
+                ) && item["output"]
+                    .as_array()
+                    .is_some_and(|parts| parts.iter().any(|part| part["type"] == "input_image"))
+            })
+        })
 }
 
 fn prepare_openai_request(
@@ -7082,6 +7113,51 @@ mod tests {
     }
 
     #[test]
+    fn client_tool_round_keeps_the_same_native_policy_before_and_after_images() {
+        let mut input = native_store_policy_input(json!("inherit"), None);
+        for kind in ["function", "custom", "namespace"] {
+            input.native_transport.as_mut().unwrap().wire_body["tools"] =
+                json!([{"type":kind,"name":"inspect"}]);
+            assert_eq!(
+                build_responses_body(&input).unwrap()["truncation"],
+                "disabled"
+            );
+        }
+        input.native_transport.as_mut().unwrap().wire_body["tools"] =
+            json!([{"type":"web_search"}]);
+        assert!(build_responses_body(&input)
+            .unwrap()
+            .get("truncation")
+            .is_none());
+    }
+
+    #[test]
+    fn responses_tool_media_explicit_default_preserves_client_choice_and_input() {
+        let mut input = native_store_policy_input(json!("inherit"), None);
+        let result = json!([{"type":"function_call_output","call_id":"call_1","output":[
+            {"type":"input_text","text":"read"},
+            {"type":"input_image","image_url":"data:image/png;base64,aQ=="}
+        ]}]);
+        assert!(build_responses_body(&input)
+            .unwrap()
+            .get("truncation")
+            .is_none());
+        input.native_transport.as_mut().unwrap().wire_body["input"] = result.clone();
+        let body = build_responses_body(&input).unwrap();
+        assert_eq!(body["input"], result);
+        assert_eq!(body["truncation"], "disabled");
+        input.native_transport.as_mut().unwrap().wire_body["truncation"] = json!("auto");
+        assert_eq!(build_responses_body(&input).unwrap()["truncation"], "auto");
+        let body = &mut input.native_transport.as_mut().unwrap().wire_body;
+        body.as_object_mut().unwrap().remove("truncation");
+        body["input"][0]["output"] = json!("input_image");
+        assert!(build_responses_body(&input)
+            .unwrap()
+            .get("truncation")
+            .is_none());
+    }
+
+    #[test]
     fn responses_store_policy_inherit_preserves_client_presence_and_value() {
         let false_body =
             build_responses_body(&native_store_policy_input(json!("inherit"), Some(false)))
@@ -7917,6 +7993,7 @@ mod tests {
             "data:image/png;base64,aW1hZ2U="
         );
         assert_eq!(body["input"][1]["type"], "function_call_output");
+        assert_eq!(body["truncation"], "disabled");
         assert_eq!(body["input"][1]["output"][0]["type"], "input_image");
         assert_eq!(
             body["input"][1]["output"][0]["image_url"],

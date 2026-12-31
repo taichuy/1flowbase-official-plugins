@@ -1,7 +1,7 @@
 manifest_version: 2
 schema_version: 1flowbase.plugin.manifest/v2
 plugin_id: horizon
-version: 0.1.5
+version: 0.7.0
 publisher_namespace: taichuy
 vendor: Taichuy
 display_name: Horizon
@@ -14,7 +14,7 @@ execution_mode: process_per_call
 slot_codes: []
 binding_targets: ["system"]
 selection_mode: assignment_then_select
-minimum_host_version: 0.6.3
+minimum_host_version: 0.7.0
 contract_version: 1flowbase.extension-bus/v1
 permissions: {"network":"outbound_only","secrets":"host_managed","storage":"host_managed","mcp":"none","subprocess":"deny"}
 runtime:
@@ -22,11 +22,11 @@ runtime:
   entry: bin/horizon
   capabilities: ["runtime_host_call/v1"]
   limits: {}
-managed: {"module":{"bus_version":"v1","module_id":"horizon","module_version":"0.1.5","module_kind":"runtime","contributions":[]},"execution_bindings":[]}
+managed: {"module":{"bus_version":"v1","module_id":"horizon","module_version":"0.7.0","module_kind":"runtime","contributions":[]},"execution_bindings":[]}
 managed_service:
   scope: system
   worker_lifetime: actor_scope
-  mcp_instance: {"instance_id":"horizon","name":"Horizon","description":"Search news and read configured feeds.","template":{"path":"_assets/mcp/manifest.json","sha256":"sha256:51af1a44401b3bb818723bae49b0fd6da264ac7138630f08197870ec6a24255b"},"reset_on_activation":true}
+  mcp_instance: {"instance_id":"horizon","name":"Horizon","description":"Search news and read configured feeds.","template":{"path":"_assets/mcp/manifest.json","sha256":"sha256:bc3acd9ccc47c91f9b8e1bb829e91908478686f17ee13181c49f2499237c48a9"},"reset_on_activation":true}
   feature: {"feature_id":"horizon.management","label":"Horizon","description":"Search news and manage channels","route_id":"horizon","path":"/settings/horizon","icon":"bar-chart"}
   operations:
     - {"handler":"list_channels","interface_id":"horizon.list_channels","method":"GET","summary":"List enabled sources and supported tools","description":"List enabled sources and supported tools. Only enabled sources are available. Inspect outcomes for upstream failures.","input_schema":{"$s":0},"output_schema":{"$k":[0,"object",{"$k":[5,{"$s":1},{"$k":[3,"array",{"$k":[0,"object",{"channel":{"$s":2},"tools":{"$s":3}},[],false]}]},{"$s":4}]},["success"],false]},"execution_concurrency":"parallel","path":"/list_channels","permission_profile":"local"}

@@ -8,7 +8,7 @@ export const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.ur
 const version = fs.readFileSync(path.join(pluginRoot, 'Cargo.toml'), 'utf8')
   .match(/^version\s*=\s*"(\d+\.\d+\.\d+)"\s*$/m)?.[1];
 if (!version) throw new Error('Missing plugin version');
-const minHost = '0.6.6';
+const minHost = '0.7.0';
 const pluginId = 'google-search-console';
 const instanceId = 'google_search_console';
 const apiRoot = `/api/console/managed-services/${pluginId}`;
@@ -725,7 +725,7 @@ export function generate(root = pluginRoot, { check = false } = {}) {
     schema_version: '1flowbase.mcp.bundle/v2',
     organization: 'taichuy',
     bundle_id: pluginId,
-    bundle_version: '0.1.5', // Independently versioned MCP bundle; preserve its published digest.
+    bundle_version: version,
     locale: 'zh_Hans',
     minimum_host_version: minHost,
     exported_from_system_version: minHost,

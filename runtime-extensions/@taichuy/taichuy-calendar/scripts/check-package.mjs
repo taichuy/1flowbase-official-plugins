@@ -108,7 +108,7 @@ export async function checkPackage(assetRoot = root,
   for (const [name, version] of Object.entries(businessDependencies)) assert.equal(backendContract.packages[name], version);
   assert.ok(backendContract.inputs.length > 0);
   assert.ok(!backendContract.inputs.some(input => input.startsWith('/home/')), 'No build-machine absolute source paths in release metadata');
-  assert.match(manifest, /minimum_host_version: 0\.6\.3(?:\n|$)/);
+  assert.match(manifest, /minimum_host_version: 0\.7\.0(?:\n|$)/);
   return {
     frontend: { status: 'release_files_ready', sha256: digest, exports: publicExports,
       note: 'Host schema/loader installation and component behavior still require centralized QA.' },

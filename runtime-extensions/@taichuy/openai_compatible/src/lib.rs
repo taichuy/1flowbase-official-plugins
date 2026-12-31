@@ -2,6 +2,8 @@
 mod chat_choice;
 #[path = "../../../../sdk/chat-protocol/content.rs"]
 mod chat_content;
+#[path = "../../../../sdk/chat-protocol/multimodal.rs"]
+mod chat_multimodal;
 #[path = "../../../../sdk/chat-protocol/scopes.rs"]
 mod chat_scopes;
 #[path = "../../../../sdk/chat-protocol/tools.rs"]
@@ -1432,20 +1434,17 @@ fn response_tool_arguments(arguments: &Value) -> String {
 }
 
 fn lower_message_content(message: &ProviderMessage, role: &str) -> Result<(Value, Option<String>)> {
-    use chat_content::{chat_content_item, responses_image_content_item};
     let Some(content_blocks) = message.content_blocks.as_ref() else {
         return Ok((Value::String(message.content.clone()), None));
     };
     let blocks = content_blocks
         .as_array()
         .ok_or_else(|| anyhow!("canonical content_blocks must be an array"))?;
-    let has_image = blocks.iter().any(|block| {
-        matches!(
-            block.get("type").and_then(Value::as_str),
-            Some("image" | "image_url" | "input_image")
-        )
-    });
-    let mut parts = Vec::new();
+    if let Some(content) =
+        chat_multimodal::image_content(blocks, role, message.tool_call_id.as_deref())?
+    {
+        return Ok((content, None));
+    }
     let mut text = String::new();
     let mut reasoning_text = Vec::new();
     for (index, block) in blocks.iter().enumerate() {
@@ -1460,29 +1459,7 @@ fn lower_message_content(message: &ProviderMessage, role: &str) -> Result<(Value
                     .get("text")
                     .and_then(Value::as_str)
                     .ok_or_else(|| anyhow!("content_blocks[{index}] must contain string text"))?;
-                if has_image {
-                    parts.push(json!({"type":"text", "text":value}));
-                } else {
-                    text.push_str(value);
-                }
-            }
-            "image" | "image_url" | "input_image" => {
-                if message.role != ProviderMessageRole::User {
-                    bail!("OpenAI-compatible Chat does not support image content_blocks[{index}] on role {role}");
-                }
-                let part = block
-                    .as_object()
-                    .and_then(responses_image_content_item)
-                    .and_then(chat_content_item)
-                    .filter(|part| {
-                        part["image_url"]["url"]
-                            .as_str()
-                            .is_some_and(|url| !url.trim().is_empty())
-                    })
-                    .ok_or_else(|| {
-                        anyhow!("invalid image source in content_blocks[{index}] on role {role}")
-                    })?;
-                parts.push(part);
+                text.push_str(value);
             }
             "reasoning" => {
                 if message.role != ProviderMessageRole::Assistant {
@@ -1500,9 +1477,7 @@ fn lower_message_content(message: &ProviderMessage, role: &str) -> Result<(Value
             _ => {}
         }
     }
-    let content = if has_image {
-        Value::Array(parts)
-    } else if text.is_empty() {
+    let content = if text.is_empty() {
         Value::String(message.content.clone())
     } else {
         Value::String(text)

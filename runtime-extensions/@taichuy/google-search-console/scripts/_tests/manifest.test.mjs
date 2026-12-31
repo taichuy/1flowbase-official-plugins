@@ -22,7 +22,7 @@ test('generated manifest, MCP bundle, and ui/settings.tsx are deterministic and 
 
   const manifestText = fs.readFileSync(path.join(pluginRoot, 'manifest.yaml'), 'utf8');
   assert.match(manifestText, /^plugin_id:\s*google-search-console$/m);
-  assert.match(manifestText, /^minimum_host_version:\s*0\.6\.6$/m);
+  assert.match(manifestText, /^minimum_host_version:\s*0\.7\.0$/m);
 
   const bundlePath = path.join(pluginRoot, '_assets/mcp/manifest.json');
   const bundle = JSON.parse(fs.readFileSync(bundlePath, 'utf8'));
