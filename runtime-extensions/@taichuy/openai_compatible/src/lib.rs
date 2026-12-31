@@ -2,6 +2,8 @@
 mod chat_choice;
 #[path = "../../../../sdk/chat-protocol/content.rs"]
 mod chat_content;
+#[path = "../../../../sdk/chat-protocol/scopes.rs"]
+mod chat_scopes;
 #[path = "../../../../sdk/chat-protocol/tools.rs"]
 mod chat_tools;
 mod protocol_observation;
@@ -427,6 +429,8 @@ impl TypedModelParameters {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ProviderToolCall {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub namespace: Option<String>,
     pub id: String,
     pub name: String,
     #[serde(default)]
@@ -1571,13 +1575,22 @@ async fn invoke_chat_completion(
 }
 
 async fn invoke_chat_completion_with_event_sink<F>(
-    input: ProviderInvocationInput,
+    mut input: ProviderInvocationInput,
     mut on_event: F,
 ) -> Result<RuntimeInvocationEnvelope>
 where
     F: FnMut(&ProviderStreamEvent) -> Result<()>,
 {
     let config = normalize_provider_config(&input.provider_config)?;
+    let scopes = chat_scopes::Scopes::project(
+        input.tools.as_mut().unwrap_or(&mut Vec::new()),
+        input.model_parameters.get_mut("tool_choice"),
+        input
+            .messages
+            .iter_mut()
+            .filter_map(|m| m.tool_calls.as_mut()),
+    )?;
+    let mut on_event = |event: &ProviderStreamEvent| scopes.emit(event, &mut on_event);
     let body = build_typed_chat_completion_body(&input)?;
 
     let response = send_provider_request(
@@ -1590,6 +1603,7 @@ where
     .await?;
     let mut output =
         read_streaming_chat_completion(response, input.model.clone(), &mut on_event).await?;
+    scopes.restore(&mut output);
     attach_reasoning_translation_decisions(&mut output.result.provider_metadata, &input)?;
     attach_foreign_protocol_context_decision(
         &mut output.result.provider_metadata,
@@ -1947,6 +1961,7 @@ struct ToolCallBuilder {
 impl ToolCallBuilder {
     fn into_tool_call(self) -> ProviderToolCall {
         ProviderToolCall {
+            namespace: None,
             id: self.id.unwrap_or_else(|| "tool_call_1".to_string()),
             name: self.name.unwrap_or_else(|| "unknown_tool".to_string()),
             arguments: serde_json::from_str(&self.arguments)

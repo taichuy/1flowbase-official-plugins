@@ -2,6 +2,8 @@
 mod chat_choice;
 #[path = "../../../../sdk/chat-protocol/content.rs"]
 mod chat_content;
+#[path = "../../../../sdk/chat-protocol/scopes.rs"]
+mod chat_scopes;
 use chat_content::{chat_content_item, responses_image_content_item};
 mod protocol_observation;
 use protocol_observation::{ObserveRequest, ObserveResponse};
@@ -1681,7 +1683,7 @@ impl OpenAiProviderRuntime {
 
     async fn invoke_response_with_recovery<F>(
         &mut self,
-        input: ProviderInvocationInput,
+        mut input: ProviderInvocationInput,
         mut on_event: F,
     ) -> Result<RuntimeInvocationEnvelope>
     where
@@ -1689,6 +1691,19 @@ impl OpenAiProviderRuntime {
     {
         input.ensure_generate_operation()?;
         let config = provider_config_for_invocation(&input)?;
+        let scopes = if openai_wire_protocol(&input)? == OpenAiWireProtocol::Chat {
+            chat_scopes::Scopes::project(
+                &mut input.tools,
+                input.model_parameters.get_mut("tool_choice"),
+                input
+                    .messages
+                    .iter_mut()
+                    .filter_map(|m| m.tool_calls.as_mut()),
+            )?
+        } else {
+            chat_scopes::Scopes::default()
+        };
+        let mut on_event = |event: &ProviderStreamEvent| scopes.emit(event, &mut on_event);
         let request = build_openai_generate_request(&input)?;
         let body = request.body.clone();
         let native_passthrough = input.native_transport.is_some();
@@ -1756,6 +1771,7 @@ impl OpenAiProviderRuntime {
                 .await
                 {
                     Ok(mut output) => {
+                        scopes.restore(&mut output);
                         attach_managed_recovery_receipt(
                             &mut output,
                             recovery_directive.as_ref(),

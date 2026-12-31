@@ -1,5 +1,7 @@
 #[path = "../../../../sdk/chat-protocol/choice.rs"]
 mod chat_choice;
+#[path = "../../../../sdk/chat-protocol/scopes.rs"]
+mod chat_scopes;
 #[path = "../../../../sdk/chat-protocol/tools.rs"]
 mod chat_tools;
 mod protocol_observation;
@@ -372,6 +374,8 @@ pub struct ClientProtocolEnvelope {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ProviderToolCall {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub namespace: Option<String>,
     pub id: String,
     pub name: String,
     #[serde(default)]
@@ -827,13 +831,22 @@ async fn invoke_chat_completion(
 }
 
 async fn invoke_chat_completion_with_event_sink<F>(
-    input: ProviderInvocationInput,
+    mut input: ProviderInvocationInput,
     mut on_event: F,
 ) -> Result<RuntimeInvocationEnvelope>
 where
     F: FnMut(&ProviderStreamEvent) -> Result<()>,
 {
     let config = normalize_provider_config(&input.provider_config)?;
+    let scopes = chat_scopes::Scopes::project(
+        input.tools.as_mut().unwrap_or(&mut Vec::new()),
+        input.model_parameters.get_mut("tool_choice"),
+        input
+            .messages
+            .iter_mut()
+            .filter_map(|m| m.tool_calls.as_mut()),
+    )?;
+    let mut on_event = |event: &ProviderStreamEvent| scopes.emit(event, &mut on_event);
     let body = build_chat_completion_body(&input)?;
     let parse_dsml_tool_calls = parse_dsml_tool_calls_enabled(&input)?;
     let required_proxy_url = input.required_network_egress_proxy_url()?;
@@ -860,6 +873,7 @@ where
         &mut on_event,
     )
     .await?;
+    scopes.restore(&mut output);
     attach_reasoning_translation_decisions(&mut output.result.provider_metadata, &input)?;
     Ok(output)
 }
@@ -1489,6 +1503,7 @@ fn finalize_dsml_stream(
             .into_iter()
             .enumerate()
             .map(|(index, call)| ProviderToolCall {
+                namespace: None,
                 id: format!("call_dsml_{response_id}_{}", index + 1),
                 name: call.name,
                 arguments: call.arguments,
@@ -1684,6 +1699,7 @@ impl ToolCallBuilder {
             return None;
         }
         Some(ProviderToolCall {
+            namespace: None,
             id,
             name,
             arguments: serde_json::from_str(&self.arguments)
@@ -2732,6 +2748,7 @@ mod tests {
             )
         }));
         let expected_tool_call = ProviderToolCall {
+            namespace: None,
             id: "call_1".to_string(),
             name: "lookup".to_string(),
             arguments: json!({ "query": "refund" }),
