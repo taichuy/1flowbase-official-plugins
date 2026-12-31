@@ -3652,20 +3652,32 @@ fn build_responses_input(input: &ProviderInvocationInput) -> Vec<Value> {
 }
 
 fn responses_message_content(message: &ProviderMessage) -> Option<Value> {
-    if let Some(content_blocks) = message
-        .content_blocks
-        .as_ref()
-        .filter(|blocks| content_blocks_contain_reasoning(blocks))
-    {
-        let items = responses_content_items_from_value(content_blocks);
-        return (!items.is_empty()).then(|| Value::Array(items));
-    }
-    let structured = message
-        .content_blocks
-        .as_ref()
-        .and_then(|content_blocks| responses_structured_content(content_blocks));
-    if structured.is_some() {
-        return structured;
+    if let Some(blocks) = message.content_blocks.as_ref() {
+        // The scalar projection cannot distinguish embedded newlines from block
+        // boundaries. Preserve even empty parts before the media path filters them.
+        if let Some(parts) = blocks
+            .as_array()
+            .or_else(|| blocks.get("parts")?.as_array())
+            .filter(|parts| parts.len() > 1)
+        {
+            let items = parts
+                .iter()
+                .map(|part| {
+                    let text = text_block_value(part)?;
+                    Some(json!({"type":"input_text", "text":text}))
+                })
+                .collect::<Option<Vec<_>>>();
+            if let Some(items) = items {
+                return Some(Value::Array(items));
+            }
+        }
+        if content_blocks_contain_reasoning(blocks) {
+            let items = responses_content_items_from_value(blocks);
+            return (!items.is_empty()).then(|| Value::Array(items));
+        }
+        if let Some(structured) = responses_structured_content(blocks) {
+            return Some(structured);
+        }
     }
     (!message.content.is_empty()).then(|| Value::String(message.content.clone()))
 }
@@ -3755,25 +3767,24 @@ fn openai_wire_lowering_decisions(input: &ProviderInvocationInput) -> Result<Vec
         .collect())
 }
 
+fn text_block_value(part: &Value) -> Option<&str> {
+    if let Value::String(text) = part {
+        return Some(text);
+    }
+    let kind = part.get("type")?.as_str()?;
+    if kind.eq_ignore_ascii_case("text") || kind.eq_ignore_ascii_case("input_text") {
+        return part.get("text").or_else(|| part.get("content"))?.as_str();
+    }
+    None
+}
+
 fn responses_content_item(part: &Value) -> Option<Value> {
-    match part {
-        Value::String(text) => responses_text_content_item(text),
-        Value::Object(object) => {
-            let part_type = object
-                .get("type")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_ascii_lowercase();
-            match part_type.as_str() {
-                "text" | "input_text" => object
-                    .get("text")
-                    .or_else(|| object.get("content"))
-                    .and_then(Value::as_str)
-                    .and_then(responses_text_content_item),
-                "image" | "image_url" | "input_image" => responses_image_content_item(object),
-                _ => None,
-            }
-        }
+    if let Some(text) = text_block_value(part) {
+        return responses_text_content_item(text);
+    }
+    let object = part.as_object()?;
+    match object.get("type")?.as_str()?.to_ascii_lowercase().as_str() {
+        "image" | "image_url" | "input_image" => responses_image_content_item(object),
         _ => None,
     }
 }

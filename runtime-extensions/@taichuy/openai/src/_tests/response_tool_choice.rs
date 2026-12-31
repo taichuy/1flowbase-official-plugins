@@ -150,3 +150,27 @@ fn outbound_chat_uses_nested_function_and_scalar_policies_only() {
             .is_none());
     }
 }
+
+#[test]
+fn responses_preserves_ordered_text_blocks_without_changing_scalar_fallbacks() {
+    let mut input = semantic_probe_input(json!({"type":"auto"}));
+    for texts in [
+        ["left", "middle", "middle", "right"],
+        ["", "中\n🌍", " \t", ""],
+    ] {
+        let message = &mut input.messages[0];
+        message.content = texts.join("\n");
+        message.content_blocks = Some(json!(texts.map(|text| json!({"type":"text","text":text}))));
+        assert_eq!(responses_tool_output(message), json!(message.content));
+        assert_eq!(chat_message_content(message), json!(message.content));
+        let body = build_responses_request_body(&input).unwrap();
+        assert_eq!(
+            body["input"],
+            json!([{"role":"user","content":texts.map(|text| json!({"type":"input_text","text":text}))}])
+        );
+    }
+    let message = &mut input.messages[0];
+    message.content = "single".into();
+    message.content_blocks = Some(json!([{"type":"text","text":"single"}]));
+    assert_eq!(responses_message_content(message), Some(json!("single")));
+}
