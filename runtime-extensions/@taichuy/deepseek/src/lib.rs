@@ -2930,7 +2930,7 @@ mod tests {
 
         assert!(manifest.contains("contract_version: 1flowbase.provider/v2"));
         assert!(!manifest.contains("1flowbase.provider/v1"));
-        assert!(manifest.contains("capabilities:"));
+        assert!(manifest.contains("    - tools.authoritative_catalog.v1\n"));
         assert!(manifest.contains("message_blocks.reasoning_history.v1"));
     }
 

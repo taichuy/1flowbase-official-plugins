@@ -3441,6 +3441,7 @@ mod tests {
             .and_then(|section| section.split("  limits:\n").next())
             .expect("runtime capabilities section");
         for capability in [
+            "tools.authoritative_catalog.v1",
             "count_tokens",
             "message_blocks.reasoning_history.v1",
             "protocol_context.restore.openai_chat.v1",
@@ -3454,7 +3455,7 @@ mod tests {
                 .lines()
                 .filter(|line| line.trim().starts_with("- "))
                 .count(),
-            5
+            6
         );
         assert!(!manifest
             .lines()
